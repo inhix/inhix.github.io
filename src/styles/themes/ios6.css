@@ -11,7 +11,8 @@
   [data-theme='ios6'] {
     --code: 'Like Menlo', monospace;
     color-scheme: light;
-    --font: Helvetica, 'Helvetica Neue', Arial, sans-serif;
+    /* Helvetica Neue on iPhones with a Retina screen, Helvetica on older ones */
+    --font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     --bar: linear-gradient(#b4bfcf, #8a9cb5 50%, #7e92ae 50%, #6d84a2);
     --blue: linear-gradient(#5a9af4, #2a6fe2 50%, #1b62d8 50%, #2f79ea);
 
@@ -20,6 +21,8 @@
       background: repeating-linear-gradient(90deg, #c5ccd4 0 5px, #cbd2d8 5px 7px);
       color: #000;
       font: 1rem/1.45 var(--font);
+      /* As thin as on an iPhone; macOS draws text bolder. */
+      -webkit-font-smoothing: antialiased;
     }
 
     :focus-visible {
@@ -873,8 +876,7 @@
         background: none;
         box-shadow: none;
         color: #1c1611;
-        font-size: 1.0625rem;
-        line-height: 24px;
+        font: 1.125rem/24px var(--hand);
       }
 
       .post .panel__bar,
@@ -894,7 +896,7 @@
 
       /* The handwriting hangs lower than Helvetica; this puts it on the lines. */
       .post .panel__title,
-      .prose :is(h2, h3, h4, blockquote > *) {
+      .prose :is(h2, h3, h4, p:not(:has(> img)), li, blockquote > *) {
         position: relative;
         top: -3px;
         left: 0;
@@ -939,8 +941,7 @@
         left: 2rem;
         margin: 0;
         color: #a0573a;
-        font-size: 0.875rem;
-        line-height: 24px;
+        font: 0.875rem/24px var(--font);
       }
 
       .post .blog-column :is(.blog-column__title, li) {
