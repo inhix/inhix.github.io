@@ -100,7 +100,10 @@ const themeIds = themes.map((theme) => theme.id);
   <body class:list={{ home }}>
     <a class="skip-link" href="#main">Skip to content</a>
     <!-- What a drawn phone shows on its glass; no box of its own elsewhere. -->
-    <div class="status-bar" aria-hidden="true"></div>
+    <div class="status-bar" aria-hidden="true">
+      <span class="status-bar__left">AT&amp;T</span>
+      <span class="status-bar__right">100%</span>
+    </div>
     <div class="screen">
       <header class="site-header">
         <div class="site-header__inner">

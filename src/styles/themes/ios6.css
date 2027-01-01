@@ -1,9 +1,10 @@
 /*
  * iOS 6: glossy bars, grouped lists and a home screen with an icon dock. The
  * menu is the tab bar at the bottom, as on both iPhone and iPad.
- * The dock and the app icons are the originals: Contacts, Photos and Notes by Apple,
- * Instagram, LinkedIn, and for GitHub, which had no app then, the one of
- * GitHub Legacy (MIT, github.com/kitalev/GitHub-Legacy). The rest is our own.
+ * The dock, the Wi-Fi and battery symbols and the app icons are the originals:
+ * Contacts, Photos and Notes by Apple, Instagram, LinkedIn, and for GitHub,
+ * which had no app then, the one of GitHub Legacy (MIT,
+ * github.com/kitalev/GitHub-Legacy). The rest is our own.
  */
 @media screen {
   [data-theme='ios6'] {
@@ -45,24 +46,75 @@
     }
 
     /* Stays put while apps open and close below it */
+    /*
+     * In apps, a darker shade of the bar below, with the corners of the screen
+     * rounded. Sizes are in points, which are pixels here.
+     */
     .status-bar {
+      --ink: 0.72;
+      --wifi: url('../../assets/ios6/wifi-app.png');
+      --battery: url('../../assets/ios6/battery-app.png');
+      --edge: 0 -0.5px rgb(0 0 0 / 0.35);
       position: fixed;
       inset: 0 0 auto;
       z-index: 6;
       display: block;
       height: 20px;
       background:
-        url('../../assets/ios6/signal.svg') 5px center / auto 12px no-repeat,
-        url('../../assets/ios6/battery.svg') right 5px center / auto 11px no-repeat,
-        #000;
-      color: #ccc;
-      font: 700 0.8125rem/20px var(--font);
+        radial-gradient(circle at 100% 100%, transparent 2.5px, #000 3px) 0 0 / 3px 3px no-repeat,
+        radial-gradient(circle at 0 100%, transparent 2.5px, #000 3px) 100% 0 / 3px 3px no-repeat,
+        linear-gradient(#506a8b, #3f5c80 60%);
+      color: rgb(255 255 255 / var(--ink));
+      font: 700 0.875rem/20px var(--font);
       text-align: center;
+      text-shadow: var(--edge);
+      white-space: nowrap;
       view-transition-name: status-bar;
     }
 
     .status-bar::before {
       content: '9:41 AM';
+    }
+
+    .status-bar span {
+      position: absolute;
+      top: 0;
+      display: flex;
+      font-size: 0.78125rem;
+    }
+
+    .status-bar__left {
+      left: 4px;
+    }
+
+    .status-bar__right {
+      right: 3px;
+    }
+
+    .status-bar__left::before,
+    .status-bar span::after {
+      content: '';
+      width: 20px;
+      height: 20px;
+      background: url('../../assets/ios6/signal.svg') center / 20px no-repeat;
+      opacity: var(--ink);
+    }
+
+    .status-bar__left::before {
+      margin-right: 2px;
+      filter: drop-shadow(var(--edge));
+    }
+
+    .status-bar .status-bar__left::after {
+      width: 22px;
+      margin-left: 4px;
+      background: var(--wifi) center / auto 20px no-repeat;
+    }
+
+    .status-bar .status-bar__right::after {
+      width: 21px;
+      margin-left: 3px;
+      background: var(--battery) center / auto 20px no-repeat;
     }
 
     .site-header__inner {
@@ -254,7 +306,8 @@
       top: 20px;
       left: 50%;
       z-index: 6;
-      max-width: calc(100% - 12.5rem);
+      /* As much room on the right as the back button takes on the left */
+      max-width: calc(100% - 9.625rem);
       overflow: hidden;
       translate: -50% 0;
       color: #fff;
@@ -519,6 +572,11 @@
     body:has(.panel--full.photos) {
       background: #fff;
 
+      .status-bar {
+        --ink: 0.8;
+        background: #000;
+      }
+
       .site-header {
         border-color: #000;
         background-image: linear-gradient(#6b6b6b, #2e2e2e 50%, #141414 50%, #0a0a0a);
@@ -770,9 +828,13 @@
         background: none;
       }
 
-      .status-bar {
-        background-color: rgb(0 0 0 / 0.55);
-        color: #fff;
+      /* See-through, until the Themes app opens */
+      &:not(:has(.theme-switcher__list:not([hidden]))) .status-bar {
+        --ink: 0.85;
+        --wifi: url('../../assets/ios6/wifi-home.png');
+        --battery: url('../../assets/ios6/battery-home.png');
+        --edge: 0 0.5px 1px rgb(0 0 0 / 0.7);
+        background: linear-gradient(rgb(0 0 0 / 0.6) 19px, rgb(0 0 0 / 0.7) 19px);
       }
 
       .site-header__inner {
@@ -915,6 +977,7 @@
       position: fixed;
       inset: auto 0 0;
       z-index: 1;
+      flex-wrap: nowrap;
       justify-content: center;
       gap: clamp(0.5rem, 4vw, 2rem);
       padding-bottom: calc(0.25rem + env(safe-area-inset-bottom));
