@@ -1,0 +1,145 @@
+/* Structure shared by every theme. Looks belong in themes/. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3, p, ul, dl, dd, figure, blockquote {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  color: #000;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.site-nav,
+.theme-switcher,
+.actions {
+  display: flex;
+}
+
+.actions {
+  flex-wrap: wrap;
+}
+
+.theme-switcher {
+  margin-left: auto;
+}
+
+.page {
+  flex: 1;
+  width: 100%;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.photo-grid svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+
+.prose > * + * {
+  margin-top: 1.25em;
+}
+
+.prose > * + :is(h2, h3) {
+  margin-top: 2em;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.25em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (min-width: 48rem) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    align-items: start;
+  }
+
+  .intro,
+  .photos,
+  .panel--full {
+    grid-column: 1 / -1;
+  }
+
+  .photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Themes are screen-only, so every theme prints the same plain page. */
+@media print {
+  body {
+    font: 11pt/1.5 system-ui, sans-serif;
+  }
+
+  .site-nav,
+  .theme-switcher,
+  .skip-link,
+  .actions,
+  .preview {
+    display: none;
+  }
+}

@@ -1,0 +1,42 @@
+---
+import { defaultTheme, themes } from '../themes';
+---
+
+<div class="theme-switcher" role="group" aria-label="Theme">
+  {
+    themes.map(({ id, label }) => (
+      <button type="button" data-set-theme={id} aria-pressed={id === defaultTheme ? 'true' : 'false'}>
+        {label}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  import { themeStorageKey } from '../themes';
+
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-set-theme]');
+
+  function syncButtons() {
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.setTheme === root.dataset.theme));
+    }
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const theme = button.dataset.setTheme;
+      if (!theme) return;
+      root.dataset.theme = theme;
+      syncButtons();
+      try {
+        localStorage.setItem(themeStorageKey, theme);
+      } catch {
+        // Storage can be blocked; the theme still applies to this page.
+      }
+    });
+  }
+
+  syncButtons();
+</script>

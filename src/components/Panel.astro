@@ -1,0 +1,24 @@
+---
+/**
+ * The building block every theme restyles. The bar is a plain heading in
+ * Modern and a window title bar in XP.
+ */
+interface Props {
+  title: string;
+  /** Use h1 when the panel is the whole page. It then spans the full width. */
+  heading?: 'h1' | 'h2';
+  variant?: 'window' | 'side';
+  class?: string;
+}
+
+const { title, heading: Heading = 'h2', variant = 'window', class: className } = Astro.props;
+---
+
+<section class:list={['panel', `panel--${variant}`, { 'panel--full': Heading === 'h1' }, className]}>
+  <header class="panel__bar">
+    <Heading class="panel__title">{title}</Heading>
+  </header>
+  <div class="panel__body">
+    <slot />
+  </div>
+</section>

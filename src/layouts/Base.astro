@@ -1,0 +1,64 @@
+---
+import '@fontsource-variable/inter';
+import '../styles/base.css';
+import '../styles/themes/modern.css';
+import '../styles/themes/xp.css';
+import ThemeSwitcher from '../components/ThemeSwitcher.astro';
+import { defaultTheme, themes, themeStorageKey } from '../themes';
+
+interface Props {
+  title: string;
+  description: string;
+  home?: boolean;
+}
+
+const { title, description, home = false } = Astro.props;
+const links = [
+  { href: '/blog/', label: 'Blog' },
+  { href: '/photography/', label: 'Photography' },
+  { href: '/about/', label: 'About' },
+];
+const isCurrent = (href: string) => `${Astro.url.pathname}/`.startsWith(href);
+const themeIds = themes.map((theme) => theme.id);
+---
+
+<!doctype html>
+<html lang="en" data-theme={defaultTheme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <script is:inline define:vars={{ themeIds, themeStorageKey }}>
+      // Runs before first paint, so a saved theme never flashes the default.
+      try {
+        const saved = localStorage.getItem(themeStorageKey);
+        if (themeIds.includes(saved)) document.documentElement.dataset.theme = saved;
+      } catch {
+        // Storage can be blocked; the default theme still works.
+      }
+    </script>
+  </head>
+  <body class:list={{ home }}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="/">Arsenii Tkachenko</a>
+        <nav class="site-nav" aria-label="Main">
+          {links.map(({ href, label }) => (
+            <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>
+          ))}
+        </nav>
+        <ThemeSwitcher />
+      </div>
+    </header>
+    <main id="main" class="page">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>© {new Date().getFullYear()} Arsenii Tkachenko</p>
+    </footer>
+  </body>
+</html>

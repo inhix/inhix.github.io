@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import Panel from '../components/Panel.astro';
+
+interface Section {
+  title: string;
+  entries: { when: string; what: string; detail?: string }[];
+}
+
+// Placeholder content.
+const sections: Section[] = [
+  {
+    title: 'Experience',
+    entries: [
+      { when: 'Year – now', what: 'Role, company', detail: 'What you did there and what came of it.' },
+      { when: 'Year – year', what: 'Role, company', detail: 'What you did there and what came of it.' },
+    ],
+  },
+  { title: 'Education', entries: [{ when: 'Year – year', what: 'Degree, school' }] },
+  {
+    title: 'Details',
+    entries: [
+      { when: 'Skills', what: 'Skill, skill, skill' },
+      { when: 'Languages', what: 'Language, language' },
+      { when: 'Contact', what: 'Email address' },
+    ],
+  },
+];
+---
+
+<Base title="About me · Arsenii Tkachenko" description="About Arsenii Tkachenko: background, experience and contact details.">
+  <Panel title="About me" heading="h1" class="cv">
+    <p>Placeholder: a short bio. Who you are, what you do, and the kind of work you're looking for.</p>
+    {
+      sections.map(({ title, entries }) => (
+        <section class="cv__section">
+          <h2>{title}</h2>
+          <dl>
+            {entries.map(({ when, what, detail }) => (
+              <div>
+                <dt>{when}</dt>
+                <dd>
+                  {what}
+                  {detail && <p>{detail}</p>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))
+    }
+  </Panel>
+</Base>

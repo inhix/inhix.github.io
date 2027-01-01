@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Panel from '../components/Panel.astro';
+import PhotoGrid from '../components/PhotoGrid.astro';
+import PostList from '../components/PostList.astro';
+---
+
+<Base title="Arsenii Tkachenko" description="Blog, photography and background of Arsenii Tkachenko." home>
+  <Panel title="Welcome" class="intro">
+    <h1>Hi, I'm Arsenii.</h1>
+    <p class="lede">Placeholder: one sentence about who you are and what you do.</p>
+    <nav class="actions" aria-label="Sections">
+      <a class="button" href="/about/">About me</a>
+      <a class="button" href="/photography/">My photography</a>
+      <a class="button" href="/blog/">Blog</a>
+    </nav>
+  </Panel>
+
+  <!-- Previews for themes with a busier home page. Modern hides them. -->
+  <Panel title="Blog" class="preview">
+    <PostList heading="h3" limit={3} />
+  </Panel>
+
+  <Panel title="About me" variant="side" class="preview cv">
+    <p>Placeholder: your role, and the kind of work you're looking for.</p>
+    <dl>
+      <div><dt>Now</dt><dd>Role, company</dd></div>
+      <div><dt>Before</dt><dd>Role, company</dd></div>
+      <div><dt>Based in</dt><dd>City</dd></div>
+    </dl>
+  </Panel>
+
+  <Panel title="My photography" class="preview photos">
+    <PhotoGrid />
+  </Panel>
+</Base>

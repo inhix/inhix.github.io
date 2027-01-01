@@ -1,0 +1,26 @@
+---
+import { formatDate, getPosts, isoDate } from '../lib/posts';
+
+interface Props {
+  /** Heading level for post titles, one below the panel's own title. */
+  heading: 'h2' | 'h3';
+  limit?: number;
+}
+
+const { heading: Heading, limit } = Astro.props;
+const posts = (await getPosts()).slice(0, limit);
+---
+
+<ul class="post-list">
+  {
+    posts.map(({ id, data }) => (
+      <li>
+        <Heading class="post-list__title">
+          <a href={`/blog/${id}/`}>{data.title}</a>
+        </Heading>
+        <time datetime={isoDate(data.date)}>{formatDate(data.date)}</time>
+        <p>{data.summary}</p>
+      </li>
+    ))
+  }
+</ul>

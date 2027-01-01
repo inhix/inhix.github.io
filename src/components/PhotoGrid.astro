@@ -1,0 +1,17 @@
+---
+import { photos } from '../data/photos';
+import PlaceholderPhoto from './PlaceholderPhoto.astro';
+---
+
+<ul class="photo-grid">
+  {
+    photos.map(({ name, ...scene }) => (
+      <li>
+        <figure>
+          <PlaceholderPhoto {...scene} label={`Placeholder landscape: ${name}`} />
+          <figcaption>{name}</figcaption>
+        </figure>
+      </li>
+    ))
+  }
+</ul>
