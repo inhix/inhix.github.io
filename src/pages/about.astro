@@ -13,6 +13,11 @@ const sections = [
 
 <Base title="About me · Arsenii Tkachenko" description="About Arsenii Tkachenko: background, experience and contact details.">
   <Panel title="About me" heading="h1" closeHref="/" class="cv">
+    <!-- The top of a contact card, for the theme that makes this page one. -->
+    <div class="contact" aria-hidden="true">
+      <span class="contact__photo"></span>
+      <span class="contact__name">Arsenii Tkachenko</span>
+    </div>
     <p>{bio}</p>
     {
       sections.map(({ title, entries }) => (

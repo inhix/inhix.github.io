@@ -1,6 +1,7 @@
 /*
- * iOS 6: glossy bars, grouped lists and a home screen with an icon dock. The
- * menu is the tab bar at the bottom, as on both iPhone and iPad.
+ * iOS 6: glossy bars, grouped lists and a home screen with an icon dock. Every
+ * page is an app: About me a card in Contacts, the blog Notes, and the photos
+ * Photos. The home screen leads from one to another.
  * The dock, the Wi-Fi and battery symbols, the wallpapers and the app icons are
  * the originals: Contacts, Photos, Notes and Settings by Apple, Instagram,
  * LinkedIn, and for GitHub, which had no app then, the one of GitHub Legacy
@@ -322,10 +323,10 @@
       white-space: nowrap;
     }
 
-    /* Post titles are too long for the bar, so they stay with the post. */
+    /* Long post titles are cut off in the bar, so the post has them too. */
     .post .panel__bar::before {
-      content: 'Post';
-      content: 'Post' / '';
+      content: attr(data-title);
+      content: attr(data-title) / '';
     }
 
     .post .panel__title {
@@ -571,6 +572,275 @@
       border-radius: 8px;
       background: #eef1f6;
       color: #4c566c;
+    }
+
+    /* About me: a card in Contacts, with the picture of someone without one */
+    .contact {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+      margin: 0 0.25rem 1rem;
+    }
+
+    .contact__photo {
+      flex: none;
+      width: 64px;
+      height: 64px;
+      border: 1px solid #8a919c;
+      border-radius: 5px;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%23c3cad6'/%3E%3Cstop offset='1' stop-color='%238592a8'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23a)' d='M32 10c-8 0-12.500 5.500-12.500 13.500 0 6 2.500 11.500 6.500 14.500v4.500C21 45.500 8.500 48 6 58v6h52v-6c-2.500-10-15-12.500-20-15.500V38c4-3 6.500-8.500 6.500-14.500C44.500 15.500 40 10 32 10z'/%3E%3C/svg%3E") center / 100% 100% no-repeat,
+        linear-gradient(#fff, #e9ecf1);
+      box-shadow: 0 1px rgb(255 255 255 / 0.8);
+    }
+
+    .contact__name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-shadow: 0 1px #fff;
+    }
+
+    /*
+     * The blog: the Notes app, measured from a screenshot. A leather bar over a
+     * yellow pad, where notes are written on lines 24 points apart.
+     */
+    body:has(.blog-main) {
+      --line: #d0cd76;
+      --pen: #573d31;
+      --hand: Noteworthy, 'Marker Felt', 'Bradley Hand', 'Segoe Print', var(--font);
+      background: #faf69a;
+
+      .status-bar {
+        --ink: 0.8;
+        background: #000;
+      }
+
+      .site-header {
+        --back: url('../../assets/ios6/back-leather.svg');
+        border: 0;
+        background:
+          url('../../assets/ios6/leather.webp') 0 20px / 64px,
+          linear-gradient(#a07a70, #8d6657 3px, #6d4c41 14px, #543a33 26px, #4a352e 37px, #3c2c1f) 0 20px no-repeat;
+        box-shadow: none;
+      }
+
+      .site-header__inner {
+        box-shadow: none;
+      }
+
+      /* What is left of the pages torn off */
+      .site-header::after {
+        content: '';
+        position: absolute;
+        inset: 100% 0 auto;
+        height: 6px;
+        background: url('../../assets/ios6/torn.svg') 0 0 / 320px 6px repeat-x;
+        pointer-events: none;
+      }
+
+      .panel__controls {
+        --back: url('../../assets/ios6/back-leather.svg');
+      }
+
+      .page {
+        align-content: stretch;
+        align-items: stretch;
+        max-width: none;
+        padding: 0;
+        background: none;
+      }
+
+      .panel {
+        display: flex;
+        flex-direction: column;
+        background: url('../../assets/ios6/paper.webp') 0 0 / 128px, linear-gradient(#fafac0, #faf69a 12rem);
+        color: var(--pen);
+      }
+
+      .panel__body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* The list of notes: one line for each, and empty ones below */
+      .panel:not(.post) .panel__body::after {
+        content: '';
+        flex: 1 0 48px;
+        background: repeating-linear-gradient(transparent 0 47px, var(--line) 47px 48px);
+      }
+
+      .view-switch {
+        margin: 0;
+        padding: 0.875rem 0.625rem 0.625rem;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .view-switch__option {
+        border-color: #7a5c4e;
+        background: linear-gradient(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.15));
+        box-shadow: 0 1px rgb(255 255 255 / 0.5);
+        color: var(--pen);
+        text-shadow: none;
+      }
+
+      .view-switch__option:has(:checked) {
+        border-color: #3c2c1f;
+        background: linear-gradient(#86604f, #5e4237 60%, #4f382f);
+        box-shadow: 0 1px rgb(255 255 255 / 0.5), inset 0 1px 3px rgb(0 0 0 / 0.45);
+        color: #fff;
+        text-shadow: 0 -1px rgb(0 0 0 / 0.5);
+      }
+
+      :is(.post-list, .blog-column__list) {
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+      }
+
+      :is(.post-list, .blog-column__list) li {
+        margin: 0;
+        padding: 0.625rem 2.25rem 0.5625rem 0.625rem;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .category .post-list {
+        padding-top: 6px;
+      }
+
+      :is(.post-list, .blog-column__list) li:active {
+        border-radius: 0;
+      }
+
+      .post-list a::after,
+      .blog-column a::after {
+        border-radius: 0;
+      }
+
+      .post-list__title,
+      .blog-column__list a {
+        font: 700 1.125rem/1.35 var(--hand);
+      }
+
+      .post-list time,
+      .blog-column :is(time, .blog-column__count) {
+        color: #66807f;
+      }
+
+      .post-list p {
+        color: #7b6450;
+      }
+
+      .post-list li:active :is(a, time, p),
+      .blog-column__list li:active :is(a, time, .blog-column__count) {
+        color: #fff;
+      }
+
+      .blog-column__section {
+        margin: 0;
+      }
+
+      .blog-column__title {
+        margin: 0;
+        padding: 1.25rem 0.625rem 0.25rem;
+        border-bottom: 1px solid var(--line);
+        color: #a0573a;
+        font-size: 0.9375rem;
+        text-shadow: none;
+      }
+
+      /* A note: text on the lines, right of the double margin */
+      .post .panel__bar,
+      .prose {
+        padding: 0 0.75rem 0 2rem;
+      }
+
+      .panel.post {
+        position: relative;
+        padding-top: 32px;
+      }
+
+      /* Across the pad and everything after the note */
+      .panel.post::before {
+        content: '';
+        position: absolute;
+        inset: 0 auto 0 21px;
+        width: 4px;
+        border: solid rgb(160 87 58 / 0.4);
+        border-width: 0 1px;
+        pointer-events: none;
+      }
+
+      .post .panel__title {
+        padding: 0 0 24px;
+        color: var(--pen);
+        font: 700 1.1875rem/24px var(--hand);
+        text-shadow: none;
+      }
+
+      .prose {
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+        color: #1c1611;
+        font-size: 1.0625rem;
+        line-height: 24px;
+      }
+
+      .post .panel__bar,
+      .prose {
+        background: repeating-linear-gradient(transparent 0 18px, var(--line) 18px 19px, transparent 19px 24px);
+      }
+
+      .prose > * {
+        margin-block: 0 24px;
+      }
+
+      .prose :is(h2, h3, h4) {
+        margin-bottom: 0;
+        color: var(--pen);
+        font: 700 1.1875rem/24px var(--hand);
+      }
+
+      .prose code {
+        line-height: 1;
+      }
+
+      .prose a {
+        color: #a0402a;
+      }
+
+      .prose blockquote {
+        padding: 0 0 0 0.75rem;
+        border-left: 3px solid rgb(160 87 58 / 0.45);
+        border-radius: 0;
+        background: none;
+        color: var(--pen);
+        font-family: var(--hand);
+      }
+
+      /* Above the title, as the app had it */
+      .prose time {
+        position: absolute;
+        top: 8px;
+        left: 2rem;
+        margin: 0;
+        color: #a0573a;
+        font-size: 0.875rem;
+        line-height: 24px;
+      }
+
+      .post .blog-column :is(.blog-column__title, li) {
+        padding-left: 2rem;
+      }
+
+      .blog-column {
+        padding-bottom: 1.5rem;
+      }
     }
 
     /* The Photos app: square thumbnails on white, under a black bar */
@@ -1387,68 +1657,9 @@
       animation: ios6-slide 0.33s 0.2s cubic-bezier(0.45, 0, 0.35, 1) both;
     }
 
-    /* The tab bar */
-    body:not(.home) {
-      padding-bottom: calc(49px + env(safe-area-inset-bottom));
-    }
-
+    /* Each page is an app of its own, so the way to another is the home screen. */
     .site-nav {
-      position: fixed;
-      inset: auto 0 0;
-      justify-content: center;
-      padding: 2px 2px env(safe-area-inset-bottom);
-      border-top: 1px solid #000;
-      background: linear-gradient(#434343, #262626 50%, #000 50%);
-      box-shadow: inset 0 1px rgb(255 255 255 / 0.25);
-    }
-
-    .site-nav a {
-      flex: 0 1 8rem;
-      padding: 2px 0 3px;
-      border-radius: 4px;
-      color: #a8a8a8;
-      font-size: 0.625rem;
-      font-weight: 700;
-      text-align: center;
-      text-decoration: none;
-    }
-
-    .site-nav a::before {
-      content: '';
-      display: block;
-      width: 1.875rem;
-      height: 1.75rem;
-      margin-inline: auto;
-      background: linear-gradient(#c4c4c4, #7d7d7d);
-      -webkit-mask: var(--icon) center / contain no-repeat;
-      mask: var(--icon) center / contain no-repeat;
-    }
-
-    .site-nav a[href='/blog/'] {
-      --icon: url('../../assets/ios6/tab-blog.svg');
-    }
-
-    .site-nav a[href='/photography/'] {
-      --icon: url('../../assets/ios6/tab-photography.svg');
-    }
-
-    .site-nav a[href='/about/'] {
-      --icon: url('../../assets/ios6/tab-about.svg');
-    }
-
-    .site-nav a[aria-current] {
-      background: rgb(255 255 255 / 0.16);
-      color: #fff;
-    }
-
-    .site-nav a[aria-current]::before {
-      background: linear-gradient(160deg, #e3f3ff 25%, #69b5fb 50%, #1b73e0 52%, #58b0ff);
-    }
-
-    @media (max-width: 30rem) {
-      .site-nav a {
-        flex-basis: 33%;
-      }
+      display: none;
     }
   }
 
@@ -1483,10 +1694,6 @@
         contain: layout paint;
         background: inherit;
         view-transition-name: screen;
-      }
-
-      body:not(.home) .screen {
-        padding-bottom: 49px;
       }
 
       .skip-link:not(:focus) {

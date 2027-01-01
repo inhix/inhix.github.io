@@ -21,7 +21,7 @@ const { title, heading: Heading = 'h2', href, closeHref, class: className } = As
   class:list={['panel', { 'panel--full': Heading === 'h1' }, className]}
   data-panel
 >
-  <header class="panel__bar">
+  <header class="panel__bar" data-title={title}>
     <Heading class="panel__title">{title}</Heading>
     <div class="panel__controls">
       {href && <a class="panel__control panel__control--open" href={href} aria-label={`Open ${title}`} />}
