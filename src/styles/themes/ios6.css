@@ -2,8 +2,8 @@
  * iOS 6: glossy bars, grouped lists and a home screen with an icon dock. The
  * menu is the tab bar at the bottom, as on both iPhone and iPad.
  * The app icons are the originals of 2012: Contacts, Photos and Notes by Apple,
- * Instagram, LinkedIn, and iOctocat (MIT, Dennis Reimann) for GitHub, which had
- * no app of its own. All other artwork is our own.
+ * Instagram, LinkedIn, and for GitHub, which had no app then, the one of
+ * GitHub Legacy (MIT, github.com/kitalev/GitHub-Legacy). The rest is our own.
  */
 @media screen {
   [data-theme='ios6'] {
