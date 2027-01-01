@@ -20,6 +20,8 @@ const { Content } = await render(post);
     <div class="blog-main post__page">
       <a class="back-link" href="/blog/">All posts</a>
       <article class="prose">
+        <!-- Again, for themes whose heading is the window's title bar -->
+        <p class="post__title" aria-hidden="true">{post.data.title}</p>
         <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
         {post.data.cover && (
           <p class="post__cover">

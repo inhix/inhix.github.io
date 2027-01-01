@@ -53,12 +53,8 @@
       font: var(--small);
     }
 
-    .prose h2 {
-      font: var(--h1);
-    }
-
     .prose h3 {
-      font: var(--h2);
+      font: 700 var(--ui-size)/1.3 var(--text);
     }
 
     :focus-visible {

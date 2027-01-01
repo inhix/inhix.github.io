@@ -49,12 +49,8 @@
       -webkit-font-smoothing: auto;
     }
 
-    .prose h2 {
-      font: var(--h1);
-    }
-
     /* As the groups in My Computer: a blue line that fades away */
-    .cv__section h2 {
+    :is(.cv__section, .prose) h2 {
       padding-bottom: 0.25rem;
       background: linear-gradient(90deg, #70bfff, #fff) bottom / 100% 1px no-repeat;
     }
