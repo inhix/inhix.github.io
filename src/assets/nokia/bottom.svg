@@ -9,4 +9,5 @@
 <path d="M112 66Q150 52 188 52Q226 52 264 66Q271 69 265 74Q232 91 188 91Q144 91 111 74Q105 69 112 66Z"/>
 </g>
 <path fill="none" stroke="#fff" stroke-opacity=".7" d="M113 67.800Q150 54 188 54Q226 54 263 67.800M53 81Q55 76 62 73.500Q70 71 77 74L115 90M322 79Q319 74 313 73.500Q306 71 299 74.500Q264 92 219 99.500"/>
+<g fill="none" stroke="#1c2338" stroke-width="3" stroke-linejoin="round"><path transform="translate(235 115) rotate(22)" d="M-6 -3L0 3.500L6 -3"/><path transform="translate(304 86.500) rotate(22)" d="M-6 3L0 -3.500L6 3"/></g>
 </svg>
