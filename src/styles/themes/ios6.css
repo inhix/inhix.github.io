@@ -1,7 +1,7 @@
 /*
  * iOS 6: glossy bars, grouped lists and a home screen with an icon dock. The
  * menu is the tab bar at the bottom, as on both iPhone and iPad.
- * The app icons are the originals of 2012: Contacts, Photos and Notes by Apple,
+ * The dock and the app icons are the originals: Contacts, Photos and Notes by Apple,
  * Instagram, LinkedIn, and for GitHub, which had no app then, the one of
  * GitHub Legacy (MIT, github.com/kitalev/GitHub-Legacy). The rest is our own.
  */
@@ -917,53 +917,70 @@
       z-index: 1;
       justify-content: center;
       gap: clamp(0.5rem, 4vw, 2rem);
-      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+      padding-bottom: calc(0.25rem + env(safe-area-inset-bottom));
     }
 
-    /* The reflective shelf */
+    /* The glass shelf, 45 points tall with icons of 57, as on the iPhone */
     .actions::before {
       content: '';
       position: absolute;
       inset: auto 0 0;
-      z-index: -1;
-      height: calc(3.75rem + env(safe-area-inset-bottom));
-      background: linear-gradient(rgb(215 228 240 / 0.75), rgb(130 150 172 / 0.6) 45%, rgb(70 90 115 / 0.7) 92%, rgb(235 245 255 / 0.9) 92%);
-      clip-path: polygon(1.5rem 0, calc(100% - 1.5rem) 0, 100% 100%, 0 100%);
+      z-index: -2;
+      height: calc(3rem + env(safe-area-inset-bottom));
+      background: url('../../assets/ios6/dock.png') center / 100% 100% no-repeat;
     }
 
     .actions .button {
+      position: relative;
       width: 6.25rem;
       color: #fff;
       font-size: 0.75rem;
       font-weight: 700;
+      line-height: 1rem;
       text-align: center;
       text-decoration: none;
       text-shadow: 0 1px 2px #000, 0 0 3px rgb(0 0 0 / 0.8);
     }
 
-    .actions .button::before {
+    .actions .button::before,
+    .actions .button::after {
       content: '';
       display: block;
       width: 3.75rem;
       height: 3.75rem;
-      margin: 0 auto 0.375rem;
-      background: center / contain no-repeat;
-      -webkit-box-reflect: below 0 linear-gradient(transparent 70%, rgb(0 0 0 / 0.35));
+      background: var(--app) center / contain no-repeat;
     }
 
-    .button[href='/about/']::before {
-      background-image: url('../../assets/ios6/contacts.png');
+    .actions .button::before {
+      margin: 0 auto 0.125rem;
     }
 
-    .button[href='/photography/']::before {
-      background-image: url('../../assets/ios6/photos.png');
+    /* The reflection, which ends at the edge of the screen, behind the name */
+    .actions .button::after {
+      position: absolute;
+      top: 3.75rem;
+      left: calc(50% - 1.875rem);
+      z-index: -1;
+      transform: scaleY(-1);
+      clip-path: inset(calc(100% - 1.375rem) 0 0);
+      opacity: 0.35;
+      pointer-events: none;
     }
 
-    .button[href='/blog/']::before {
-      background-image: url('../../assets/ios6/notes.png');
+    .button[href='/about/'] {
+      --app: url('../../assets/ios6/contacts.png');
     }
 
-    .actions .button:active::before {
+    .button[href='/photography/'] {
+      --app: url('../../assets/ios6/photos.png');
+    }
+
+    .button[href='/blog/'] {
+      --app: url('../../assets/ios6/notes.png');
+    }
+
+    .actions .button:active::before,
+    .actions .button:active::after {
       filter: brightness(0.6);
     }
 
