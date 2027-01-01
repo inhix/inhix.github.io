@@ -1,7 +1,8 @@
 ---
 /**
- * The lock screen of iOS 6, which unlocks by itself when the theme starts. It
- * is only decoration; the script shows it by setting data-locked on <html>.
+ * The lock screen of iOS 6. When the theme starts it unlocks by itself, and is
+ * only decoration. After the power button, it waits for the slider. Scripts
+ * show it by setting data-locked on <html>.
  */
 ---
 
@@ -13,7 +14,7 @@
   <div class="lock__bar">
     <div class="lock__track">
       <span class="lock__text">slide to unlock</span>
-      <span class="lock__knob"></span>
+      <button class="lock__knob" type="button" tabindex="-1" aria-label="Slide to unlock"></button>
     </div>
   </div>
 </div>

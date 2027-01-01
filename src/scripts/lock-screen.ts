@@ -10,13 +10,18 @@ const unlockAt = 550;
 const parts = () =>
   document.getAnimations().filter((animation) => (animation as CSSAnimation).animationName?.startsWith('ios6-'));
 
-async function unlock() {
-  await Promise.allSettled(parts().map((animation) => animation.finished));
+/** Waits until the lock screen has left. False if the phone was locked again. */
+export async function finishUnlock() {
+  const state = root.dataset.locked;
+  const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!isCalm) await Promise.allSettled(parts().map((animation) => animation.finished));
+  if (root.dataset.locked !== state) return false;
   delete root.dataset.locked;
+  return true;
 }
 
 function skip() {
-  if (!('locked' in root.dataset)) return;
+  if (root.dataset.locked !== '') return; // The power button's lock waits for the slider.
   for (const animation of parts()) {
     if (Number(animation.currentTime) < unlockAt) animation.currentTime = unlockAt;
   }
@@ -31,9 +36,7 @@ new MutationObserver(([{ oldValue }]) => {
   if (!isPicked || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   delete root.dataset.returned;
   root.dataset.locked = '';
-  void unlock();
+  void finishUnlock();
 }).observe(root, { attributeFilter: ['data-theme'], attributeOldValue: true });
 
-if ('locked' in root.dataset) void unlock();
-
-export {};
+if ('locked' in root.dataset) void finishUnlock();
