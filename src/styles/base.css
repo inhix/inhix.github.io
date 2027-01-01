@@ -57,7 +57,6 @@ button {
 }
 
 .site-nav,
-.theme-switcher,
 .actions {
   display: flex;
 }
@@ -67,7 +66,59 @@ button {
 }
 
 .theme-switcher {
+  position: relative;
   margin-left: auto;
+}
+
+.theme-switcher__button {
+  display: block;
+  border: 0;
+  background: none;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.theme-switcher__list {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10;
+  min-width: 100%;
+  outline: 0;
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.theme-switcher__list[hidden] {
+  display: none;
+}
+
+/* Rows tall enough for a finger. */
+@media (pointer: coarse) {
+  .theme-switcher__list li {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* On phones: name and switcher on the first line, menu on the second. */
+@media (max-width: 30rem) {
+  .site-nav {
+    order: 1;
+    flex-basis: 100%;
+  }
 }
 
 .page {

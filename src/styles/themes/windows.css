@@ -1,0 +1,284 @@
+/*
+ * Layout and behaviour shared by the themes that show panels as windows.
+ * Each theme sets the variables used here and adds its own look.
+ */
+@media screen {
+  :is([data-theme='win95'], [data-theme='xp'], [data-theme='osx']) {
+    color-scheme: light;
+
+    /* A fixed layer, because iOS doesn't support background-attachment: fixed well. */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--wallpaper, none) center bottom / cover no-repeat;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .site-nav a {
+      text-decoration: none;
+    }
+
+    .page {
+      align-content: start;
+      max-width: 62rem;
+      gap: 1.25rem;
+      padding: 2rem 1rem 3rem;
+    }
+
+    .panel__bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel[data-closed] {
+      display: none;
+    }
+
+    .panel__controls {
+      display: flex;
+      flex: none;
+      gap: 2px;
+    }
+
+    .panel__control {
+      position: relative;
+      padding: 0;
+      border: 0;
+      background: center / contain no-repeat;
+    }
+
+    /* A larger area to tap, without a larger button. */
+    .panel__control::before {
+      content: '';
+      position: absolute;
+      inset: -6px -1px;
+    }
+
+    .panel__body {
+      padding: 1.25rem;
+    }
+
+    /* Draggable with a mouse, where there is room to move. */
+    @media (min-width: 48rem) and (pointer: fine) {
+      /* Keeps raised windows below the sticky header. */
+      .page {
+        isolation: isolate;
+      }
+
+      .panel {
+        --draggable: 1;
+        position: relative;
+        z-index: var(--z, 0);
+        translate: var(--x, 0) var(--y, 0);
+      }
+
+      .panel__bar {
+        cursor: move;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      /* Leaves its space empty, so the other windows don't jump. */
+      .panel[data-closed] {
+        display: block;
+        visibility: hidden;
+      }
+    }
+
+    h1 {
+      color: var(--heading);
+      font: var(--h1);
+    }
+
+    .cv__section h2,
+    .prose :is(h2, h3) {
+      color: var(--heading);
+      font: var(--h2);
+    }
+
+    .button {
+      min-width: 6.5rem;
+      padding: 0.3125rem 0.875rem;
+      color: #000;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .post-list li + li {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--rule);
+    }
+
+    .post-list__title {
+      font-size: 0.9375rem;
+      line-height: 1.4;
+    }
+
+    .post-list a,
+    .prose a {
+      color: var(--link);
+    }
+
+    .post-list a {
+      text-decoration: none;
+    }
+
+    .post-list a:hover {
+      text-decoration: underline;
+    }
+
+    .post-list time,
+    .prose time {
+      color: #595959;
+      font-size: 0.8125rem;
+    }
+
+    .post-list p {
+      margin-top: 0.25rem;
+    }
+
+    /* Home: an About me folder on top, the two previews side by side below. */
+    .actions,
+    .lede {
+      display: none;
+    }
+
+    .intro > .panel__body {
+      display: grid;
+      padding: 0;
+    }
+
+    .intro__text {
+      padding: 1.5rem;
+    }
+
+    .intro__about {
+      display: block;
+      margin-top: 0.5rem;
+    }
+
+    .intro__about .button {
+      display: inline-block;
+      margin-top: 1.25rem;
+    }
+
+    /* The panel beside a folder's contents */
+    .intro__details {
+      display: block;
+      padding: 0.75rem;
+    }
+
+    .intro__details dl {
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .intro__details dt,
+    .cv dt {
+      color: var(--label);
+      font-weight: 700;
+    }
+
+    @media (min-width: 48rem) {
+      .intro > .panel__body {
+        grid-template-columns: 14rem minmax(0, 1fr);
+      }
+
+      .intro__details {
+        grid-area: 1 / 1;
+      }
+
+      .intro__text {
+        grid-column: 2;
+        padding: 1.5rem 2rem;
+      }
+
+      .intro__about dl {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2rem;
+      }
+
+      .home .page {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+      }
+
+      /* Stays on the right when Blog is closed. */
+      .preview:last-child {
+        grid-column: 2;
+      }
+
+      .preview .photo-grid {
+        gap: 0.25rem;
+      }
+    }
+
+    .cv dl {
+      display: grid;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .cv__section {
+      margin-top: 1.5rem;
+    }
+
+    .prose {
+      max-width: 42rem;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    .prose blockquote {
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--rule);
+      background: #ffffe1;
+    }
+
+    .photo-grid {
+      gap: 0.75rem;
+    }
+
+    .photo-grid figure {
+      padding: 0.25rem;
+      border: 1px solid transparent;
+      text-align: center;
+    }
+
+    .photo-grid svg {
+      padding: 0.375rem;
+      background: #fff;
+    }
+
+    figcaption {
+      display: inline-block;
+      margin-top: 0.375rem;
+      padding-inline: 0.375rem;
+    }
+
+    .photo-grid figure:hover figcaption {
+      background: var(--selection);
+      color: #fff;
+    }
+
+    .site-footer {
+      padding: 0.375rem 1rem;
+      font-size: 0.8125rem;
+    }
+  }
+}

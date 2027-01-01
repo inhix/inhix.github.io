@@ -1,42 +1,119 @@
 ---
+/**
+ * A custom dropdown instead of a <select>, because browsers draw a select's
+ * list themselves and it can't be themed. Follows the ARIA listbox pattern.
+ */
 import { defaultTheme, themes } from '../themes';
+
+const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
 ---
 
-<div class="theme-switcher" role="group" aria-label="Theme">
-  {
-    themes.map(({ id, label }) => (
-      <button type="button" data-set-theme={id} aria-pressed={id === defaultTheme ? 'true' : 'false'}>
-        {label}
-      </button>
-    ))
-  }
+<div class="theme-switcher" data-theme-switcher>
+  <button
+    class="theme-switcher__button"
+    type="button"
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-controls="theme-list"
+  >
+    <span class="visually-hidden">Theme:</span>
+    <span data-theme-label>{defaultLabel}</span>
+  </button>
+  <ul class="theme-switcher__list" id="theme-list" role="listbox" aria-label="Theme" tabindex="-1" hidden>
+    {themes.map(({ id, label }) => <li id={`theme-${id}`} role="option" data-value={id}>{label}</li>)}
+  </ul>
 </div>
+
+<script is:inline>
+  // Runs before first paint, so the button never flashes the default name.
+  document.querySelector('[data-theme-label]').textContent =
+    document.getElementById(`theme-${document.documentElement.dataset.theme}`).textContent;
+</script>
 
 <script>
   import { themeStorageKey } from '../themes';
 
   const root = document.documentElement;
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-set-theme]');
+  const switcher = document.querySelector<HTMLElement>('[data-theme-switcher]')!;
+  const button = switcher.querySelector('button')!;
+  const label = switcher.querySelector<HTMLElement>('[data-theme-label]')!;
+  const list = switcher.querySelector('ul')!;
+  const options = [...list.querySelectorAll('li')];
+  let active = 0;
 
-  function syncButtons() {
-    for (const button of buttons) {
-      button.setAttribute('aria-pressed', String(button.dataset.setTheme === root.dataset.theme));
+  function showCurrent() {
+    for (const option of options) {
+      const isCurrent = option.dataset.value === root.dataset.theme;
+      option.setAttribute('aria-selected', String(isCurrent));
+      if (isCurrent) label.textContent = option.textContent;
     }
   }
 
-  for (const button of buttons) {
-    button.addEventListener('click', () => {
-      const theme = button.dataset.setTheme;
-      if (!theme) return;
-      root.dataset.theme = theme;
-      syncButtons();
-      try {
-        localStorage.setItem(themeStorageKey, theme);
-      } catch {
-        // Storage can be blocked; the theme still applies to this page.
-      }
-    });
+  function setActive(index: number) {
+    active = Math.max(0, Math.min(index, options.length - 1));
+    options.forEach((option, i) => option.toggleAttribute('data-active', i === active));
+    list.setAttribute('aria-activedescendant', options[active].id);
   }
 
-  syncButtons();
+  function open() {
+    list.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    setActive(options.findIndex((option) => option.dataset.value === root.dataset.theme));
+    list.focus({ preventScroll: true });
+  }
+
+  function close({ returnFocus = false } = {}) {
+    if (list.hidden) return;
+    list.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+    if (returnFocus) button.focus({ preventScroll: true });
+  }
+
+  function choose(option: HTMLElement) {
+    const theme = option.dataset.value!;
+    root.dataset.theme = theme;
+    showCurrent();
+    close({ returnFocus: true });
+    try {
+      localStorage.setItem(themeStorageKey, theme);
+    } catch {
+      // Storage can be blocked; the theme still applies to this page.
+    }
+  }
+
+  // Keeps focus in the list, so a click on the button closes it only once.
+  button.addEventListener('pointerdown', (event) => {
+    if (!list.hidden) event.preventDefault();
+  });
+  button.addEventListener('click', () => (list.hidden ? open() : close({ returnFocus: true })));
+  button.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    open();
+  });
+
+  list.addEventListener('keydown', (event) => {
+    if (event.key === 'Tab') return close({ returnFocus: true });
+
+    if (event.key === 'ArrowDown') setActive(active + 1);
+    else if (event.key === 'ArrowUp') setActive(active - 1);
+    else if (event.key === 'Home') setActive(0);
+    else if (event.key === 'End') setActive(options.length - 1);
+    else if (event.key === 'Enter' || event.key === ' ') choose(options[active]);
+    else if (event.key === 'Escape') close({ returnFocus: true });
+    else return;
+    event.preventDefault();
+  });
+
+  options.forEach((option, index) => {
+    option.addEventListener('pointermove', () => setActive(index));
+    option.addEventListener('click', () => choose(option));
+  });
+
+  document.addEventListener('pointerdown', (event) => {
+    if (!switcher.contains(event.target as Node)) close();
+  });
+  list.addEventListener('focusout', () => close());
+
+  showCurrent();
 </script>

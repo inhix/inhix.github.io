@@ -42,25 +42,53 @@
       text-decoration: none;
     }
 
-    .site-nav,
-    .theme-switcher {
+    .site-nav {
       gap: 1rem;
     }
 
-    .site-nav a,
-    .theme-switcher button {
-      padding: 0;
-      border: 0;
-      background: none;
+    .site-nav a {
       color: var(--muted);
       text-decoration: none;
     }
 
     .site-nav a:hover,
-    .site-nav a[aria-current],
-    .theme-switcher button:hover,
-    .theme-switcher button[aria-pressed='true'] {
+    .site-nav a[aria-current] {
       color: var(--text);
+    }
+
+    .theme-switcher__button {
+      padding: 0 1.125rem 0 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23444'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") right center / 0.625rem auto no-repeat;
+    }
+
+    .theme-switcher__list {
+      top: calc(100% + 0.625rem);
+      min-width: 12rem;
+      overflow: hidden;
+      border-radius: 0.875rem;
+      background: rgb(255 255 255 / 0.82);
+      box-shadow: 0 0.5rem 2.5rem rgb(0 0 0 / 0.18);
+      -webkit-backdrop-filter: blur(24px) saturate(1.8);
+      backdrop-filter: blur(24px) saturate(1.8);
+    }
+
+    .theme-switcher__list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 1rem;
+    }
+
+    .theme-switcher__list li + li {
+      border-top: 1px solid rgb(0 0 0 / 0.08);
+    }
+
+    .theme-switcher__list li[data-active] {
+      background: rgb(0 0 0 / 0.06);
+    }
+
+    .theme-switcher__list li[aria-selected='true']::after {
+      content: '✓';
+      content: '✓' / '';
     }
 
     .page {
@@ -257,20 +285,6 @@
     }
 
     @media (max-width: 30rem) {
-      .site-header__inner {
-        column-gap: 0.5rem;
-      }
-
-      .site-nav,
-      .theme-switcher {
-        gap: 0.75rem;
-      }
-
-      /* Name on its own line, then the menu and the switcher at either end. */
-      .brand {
-        flex-basis: 100%;
-      }
-
       .actions {
         gap: 0.375rem;
       }
