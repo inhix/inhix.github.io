@@ -114,6 +114,19 @@
         linear-gradient(#f4f4f4, #ebebeb 50%, #dddddd 50%, #cfcfcf);
     }
 
+    /* On phones: room between the name's row and the menu's. */
+    @media (max-width: 30rem) {
+      .site-header__inner {
+        row-gap: 0.625rem;
+        padding-block: 0.375rem 0.5rem;
+      }
+
+      /* Fits beside the name on the narrowest phones */
+      .theme-switcher__button {
+        min-width: 0;
+      }
+    }
+
     .button:hover {
       border-color: #3c7fb1;
       background: linear-gradient(#eaf6fd, #d9f0fc 50%, #bee6fd 50%, #a7d9f5);

@@ -84,6 +84,14 @@
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 11'%3E%3Cpath d='M0 4l4-4 4 4zM0 7l4 4 4-4z'/%3E%3C/svg%3E") right 0.5rem center / 8px no-repeat var(--face);
     }
 
+    /* On phones: room between the name's row and the menu's. */
+    @media (max-width: 30rem) {
+      .site-header__inner {
+        row-gap: 0.375rem;
+        padding-block: 0.125rem 0;
+      }
+    }
+
     .theme-switcher__list {
       border: 1px solid #000;
       background: var(--face);

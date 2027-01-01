@@ -91,6 +91,24 @@
       min-width: 9rem;
     }
 
+    /* On phones: room between the name's row and the menu's. */
+    @media (max-width: 30rem) {
+      .site-header__inner {
+        row-gap: 0.625rem;
+        padding-block: 0.5rem;
+      }
+
+      /* Fits beside the name on the narrowest phones */
+      .theme-switcher__button {
+        min-width: 0;
+      }
+
+      .site-nav a {
+        padding-inline: 0.5rem;
+        white-space: nowrap;
+      }
+    }
+
     .theme-switcher__button::after {
       content: '▼';
       content: '▼' / '';

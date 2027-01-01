@@ -99,6 +99,15 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
             contain: layout;
             pointer-events: none;
           }
+          /* Even while tucked away it catches taps along the bottom edge. */
+          :root:has(.theme-switcher__list:not([hidden])) astro-dev-toolbar {
+            display: none !important;
+          }
+          @media (max-width: 30rem), (max-height: 32rem) {
+            astro-dev-toolbar {
+              display: none !important;
+            }
+          }
         </style>
       )
     }

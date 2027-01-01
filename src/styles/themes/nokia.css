@@ -230,6 +230,17 @@
       padding: 0.0625rem 0.625rem;
     }
 
+    /* All ten themes fit at 320 by 480. */
+    @media (max-height: 32rem) {
+      .theme-switcher__list {
+        max-height: calc(100dvh - 9.5rem);
+      }
+
+      .theme-switcher__list li {
+        min-height: 2rem;
+      }
+    }
+
     .theme-switcher__list li[aria-selected='true']::after {
       content: '\a0•';
       content: '\a0•' / '';
