@@ -33,3 +33,9 @@ into the fonts.
   letters added. License: MIT, in `LICENSE-clio.txt`.
 - Like Charcoal 12: Clio Sans '97 from clio.css, unchanged, so it has no text
   file here. Same license.
+- Like Fixedsys 15 and Like Courier 13: Wine's Fixedsys and Courier, the fonts
+  of Notepad in Windows 95 and of code on web pages in Windows XP. Same license
+  as Like Tahoma.
+- Like Monaco 12: Riviera from
+  [retro-mac-pixel-fonts](https://github.com/wr/retro-mac-pixel-fonts),
+  unchanged. Public domain (CC0 1.0).

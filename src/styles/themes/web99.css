@@ -1,6 +1,9 @@
 /* A personal homepage from 1999: starry tiles, a menu frame, bright links. */
 @media screen {
   [data-theme='web99'] {
+    /* Android calls its typewriter font serif-monospace. */
+    --code: 'Courier New', Courier, serif-monospace, monospace;
+    --code-size: 1em;
     color-scheme: dark;
     background: url('../../assets/web99/stars.svg');
 

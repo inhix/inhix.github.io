@@ -14,6 +14,9 @@
 
 @media screen {
   [data-theme='nokia'] {
+    /* The phone had no other font. */
+    --code: var(--font);
+    --code-size: 1em;
     --lcd: #b4c98a;
     --ink: #1f2a14;
     /* Turns black into about --ink and white into --lcd */
@@ -467,19 +470,18 @@
       border: 2px solid;
     }
 
-    .prose code {
-      font-size: 0.8em;
+    .prose :not(pre) > code {
+      margin-inline: 2px;
+      padding-inline: 0.1875rem;
+      box-shadow: 0 0 0 2px;
     }
 
     /* The colours of the code are set on the elements themselves. */
     .prose pre {
       border: 2px solid;
+      line-height: 1.2;
       background: none !important;
       color: inherit !important;
-    }
-
-    .prose pre code {
-      font-size: inherit;
     }
 
     .prose pre span {
