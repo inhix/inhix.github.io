@@ -12,7 +12,7 @@ const { current } = Astro.props;
 
 <nav class="sidebar" aria-label="Projects">
   <p class="sidebar__title">Projects</p>
-  <a class="sidebar__link" href="/photography/" aria-current={current ? undefined : 'page'}>My photography</a>
+  <a class="sidebar__link" href="/photography/" aria-current={current ? undefined : 'page'}>My Photography</a>
   <ul class="sidebar__list">
     {
       albums.map(({ id, name }) => (
