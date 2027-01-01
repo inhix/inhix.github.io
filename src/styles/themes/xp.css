@@ -21,10 +21,9 @@
      */
     --ui-size: 11px;
     --ui: 'Like Tahoma 11', Tahoma, sans-serif;
-    /* Titles of more than 14 points were in Franklin Gothic. */
-    --franklin: 'Like Franklin', 'Franklin Gothic Medium', 'Trebuchet MS', sans-serif;
-    --h1: 500 clamp(1.625rem, 5vw, 2.25rem)/1.2 var(--franklin);
-    --h2: 500 1.25rem/1.3 var(--franklin);
+    --title: 'Trebuchet MS', 'Like Trebuchet', Tahoma, sans-serif;
+    --h1: 700 clamp(1.5rem, 5vw, 2rem)/1.2 var(--title);
+    --h2: 700 1.125rem/1.3 var(--title);
     --title-bar: linear-gradient(
       #0a5be0 0%, #3d95ff 7%, #1268ee 14%, #0556dd 28%,
       #0558e2 62%, #0867f8 88%, #0560ee 94%, #0340ae 100%
@@ -86,7 +85,7 @@
       background: linear-gradient(#2f7a2f 0%, #6cc06a 7%, #3c9a3c 18%, #379337 70%, #2b742b 100%);
       box-shadow: inset -3px 0 6px rgb(0 0 0 / 0.3), 2px 0 4px rgb(0 0 0 / 0.3);
       color: #fff;
-      font: italic 500 1.1875rem/1.4 var(--franklin);
+      font: italic 500 1.1875rem/1.4 'Like Franklin', 'Franklin Gothic Medium', var(--title);
       text-shadow: 1px 1px 2px rgb(0 0 0 / 0.6);
     }
 
@@ -209,7 +208,7 @@
     .panel > .panel__bar .panel__title {
       color: inherit;
       /* 10 points next to the 8 of the rest */
-      font: 700 calc(var(--ui-size) * 13 / 11)/1.3 'Trebuchet MS', 'Like Trebuchet', Tahoma, sans-serif;
+      font: 700 calc(var(--ui-size) * 13 / 11)/1.3 var(--title);
       text-shadow: 1px 1px 1px #0f1f6b;
     }
 
