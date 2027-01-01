@@ -1,23 +1,10 @@
 ---
 /**
- * The Wallpapers app on the home screen of iOS 6: a grid of Apple's originals,
+ * The Wallpapers app on the home screen of iOS 6: a few of Apple's originals,
  * and the preview with Cancel and Set that the iPhone had.
  */
-import { getImage } from 'astro:assets';
-import { wallpaperGroups } from '../data/wallpapers';
-
-const groups = await Promise.all(
-  wallpaperGroups.map(async ({ system, wallpapers }) => ({
-    system,
-    wallpapers: await Promise.all(
-      wallpapers.map(async ({ image, ...rest }) => ({
-        ...rest,
-        src: image.src,
-        thumbnail: await getImage({ src: image, width: 200, format: 'webp' }),
-      })),
-    ),
-  })),
-);
+import { Image } from 'astro:assets';
+import { wallpapers } from '../data/wallpapers';
 ---
 
 <button class="wallpaper-app" type="button" data-wallpaper-app aria-expanded="false" aria-controls="wallpapers">
@@ -28,20 +15,17 @@ const groups = await Promise.all(
     <span>Wallpapers</span>
     <button class="wallpapers__back" type="button" data-wallpapers-back>Home</button>
   </div>
-  <div class="wallpapers__list">
-    {groups.map(({ system, wallpapers }) => (
-      <h2>{system}</h2>
-      <ul>
-        {wallpapers.map(({ id, name, src, thumbnail }) => (
-          <li>
-            <button type="button" data-wallpaper={id} data-src={src}>
-              <img src={thumbnail.src} width={thumbnail.attributes.width} height={thumbnail.attributes.height} alt="" loading="lazy" />
-              <span>{name}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    ))}
+  <div class="wallpapers__page">
+    <ul class="wallpapers__list">
+      {wallpapers.map(({ id, name, image }) => (
+        <li>
+          <button type="button" data-wallpaper={id} data-src={image.src}>
+            <Image src={image} width={320} alt="" />
+            <span>{name}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
   </div>
   <div class="wallpaper-preview" role="group" aria-label="Wallpaper Preview" data-wallpaper-preview hidden>
     <p class="wallpaper-preview__title">Wallpaper Preview <span data-wallpaper-name></span></p>
@@ -70,7 +54,8 @@ const groups = await Promise.all(
 
   function saved() {
     try {
-      return localStorage.getItem(wallpaperStorageKey) ?? defaultWallpaper;
+      const id = localStorage.getItem(wallpaperStorageKey);
+      return choices.some((choice) => choice.dataset.wallpaper === id) ? id! : defaultWallpaper;
     } catch {
       return defaultWallpaper;
     }
