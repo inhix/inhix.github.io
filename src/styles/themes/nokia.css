@@ -16,8 +16,12 @@
   [data-theme='nokia'] {
     --lcd: #b4c98a;
     --ink: #1f2a14;
-    /* Turns photos black and green, a little greener than the screen or the dark parts look grey */
-    --green: grayscale(1) brightness(1.15) contrast(1.1) brightness(0.62) sepia(1) hue-rotate(38deg) saturate(1.9);
+    /* Turns black into about --ink and white into --lcd */
+    --green: grayscale(1) brightness(1.15) contrast(1.1) contrast(0.8) brightness(0.69) sepia(1) hue-rotate(38deg) saturate(1.15);
+    /* The screen's grid, for on top of photos: as strong in the light parts, and visible in the dark ones */
+    --photo-grid:
+      repeating-linear-gradient(rgb(105 121 79 / 0.1) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgb(105 121 79 / 0.1) 0 1px, transparent 1px 3px);
     /* Space beside the keys; less on very narrow phones */
     --key-inset: clamp(0.5rem, (100vw - 18rem) / 4, 1.375rem);
     --font: 'Jersey 10', 'Courier New', monospace;
@@ -491,13 +495,33 @@
 
     .photo-grid svg,
     .prose img {
-      border: 2px solid var(--ink);
+      border: 2px solid #000; /* Becomes --ink too */
       filter: var(--green);
     }
 
     .photo-grid figure:hover svg,
     .prose img:hover {
+      border-color: var(--ink);
       filter: none;
+    }
+
+    .photo,
+    .prose p:has(> img) {
+      position: relative;
+    }
+
+    .photo::after,
+    .prose p:has(> img)::after {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      background: var(--photo-grid);
+      pointer-events: none;
+    }
+
+    .photo-grid figure:hover .photo::after,
+    .prose p:has(> img:hover)::after {
+      content: none;
     }
 
     figcaption {
@@ -626,12 +650,40 @@
     }
 
     .viewer__stage > * {
-      border: 2px solid var(--ink);
+      border: 2px solid #000; /* Becomes --ink too */
       filter: var(--green);
     }
 
     .viewer__stage > :hover {
+      border-color: var(--ink);
       filter: none;
+    }
+
+    /* Over the photo, or all of the stage when the photo is magnified */
+    .viewer__stage > * {
+      grid-area: 1 / 1;
+    }
+
+    .viewer__stage::after {
+      content: '';
+      grid-area: 1 / 1;
+      z-index: 1;
+      width: min(100cqw, 100cqh * var(--ratio));
+      aspect-ratio: var(--ratio);
+      border: 2px solid transparent;
+      background: var(--photo-grid);
+      background-clip: padding-box;
+      pointer-events: none;
+    }
+
+    .viewer__stage[data-magnified]::after {
+      width: 100cqw;
+      height: 100cqh;
+      aspect-ratio: auto;
+    }
+
+    .viewer__stage:has(> :hover)::after {
+      content: none;
     }
 
     .viewer__nav {

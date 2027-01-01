@@ -51,7 +51,10 @@ if (viewer && photos.length) {
     gestures.reset(); // The photo that leaves may be enlarged.
     const next = wrap(index);
     if (!gestures.slides()) {
-      stage.replaceChildren(pictureOf(next));
+      const picture = pictureOf(next);
+      // For what a theme draws over the photo
+      stage.style.setProperty('--ratio', picture.style.getPropertyValue('--ratio'));
+      stage.replaceChildren(picture);
     } else if (!stage.querySelector('.viewer__frame')) {
       stage.replaceChildren(
         ...photos.map((_, place) => {
