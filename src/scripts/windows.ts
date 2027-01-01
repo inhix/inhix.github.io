@@ -58,8 +58,20 @@ export function setZoomed(panel: HTMLElement, zoomed: boolean) {
   else moveTo(panel, 0, 0);
 }
 
+/** Marks the other windows as behind this one. The photo viewer is always in front. */
+function activate(panel: HTMLElement) {
+  if (panel instanceof HTMLDialogElement) return;
+  for (const other of panels) {
+    if (!(other instanceof HTMLDialogElement)) other.toggleAttribute('data-behind', other !== panel);
+  }
+}
+
 for (const panel of panels) {
-  panel.addEventListener('pointerdown', () => panel.style.setProperty('--z', String(++topLayer)));
+  panel.addEventListener('pointerdown', () => {
+    panel.style.setProperty('--z', String(++topLayer));
+    activate(panel);
+  });
+  panel.addEventListener('focusin', () => activate(panel));
 
   const bar = panel.querySelector<HTMLElement>('.panel__bar');
   bar?.addEventListener('pointerdown', (start) => {

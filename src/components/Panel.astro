@@ -11,15 +11,18 @@ interface Props {
   href?: string;
   /** Where the cross leads. Without it, the cross removes the window. */
   closeHref?: string;
+  /** Starts behind another window, which some themes draw paler. */
+  behind?: boolean;
   class?: string;
 }
 
-const { title, heading: Heading = 'h2', href, closeHref, class: className } = Astro.props;
+const { title, heading: Heading = 'h2', href, closeHref, behind = false, class: className } = Astro.props;
 ---
 
 <section
   class:list={['panel', { 'panel--full': Heading === 'h1' }, className]}
   data-panel
+  data-behind={behind || undefined}
 >
   <header class="panel__bar" data-title={title}>
     <Heading class="panel__title">{title}</Heading>

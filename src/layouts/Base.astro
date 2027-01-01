@@ -161,8 +161,6 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
             ))}
           </nav>
           <ThemeSwitcher />
-          <!-- The time and date at the end of Windows 7's taskbar -->
-          <span class="tray-clock" aria-hidden="true" data-tray-clock></span>
         </div>
       </header>
       <main id="main" class="page">
@@ -179,7 +177,6 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
     </footer>
     <script>
       import '../scripts/scroll-to-top';
-      import '../scripts/tray-clock';
     </script>
   </body>
 </html>
