@@ -28,6 +28,8 @@ into the fonts.
 - Like Tahoma 11: the 11 pixel letters in Tahoma from
   [Wine](https://gitlab.winehq.org/wine/wine/-/tree/master/fonts), which Windows
   XP used at this size. License: LGPL 2.1 or later, in `LICENSE-tahoma.txt`.
+- Like Verdana 16: [DejaVu Sans Bold](https://dejavu-fonts.github.io) at 16
+  pixels, with Verdana's bars on the capital I. License: `LICENSE-dejavu.txt`.
 - Like Geneva 9 and 12: Clio Text '84 from
   [clio.css](https://github.com/surfine/clio.css), with a bold and accented
   letters added. License: MIT, in `LICENSE-clio.txt`.
