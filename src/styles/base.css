@@ -242,6 +242,11 @@ button {
   gap: 0.25rem 1rem;
 }
 
+/* The home page has them in its introduction. */
+.home .site-footer .social {
+  display: none;
+}
+
 .social__link {
   display: flex;
   align-items: center;

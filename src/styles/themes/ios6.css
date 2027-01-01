@@ -1911,10 +1911,15 @@
       }
 
       /* One line, which is all the room there is */
+      .home .site-footer,
       body:not(.home) .site-footer {
         display: flex;
         justify-content: center;
         gap: 1.25rem;
+      }
+
+      .home .site-footer .social {
+        display: flex;
       }
 
       .site-footer p {
@@ -1935,14 +1940,41 @@
     }
   }
 
-  /* On a large phone it fills the width, or the height between the browser's bars. */
+  /*
+   * On a large phone it fills the width, or the height between the browser's
+   * bars, and leaves a row below it for the links.
+   */
   @media (min-width: 22.5rem) and (max-width: 47.99rem) and (min-height: 39rem) and (orientation: portrait) {
     [data-theme='ios6'] {
-      --mm: min((100vw - 0.5rem) / 60.6, (100dvh - 0.5rem) / 117.2);
+      --row: 2.25rem;
+      --mm: min((100vw - 0.5rem) / 60.6, (100dvh - 0.5rem - var(--row)) / 117.2);
+      padding-bottom: var(--row);
 
-      /* No room below the phone; the links are apps, and rows in About me. */
-      body .site-footer.site-footer {
-        display: none;
+      /* Stays in the middle of the phone, which the row moves up */
+      dialog.viewer.viewer {
+        bottom: var(--row);
+      }
+
+      .site-footer {
+        top: calc(95.05 * var(--mm) + 2px);
+        align-items: center;
+      }
+
+      .site-footer .social {
+        flex-wrap: nowrap;
+        gap: 0;
+      }
+
+      /* Large enough for a finger, in one row */
+      .site-footer .social__link {
+        justify-content: center;
+        min-width: 2.75rem;
+        min-height: var(--row);
+      }
+
+      .site-footer .social__icon {
+        width: 1.25rem;
+        height: 1.25rem;
       }
 
       .profiles {

@@ -148,8 +148,7 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
     <PhoneKeys />
     <footer class="site-footer">
       <p>© {new Date().getFullYear()} Arsenii Tkachenko</p>
-      {/* The home page has them in its introduction. */}
-      {!home && <SocialLinks />}
+      <SocialLinks />
     </footer>
     <script>
       import '../scripts/scroll-to-top';
