@@ -89,7 +89,21 @@
     }
 
     .brand {
+      gap: 0.875rem;
       font-weight: 400;
+    }
+
+    /* The Apple menu: 11 by 14 dots, each the size of the font's */
+    .brand::before {
+      content: '';
+      width: calc(var(--ui-size) * 11 / 12);
+      height: calc(var(--ui-size) * 14 / 12);
+      background: url('../../assets/os9/apple.svg') center / 100% 100% no-repeat;
+
+      /* No room next to the theme menu */
+      @media (max-width: 22rem) {
+        content: none;
+      }
     }
 
     .brand:hover,
@@ -120,16 +134,20 @@
         row-gap: 0.375rem;
         padding-block: 0.125rem 0;
       }
+
+      .brand {
+        gap: 0.5rem;
+      }
+
+      .theme-switcher__button {
+        min-width: 0;
+      }
     }
 
     /* The narrowest phones: the name and the theme menu still share a row. */
     @media (max-width: 22rem) {
       .brand {
         padding-inline: 0.25rem;
-      }
-
-      .theme-switcher__button {
-        min-width: 0;
       }
     }
 
