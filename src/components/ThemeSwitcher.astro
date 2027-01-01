@@ -105,6 +105,7 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
   function catchTaps(transition: ViewTransition) {
     const onDown = (event: PointerEvent) => {
       event.stopPropagation();
+      event.preventDefault(); // Keeps focus in the list, which closes without it.
       transition.skipTransition();
       const onClick = ({ target, clientX, clientY }: MouseEvent) => {
         if (target !== root) return;
