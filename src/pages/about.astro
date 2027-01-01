@@ -30,13 +30,13 @@ const sections = [
     }
     <!-- For iOS 6 on phones, where the links below are small or missing. -->
     <section class="profiles">
-      <h2>Profiles</h2>
+      <h2>Socials</h2>
       <dl>
         {
-          social.map(({ label, href }) => {
+          social.map(({ id, label, href }) => {
             const name = new URL(href).pathname.split('/').filter(Boolean).at(-1) ?? label;
             return (
-              <div>
+              <div class={`social__link--${id}`}>
                 <dt>{label}</dt>
                 <dd>
                   <a href={href} target="_blank" rel="me noopener" aria-label={`${label}: ${name}`}>{name}</a>

@@ -602,13 +602,53 @@
       text-shadow: 0 1px #fff;
     }
 
-    /* A tap anywhere on the row opens the profile. */
+    /*
+     * Rows as in Settings: the app's icon, its name and, in grey, the name
+     * there. A tap anywhere on the row opens the profile.
+     */
     .profiles dl {
       overflow: hidden;
     }
 
     .profiles dl div {
       position: relative;
+      grid-template-columns: 29px auto minmax(0, 1fr) 0.5rem;
+      align-items: center;
+      min-height: 44px;
+      padding-block: 0.375rem;
+    }
+
+    .profiles dl div::before {
+      content: '';
+      height: 29px;
+      border-radius: 17.5%;
+      background: var(--app) center / cover no-repeat;
+      box-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+    }
+
+    .profiles dl div::after {
+      content: '';
+      width: 0.5rem;
+      height: 0.5rem;
+      margin-left: -0.25rem;
+      border: solid #7f7f7f;
+      border-width: 3px 3px 0 0;
+      rotate: 45deg;
+    }
+
+    .profiles dt {
+      color: inherit;
+      font-size: 1.0625rem;
+      line-height: 1.35;
+      text-align: left;
+    }
+
+    .profiles dd {
+      overflow: hidden;
+      color: #385487;
+      font-weight: 400;
+      text-align: right;
+      text-overflow: ellipsis;
     }
 
     .profiles a {
@@ -624,10 +664,15 @@
 
     .profiles div:has(a:active) {
       background: linear-gradient(#058cf5, #015fe6);
+      color: #fff;
     }
 
-    .profiles div:has(a:active) :is(dt, dd) {
-      color: #fff;
+    .profiles div:has(a:active) dd {
+      color: inherit;
+    }
+
+    .profiles div:has(a:active)::after {
+      border-color: #fff;
     }
 
     /*
