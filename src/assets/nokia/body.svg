@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 410" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="edge" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#0c1730"/><stop offset=".05" stop-color="#3a5488"/><stop offset=".12" stop-color="#1c2f57"/><stop offset=".88" stop-color="#1c2f57"/><stop offset=".95" stop-color="#3a5488"/><stop offset="1" stop-color="#0c1730"/></linearGradient>
+    <linearGradient id="face" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a6699"/><stop offset=".12" stop-color="#304a7c"/><stop offset=".7" stop-color="#273f6d"/><stop offset="1" stop-color="#182a50"/></linearGradient>
+  </defs>
+  <path fill="url(#edge)" d="M100 1C148 1 176 5 188 20C198 33 200 70 200 125C200 185 195 225 194 268C193 312 194 338 184 368C174 397 144 409 100 409C56 409 26 397 16 368C6 338 7 312 6 268C5 225 0 185 0 125C0 70 2 33 12 20C24 5 52 1 100 1Z"/>
+  <path fill="url(#face)" d="M100 5C146 5 171 9 182 23C191 35 194 72 194 125C194 185 189 225 188 268C187 310 188 335 178 364C169 391 142 403 100 403C58 403 31 391 22 364C12 335 13 310 12 268C11 225 6 185 6 125C6 72 9 35 18 23C29 9 54 5 100 5Z"/>
+</svg>

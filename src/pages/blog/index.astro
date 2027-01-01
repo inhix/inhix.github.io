@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import BlogColumn from '../../components/BlogColumn.astro';
 import Panel from '../../components/Panel.astro';
 import PostList from '../../components/PostList.astro';
 ---
@@ -8,4 +9,5 @@ import PostList from '../../components/PostList.astro';
   <Panel title="Blog" heading="h1" closeHref="/">
     <PostList heading="h2" />
   </Panel>
+  <BlogColumn />
 </Base>

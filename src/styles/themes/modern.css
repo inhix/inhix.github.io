@@ -27,7 +27,7 @@
     .page,
     .site-footer {
       width: 100%;
-      max-width: 43rem;
+      max-width: 70rem;
       margin-inline: auto;
       padding-inline: 1.5rem;
     }
@@ -92,7 +92,7 @@
 
     .page {
       grid-template-columns: minmax(0, 1fr);
-      padding-block: 3rem 5rem;
+      padding-block: 0 5rem;
     }
 
     h1 {
@@ -111,6 +111,79 @@
 
     .panel__bar {
       margin-bottom: 2rem;
+    }
+
+    /* The photo viewer: one photo on white, and thin arrows */
+    .viewer {
+      width: 100%;
+      height: 100%;
+      background: #fff;
+    }
+
+    .viewer .panel__bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .viewer .panel__control {
+      width: 2.5rem;
+      height: 2.5rem;
+      margin: -0.5rem -0.75rem -0.5rem 0;
+      border: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' stroke='%23111'%3E%3Cpath d='M1 1l18 18M19 1L1 19'/%3E%3C/svg%3E") center / 1.125rem no-repeat;
+    }
+
+    .viewer__stage {
+      margin-inline: 1.5rem;
+    }
+
+    .viewer__nav {
+      gap: 1rem;
+      padding: 1rem;
+      color: var(--muted);
+    }
+
+    .viewer__count {
+      min-width: 4rem;
+      text-align: center;
+    }
+
+    .viewer__step {
+      width: 3rem;
+      height: 2.5rem;
+      border: 0;
+      background: none;
+    }
+
+    .viewer__step::before {
+      width: 0.75rem;
+      height: 1.375rem;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 22' fill='none' stroke='%23111'%3E%3Cpath d='M11 1L1 11l10 10'/%3E%3C/svg%3E") center / contain no-repeat;
+      clip-path: none;
+    }
+
+    /* The page is wide, but lines of text stay a comfortable length. */
+    .photos-text,
+    .prose,
+    .cv p {
+      max-width: 42rem;
+    }
+
+    .photos-text {
+      margin-bottom: 2rem;
+    }
+
+    .photos--album .back-link {
+      margin-bottom: 1.5rem;
+    }
+
+    .viewer__description {
+      width: min(40rem, 100%);
+      margin-inline: auto;
+      padding: 1.25rem 1.5rem 0;
     }
 
     .site-footer {
@@ -242,6 +315,82 @@
 
     .post-list p {
       grid-column: 1;
+    }
+
+    /* Other posts and categories: on the right, or below on small screens */
+    .blog-column {
+      display: grid;
+      align-content: start;
+      gap: 2.5rem;
+      margin-top: 4rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid rgb(0 0 0 / 0.1);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+
+    .blog-column h2 {
+      margin-bottom: 0.75rem;
+    }
+
+    .blog-column ul {
+      display: grid;
+      gap: 0.875rem;
+    }
+
+    .blog-column .blog-column__categories {
+      gap: 0.375rem;
+    }
+
+    .blog-column a {
+      color: inherit;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    .blog-column a:is(:hover, [aria-current]) {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    .blog-column time,
+    .blog-column__categories {
+      color: var(--muted);
+    }
+
+    .blog-column__categories a {
+      color: var(--text);
+    }
+
+    .blog-column time {
+      display: block;
+    }
+
+    @media (min-width: 56rem) {
+      .page:has(.blog-column) {
+        grid-template-columns: minmax(0, 1fr) 16rem;
+        column-gap: 5rem;
+      }
+
+      .page:has(.blog-column) .panel--full {
+        grid-column: 1;
+      }
+
+      .blog-column {
+        margin-top: 0.75rem;
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      /* About me: section names on the left, their entries beside them */
+      .panel--full.cv .cv__section {
+        display: grid;
+        grid-template-columns: 14rem minmax(0, 1fr);
+      }
+
+      .panel--full.cv dl {
+        margin-top: 0;
+      }
     }
 
     .photo-grid {

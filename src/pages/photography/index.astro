@@ -4,13 +4,15 @@ import Panel from '../../components/Panel.astro';
 import AlbumGrid from '../../components/AlbumGrid.astro';
 import FolderToolbar from '../../components/FolderToolbar.astro';
 import ProjectSidebar from '../../components/ProjectSidebar.astro';
+import { photographyIntro } from '../../data/photos';
 ---
 
-<Base title="My photography · Arsenii Tkachenko" description="Photography by Arsenii Tkachenko.">
+<Base title="My photography · Arsenii Tkachenko" description={photographyIntro || 'Photography by Arsenii Tkachenko.'}>
   <Panel title="My photography" heading="h1" closeHref="/" class="photos">
     <FolderToolbar slot="toolbar" />
     <ProjectSidebar />
     <div class="folder">
+      {photographyIntro && <p class="photos-text">{photographyIntro}</p>}
       <AlbumGrid />
     </div>
   </Panel>

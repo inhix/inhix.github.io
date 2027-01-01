@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import BlogColumn from '../../components/BlogColumn.astro';
 import Panel from '../../components/Panel.astro';
 import { formatDate, getPosts, isoDate } from '../../lib/posts';
 
@@ -23,4 +24,5 @@ const { Content } = await render(post);
       </article>
     </div>
   </Panel>
+  <BlogColumn post={post.id} />
 </Base>

@@ -11,10 +11,12 @@ const { photos } = Astro.props;
 
 <ul class="photo-grid">
   {
-    photos.map(({ name, ...scene }) => (
+    photos.map(({ name, description, ...scene }) => (
       <li>
         <figure>
-          <PlaceholderPhoto {...scene} label={`Placeholder landscape: ${name}`} />
+          <button class="photo" type="button" data-photo={name} data-description={description}>
+            <PlaceholderPhoto {...scene} label={`Placeholder landscape: ${name}`} />
+          </button>
           <figcaption>{name}</figcaption>
         </figure>
       </li>

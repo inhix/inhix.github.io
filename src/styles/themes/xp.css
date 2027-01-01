@@ -3,6 +3,7 @@
   [data-theme='xp'] {
     --face: #ece9d8;
     --frame: #0a48d8;
+    --close-radius: 4px;
     --folder-back: linear-gradient(#f3d575, #dca93a);
     --folder-front: linear-gradient(#fff3b4, #f7d873 60%, #ecc04e);
     --folder-radius: 3px;
@@ -329,14 +330,51 @@
     }
 
     .back-link::before {
-      content: '◀';
-      content: '◀' / '';
+      content: '◄';
+      content: '◄' / '';
       margin-right: 0.5rem;
       font-size: 0.625rem;
     }
 
     .back-link:hover {
       box-shadow: inset 0 0 0 2px #f9c158;
+    }
+
+    /* The photo viewer: pale blue, with a row of blue buttons */
+    .viewer {
+      background: #eef3fc;
+    }
+
+    .viewer__nav {
+      border-top: 1px solid #c8d4ec;
+      background: linear-gradient(#fdfeff, #dfe8f8);
+    }
+
+    .viewer__step {
+      width: 2rem;
+      height: 2rem;
+      border: 1px solid #1d4fb0;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #8db4f7, #3b74dd 50%, #2257c0);
+      box-shadow: inset 1px 1px rgb(255 255 255 / 0.5);
+      color: #fff;
+    }
+
+    .viewer__step:hover {
+      filter: brightness(1.12);
+    }
+
+    .viewer__step:active {
+      filter: brightness(0.85);
+    }
+
+    /* Descriptions, in the blue of the task pane */
+    .photos-text {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #b6c7ee;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #f4f7fe, #d6dff7);
+      color: #0a2f8f;
     }
 
     .site-footer {

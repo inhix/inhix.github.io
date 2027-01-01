@@ -8,6 +8,9 @@ const blog = defineCollection({
     title: z.string(),
     date: z.coerce.date(),
     summary: z.string(),
+    /** Shown under Featured next to the blog: the newest three. */
+    featured: z.boolean().default(false),
+    category: z.string().trim().min(1).optional(),
   }),
 });
 

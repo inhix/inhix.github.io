@@ -51,6 +51,25 @@ const themeIds = themes.map((theme) => theme.id);
         // Storage can be blocked; the default theme still works.
       }
     </script>
+    {
+      /* Astro's toolbar would sit inside the iPhone's screen; this gives it the whole window. */
+      import.meta.env.DEV && (
+        <style is:inline>
+          [data-theme='ios6'] astro-dev-toolbar {
+            display: block;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            z-index: 2000000010;
+            width: 100vw;
+            height: 100dvh;
+            translate: -50% -50%;
+            contain: layout;
+            pointer-events: none;
+          }
+        </style>
+      )
+    }
   </head>
   <body class:list={{ home }}>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -71,5 +90,8 @@ const themeIds = themes.map((theme) => theme.id);
     <footer class="site-footer">
       <p>© {new Date().getFullYear()} Arsenii Tkachenko</p>
     </footer>
+    <script>
+      import '../scripts/scroll-to-top';
+    </script>
   </body>
 </html>

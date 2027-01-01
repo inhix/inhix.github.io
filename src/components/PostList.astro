@@ -1,14 +1,18 @@
 ---
-import { formatDate, getPosts, isoDate } from '../lib/posts';
+import { formatDate, getPosts, isoDate, slugify } from '../lib/posts';
 
 interface Props {
   /** Heading level for post titles, one below the panel's own title. */
   heading: 'h2' | 'h3';
   limit?: number;
+  /** Only posts in the category with this slug. */
+  category?: string;
 }
 
-const { heading: Heading, limit } = Astro.props;
-const posts = (await getPosts()).slice(0, limit);
+const { heading: Heading, limit, category } = Astro.props;
+const posts = (await getPosts())
+  .filter(({ data }) => !category || slugify(data.category ?? '') === category)
+  .slice(0, limit);
 ---
 
 <ul class="post-list">

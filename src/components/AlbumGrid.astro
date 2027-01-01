@@ -7,7 +7,7 @@ import PlaceholderPhoto from './PlaceholderPhoto.astro';
 <ul class="album-grid">
   {
     albums.map(({ id, name, photos }) => {
-      const { name: _, ...cover } = photos[0];
+      const { name: _, description: __, ...cover } = photos[0];
       return (
         <li>
           <a class="album" href={`/photography/${id}/`}>
