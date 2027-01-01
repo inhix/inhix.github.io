@@ -155,7 +155,7 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
 
   // While the list is open, a phone's keys work in it and not on the page.
   const phoneKeys = document.querySelector<HTMLElement>('[data-phone-keys]');
-  const listKeys: Record<string, string> = { up: 'ArrowUp', down: 'ArrowDown', select: 'Enter', back: 'Escape' };
+  const listKeys: Record<string, string> = { up: 'ArrowUp', down: 'ArrowDown', select: 'Enter', back: 'Escape', top: 'Home' };
   phoneKeys?.addEventListener('mousedown', (event) => {
     if (!list.hidden) event.preventDefault();
   });

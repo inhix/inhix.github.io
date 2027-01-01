@@ -1,6 +1,7 @@
 /**
  * The keys of the Nokia: Up and Down move through what can be opened on the
- * screen and scroll past text, Select opens it, and C goes back.
+ * screen and scroll past text, Select opens it, C goes back,
+ * and # returns to the top.
  */
 const keys = document.querySelector<HTMLElement>('[data-phone-keys]');
 const lcd = document.querySelector<HTMLElement>('.page');
@@ -71,6 +72,10 @@ if (keys && lcd) {
   const actions: Record<string, () => void> = {
     up: () => move(-1),
     down: () => move(1),
+    top: () => {
+      pick(undefined);
+      lcd.scrollTop = 0;
+    },
     select: () => (picked ?? first())?.click(),
     // Every full page knows where its cross leads, even where it is hidden.
     back: () => document.querySelector<HTMLElement>('.panel--full .panel__control--close')?.click(),
