@@ -64,6 +64,7 @@ const themeIds = themes.map((theme) => theme.id);
       if (isHome && !fromHome && from.startsWith(location.origin)) root.dataset.returned = '';
       addEventListener('pagereveal', ({ viewTransition }) => {
         if (!viewTransition) return;
+        viewTransition.ready.catch(() => {}); // A skipped one counts as an error.
         const isIos = root.dataset.theme === 'ios6';
         const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (isIos && !isCalm && isHome !== fromHome) viewTransition.types?.add(isHome ? 'close-app' : 'open-app');
