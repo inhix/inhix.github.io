@@ -6,12 +6,12 @@
  */
 export const themes = [
   { id: 'modern', label: 'Modern' },
+  { id: 'ios6', label: 'iOS 6' },
   { id: 'win95', label: 'Windows 95' },
   { id: 'xp', label: 'Windows XP' },
   { id: 'win7', label: 'Windows 7' },
   { id: 'os9', label: 'Mac OS 9' },
   { id: 'osx', label: 'Mac OS X' },
-  { id: 'ios6', label: 'iOS 6' },
   { id: 'nokia', label: 'Nokia 3310' },
   { id: 'winamp', label: 'Winamp' },
   { id: 'web99', label: 'Web 1.0' },
