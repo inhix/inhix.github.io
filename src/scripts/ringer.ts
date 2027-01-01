@@ -1,18 +1,16 @@
 /**
  * The volume buttons and the mute switch of the iPhone in iOS 6. They only
- * change what the phone shows; the first press of a visit says so.
+ * change what the phone shows; a banner says so at the first press of a visit.
  */
-import { isOn, phoneButton } from './phone-buttons';
+import { phoneButton } from './phone-buttons';
 
 const root = document.documentElement;
 const find = <T extends HTMLElement>(name: string) => document.querySelector<T>(`[data-${name}]`)!;
 const layer = find('ringer-layer');
 const ringer = find('ringer');
 const text = find('ringer-text');
-const note = find('ringer-alert');
-const okay = find('ringer-ok');
+const note = find('ringer-note');
 const muteSwitch = find('mute-switch');
-const homeButton = find('home-button');
 const bars = [...ringer.querySelectorAll('i')];
 const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]');
 const storageKey = 'ringer';
@@ -25,7 +23,6 @@ try {
 }
 
 let hideTimer = 0;
-let focused: HTMLElement | null = null;
 
 function update() {
   bars.forEach((bar, index) => bar.toggleAttribute('data-on', index < state.level));
@@ -57,28 +54,24 @@ function showRinger() {
   }, 1000);
 }
 
-function showNote(byKeyboard: boolean) {
+function showNote() {
   state.told = true;
-  bringToFront();
+  delete root.dataset.greeting; // This banner takes the place of the greeting.
+  root.dataset.noted = '';
   note.hidden = false;
-  if (!byKeyboard) return;
-  focused = document.activeElement as HTMLElement | null;
-  okay.focus({ preventScroll: true });
 }
 
-function closeNote() {
+note.addEventListener('animationend', () => {
   note.hidden = true;
-  focused?.focus({ preventScroll: true });
-  focused = null;
-}
+  delete root.dataset.noted;
+});
 
-function change(make: () => void, byKeyboard: boolean, isSwitch = false) {
-  if (!note.hidden) return;
+function change(make: () => void, isSwitch = false) {
   ringer.toggleAttribute('data-switch', isSwitch);
   make();
   const isOff = 'asleep' in root.dataset; // Works, but doesn't light up the screen.
-  if (!isOff && !state.told) showNote(byKeyboard);
-  else if (!isOff) showRinger();
+  if (!isOff) showRinger();
+  if (!isOff && !state.told) showNote();
   update();
 }
 
@@ -86,36 +79,9 @@ for (const button of document.querySelectorAll<HTMLElement>('[data-volume]')) {
   const step = Number(button.dataset.volume);
   phoneButton(button, {
     repeats: true,
-    press: (byKeyboard) =>
-      change(() => (state.level = Math.max(0, Math.min(state.level + step, bars.length))), byKeyboard),
+    press: () => change(() => (state.level = Math.max(0, Math.min(state.level + step, bars.length)))),
   });
 }
-phoneButton(muteSwitch, { press: (byKeyboard) => change(() => (state.muted = !state.muted), byKeyboard, true) });
-
-okay.addEventListener('click', () => {
-  closeNote();
-  showRinger(); // What the press was for
-});
-
-// The page under the note doesn't notice it: a list stays open.
-for (const type of ['pointerdown', 'pointerup', 'mousedown', 'click', 'wheel']) {
-  layer.addEventListener(type, (event) => {
-    event.stopPropagation();
-    if (type === 'mousedown') event.preventDefault();
-  });
-}
-addEventListener(
-  'keydown',
-  (event) => {
-    if (note.hidden || 'asleep' in root.dataset) return;
-    event.stopImmediatePropagation();
-    if (event.key === 'Tab') event.preventDefault(); // There is only OK.
-    if (!['Enter', ' ', 'Escape'].includes(event.key) || event.repeat) return;
-    event.preventDefault();
-    okay.click();
-  },
-  { capture: true },
-);
-addEventListener('click', (event) => !note.hidden && isOn(homeButton, event) && closeNote(), { capture: true });
+phoneButton(muteSwitch, { press: () => change(() => (state.muted = !state.muted), true) });
 
 update();
