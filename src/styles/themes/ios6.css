@@ -299,7 +299,8 @@
       font: 700 1.0625rem/1.35 var(--font);
     }
 
-    .cv__section h2 {
+    .cv__section h2,
+    .profiles h2 {
       padding: 0 0.625rem 0.5rem;
       color: #4c566c;
       text-shadow: 0 1px #fff;
@@ -529,7 +530,8 @@
       text-shadow: 0 1px #fff;
     }
 
-    .cv__section {
+    .cv__section,
+    .profiles {
       margin-top: 1.5rem;
     }
 
@@ -598,6 +600,34 @@
       font-size: 1.25rem;
       font-weight: 700;
       text-shadow: 0 1px #fff;
+    }
+
+    /* A tap anywhere on the row opens the profile. */
+    .profiles dl {
+      overflow: hidden;
+    }
+
+    .profiles dl div {
+      position: relative;
+    }
+
+    .profiles a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .profiles a::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    .profiles div:has(a:active) {
+      background: linear-gradient(#058cf5, #015fe6);
+    }
+
+    .profiles div:has(a:active) :is(dt, dd) {
+      color: #fff;
     }
 
     /*
@@ -1785,9 +1815,13 @@
         background: none;
       }
 
-      /* No room for it; its links are apps on the home screen. */
+      /* No room for it; its links are apps, and rows in About me. */
       .site-footer {
         display: none;
+      }
+
+      .profiles {
+        display: block;
       }
     }
   }
@@ -1906,9 +1940,13 @@
     [data-theme='ios6'] {
       --mm: min((100vw - 0.5rem) / 60.6, (100dvh - 0.5rem) / 117.2);
 
-      /* No room below the phone; the links are apps on the home screen. */
+      /* No room below the phone; the links are apps, and rows in About me. */
       body .site-footer.site-footer {
         display: none;
+      }
+
+      .profiles {
+        display: block;
       }
     }
   }

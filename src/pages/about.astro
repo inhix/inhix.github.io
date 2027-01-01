@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import EntryList from '../components/EntryList.astro';
 import Panel from '../components/Panel.astro';
 import { bio, details, education, experience } from '../data/about';
+import { social } from '../data/social';
 
 const sections = [
   { title: 'Experience', entries: experience },
@@ -19,6 +20,25 @@ const sections = [
       <span class="contact__name">Arsenii Tkachenko</span>
     </div>
     <p>{bio}</p>
+    <!-- For themes without the footer, which has these links elsewhere. -->
+    <section class="profiles">
+      <h2>Profiles</h2>
+      <dl>
+        {
+          social.map(({ label, href }) => {
+            const name = new URL(href).pathname.split('/').filter(Boolean).at(-1) ?? label;
+            return (
+              <div>
+                <dt>{label}</dt>
+                <dd>
+                  <a href={href} target="_blank" rel="me noopener" aria-label={`${label}: ${name}`}>{name}</a>
+                </dd>
+              </div>
+            );
+          })
+        }
+      </dl>
+    </section>
     {
       sections.map(({ title, entries }) => (
         <section class="cv__section">
