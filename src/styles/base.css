@@ -78,6 +78,13 @@ button {
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Extras that a theme has to opt in to. */
+.panel__controls,
+.intro__about,
+.intro__details {
+  display: none;
+}
+
 .photo-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -1,36 +1,44 @@
 ---
 import Base from '../layouts/Base.astro';
+import EntryList from '../components/EntryList.astro';
 import Panel from '../components/Panel.astro';
 import PhotoGrid from '../components/PhotoGrid.astro';
 import PostList from '../components/PostList.astro';
+import { bio, details, experience } from '../data/about';
 ---
 
 <Base title="Arsenii Tkachenko" description="Blog, photography and background of Arsenii Tkachenko." home>
-  <Panel title="Welcome" class="intro">
-    <h1>Hi, I'm Arsenii.</h1>
-    <p class="lede">Placeholder: one sentence about who you are and what you do.</p>
-    <nav class="actions" aria-label="Sections">
-      <a class="button" href="/about/">About me</a>
-      <a class="button" href="/photography/">My photography</a>
-      <a class="button" href="/blog/">Blog</a>
-    </nav>
+  <Panel title="About me" href="/about/" class="intro">
+    <div class="intro__text">
+      <h1>Hi, I'm Arsenii.</h1>
+      <p class="lede">Placeholder: one sentence about who you are and what you do.</p>
+      <nav class="actions" aria-label="Sections">
+        <a class="button" href="/about/">About me</a>
+        <a class="button" href="/photography/">My photography</a>
+        <a class="button" href="/blog/">Blog</a>
+      </nav>
+      <!-- For themes with a busier home page, in place of the sentence above. -->
+      <div class="intro__about cv">
+        <p>{bio}</p>
+        <section class="cv__section">
+          <h2>Experience</h2>
+          <EntryList entries={experience.slice(0, 2)} />
+        </section>
+        <a class="button" href="/about/">More about me</a>
+      </div>
+    </div>
+    <aside class="intro__details">
+      <h2>Details</h2>
+      <EntryList entries={details} />
+    </aside>
   </Panel>
 
   <!-- Previews for themes with a busier home page. Modern hides them. -->
-  <Panel title="Blog" class="preview">
+  <Panel title="Blog" href="/blog/" class="preview">
     <PostList heading="h3" limit={3} />
   </Panel>
 
-  <Panel title="About me" variant="side" class="preview cv">
-    <p>Placeholder: your role, and the kind of work you're looking for.</p>
-    <dl>
-      <div><dt>Now</dt><dd>Role, company</dd></div>
-      <div><dt>Before</dt><dd>Role, company</dd></div>
-      <div><dt>Based in</dt><dd>City</dd></div>
-    </dl>
-  </Panel>
-
-  <Panel title="My photography" class="preview photos">
+  <Panel title="My photography" href="/photography/" class="preview">
     <PhotoGrid />
   </Panel>
 </Base>

@@ -1,24 +1,42 @@
 ---
 /**
  * The building block every theme restyles. The bar is a plain heading in
- * Modern and a window title bar in XP.
+ * Modern and a window title bar with working buttons in XP.
  */
 interface Props {
   title: string;
   /** Use h1 when the panel is the whole page. It then spans the full width. */
   heading?: 'h1' | 'h2';
-  variant?: 'window' | 'side';
+  /** The panel's own page, opened by the middle window button. */
+  href?: string;
+  /** Where the cross leads. Without it, the cross removes the window. */
+  closeHref?: string;
   class?: string;
 }
 
-const { title, heading: Heading = 'h2', variant = 'window', class: className } = Astro.props;
+const { title, heading: Heading = 'h2', href, closeHref, class: className } = Astro.props;
 ---
 
-<section class:list={['panel', `panel--${variant}`, { 'panel--full': Heading === 'h1' }, className]}>
+<section
+  class:list={['panel', { 'panel--full': Heading === 'h1' }, className]}
+  data-panel
+>
   <header class="panel__bar">
     <Heading class="panel__title">{title}</Heading>
+    <div class="panel__controls">
+      {href && <a class="panel__control panel__control--open" href={href} aria-label={`Open ${title}`} />}
+      {closeHref ? (
+        <a class="panel__control panel__control--close" href={closeHref} aria-label={`Close ${title}`} />
+      ) : (
+        <button class="panel__control panel__control--close" type="button" data-close aria-label={`Close ${title}`} />
+      )}
+    </div>
   </header>
   <div class="panel__body">
     <slot />
   </div>
 </section>
+
+<script>
+  import '../scripts/windows';
+</script>

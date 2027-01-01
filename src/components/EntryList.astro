@@ -1,0 +1,23 @@
+---
+import type { Entry } from '../data/about';
+
+interface Props {
+  entries: Entry[];
+}
+
+const { entries } = Astro.props;
+---
+
+<dl>
+  {
+    entries.map(({ label, what, detail }) => (
+      <div>
+        <dt>{label}</dt>
+        <dd>
+          {what}
+          {detail && <p>{detail}</p>}
+        </dd>
+      </div>
+    ))
+  }
+</dl>
