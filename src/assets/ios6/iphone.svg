@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 60.6 117.2">
+  <!-- One unit is one millimetre of the real phone, 58.6 by 115.2. -->
+  <defs>
+    <linearGradient id="band" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#77746f"/><stop offset=".006" stop-color="#d9d7d3"/><stop offset=".016" stop-color="#bdbab5"/><stop offset=".5" stop-color="#d4d2ce"/><stop offset=".984" stop-color="#bdbab5"/><stop offset=".994" stop-color="#d9d7d3"/><stop offset="1" stop-color="#77746f"/></linearGradient>
+    <linearGradient id="key" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6f6c68"/><stop offset=".15" stop-color="#e9e7e4"/><stop offset=".8" stop-color="#bfbcb8"/><stop offset="1" stop-color="#5e5b57"/></linearGradient>
+    <linearGradient id="power" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#6f6c68"/><stop offset=".12" stop-color="#f4f3f1"/><stop offset=".88" stop-color="#e4e2df"/><stop offset="1" stop-color="#6f6c68"/></linearGradient>
+    <linearGradient id="glass" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f7f7f7"/><stop offset=".5" stop-color="#fdfdfd"/><stop offset="1" stop-color="#f6f6f6"/></linearGradient>
+    <linearGradient id="dish" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e9e9ea"/><stop offset=".49" stop-color="#f1f1f2"/><stop offset=".5" stop-color="#f8f8f8"/><stop offset="1" stop-color="#fefefe"/></linearGradient>
+    <radialGradient id="lens"><stop offset="0" stop-color="#5a3fb0"/><stop offset=".3" stop-color="#1d1638"/><stop offset=".42" stop-color="#15161a"/><stop offset=".5" stop-color="#3a3e43"/><stop offset="1" stop-color="#4b5055"/></radialGradient>
+    <pattern id="mesh" width=".36" height=".36" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path fill="#1b1b1c" d="M0 0h.36v.36H0z"/><path fill="#8d8e90" d="M0 0h.16v.16H0z"/></pattern>
+  </defs>
+  <g fill="url(#key)"><rect x="-.6" y="12.600" width="1.200" height="5.300" rx=".3"/><rect x="-.6" y="23.100" width="1.200" height="4.100" rx=".3"/><rect x="-.6" y="33.200" width="1.200" height="4.100" rx=".3"/></g>
+  <rect x="39.300" y="-.6" width="9.300" height="1.200" rx=".3" fill="url(#power)"/>
+  <rect width="58.600" height="115.200" rx="9.200" fill="url(#band)"/>
+  <rect x=".06" y=".06" width="58.480" height="115.080" rx="9.140" fill="none" stroke="#6d6a66" stroke-width=".12"/>
+  <g fill="#3a3a3b"><path d="M0 8.550h.9v.7H0zM57.700 8.550h.9v.7h-.9zM0 100.850h.9v.7H0zM57.700 100.850h.9v.7h-.9z"/></g>
+  <rect x=".8" y=".8" width="57" height="113.600" rx="8.400" fill="#fff"/>
+  <rect x="1.150" y="1.150" width="56.300" height="112.900" rx="8.050" fill="url(#glass)" stroke="#dcdcdc" stroke-width=".12"/>
+  <g fill="#fff" stroke="#e9e9e9" stroke-width=".1"><rect x="25.950" y="3.950" width="6.700" height="2.150" rx="1.070"/><rect x="23.900" y="8.800" width="10.800" height="2.400" rx="1.200"/></g>
+  <rect x="26.400" y="4.400" width="5.800" height="1.250" rx=".62" fill="#8d8e90"/>
+  <rect x="26.400" y="4.400" width="5.800" height="1.250" rx=".62" fill="url(#mesh)" opacity=".55"/>
+  <rect x="24.450" y="9.350" width="9.700" height="1.300" rx=".65" fill="url(#mesh)"/>
+  <circle cx="18.200" cy="9.950" r="1.350" fill="url(#lens)"/>
+  <circle cx="17.900" cy="9.650" r=".14" fill="#fff" opacity=".8"/>
+  <rect x="3.600" y="19.400" width="51.400" height="76.400" rx=".7" fill="#0c0c0d"/>
+  <circle cx="29.300" cy="105.050" r="5.650" fill="url(#dish)" stroke="#dadadb" stroke-width=".14"/>
+  <path d="M23.750 106.100a5.650 5.650 0 0 0 11.100 0" fill="none" stroke="#fff" stroke-width=".2"/>
+  <rect x="27.500" y="103.250" width="3.600" height="3.600" rx=".85" fill="none" stroke="#b9babc" stroke-width=".34"/>
+</svg>

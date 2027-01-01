@@ -136,8 +136,19 @@ button {
 .intro__about,
 .intro__details,
 .sidebar,
-.toolbar {
+.toolbar,
+.view-switch,
+.phone-keys {
   display: none;
+}
+
+/* Other posts and categories: below the blog, or beside it where a theme says so */
+.blog-column__list a {
+  overflow-wrap: anywhere;
+}
+
+.blog-column__list time {
+  display: block;
 }
 
 .photo-grid,
@@ -204,6 +215,167 @@ button {
   }
 }
 
+/* What the photography or a project is about, above the folders or photos */
+.photos-text {
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+
+/* A photo in the grid, which opens the viewer */
+.photo {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/*
+ * The photo viewer: title bar, photo, buttons. The doubled class outranks the
+ * panel styles that would show it while closed or take it out of place.
+ */
+.viewer {
+  padding: 0;
+  border: 0;
+  color: inherit;
+}
+
+dialog.viewer.viewer {
+  position: fixed;
+  inset: 0;
+  max-width: none;
+  max-height: none;
+  margin: auto;
+}
+
+dialog.viewer.viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.viewer.viewer:not([open]) {
+  display: none;
+}
+
+html:has(.viewer[open]) {
+  overflow: hidden;
+  /* A swipe on the trackpad changes the photo, not the page. */
+  overscroll-behavior: none;
+}
+
+.viewer .panel__bar {
+  flex: none;
+}
+
+.viewer .panel__controls {
+  display: flex;
+}
+
+.viewer__stage {
+  outline: 0;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  position: relative;
+  overflow: hidden;
+  /* The script does the swiping and zooming. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.viewer__stage[data-magnified] {
+  cursor: grab;
+}
+
+.viewer__stage[data-magnified]:active {
+  cursor: grabbing;
+}
+
+/* As large as fits, whatever the photo's shape. */
+.viewer__stage > *,
+.viewer__frame > * {
+  display: block;
+  width: min(100cqw, 100cqh * var(--ratio));
+  height: auto;
+  aspect-ratio: var(--ratio);
+}
+
+.viewer__stage[data-animated] :is(svg, img) {
+  transition: translate 0.25s ease-out, scale 0.25s ease-out;
+}
+
+/* All photos side by side, in themes where they slide */
+.viewer__stage:has(> .viewer__frame) {
+  display: flex;
+  gap: 20px;
+}
+
+.viewer__stage > .viewer__frame {
+  flex: 0 0 100%;
+  display: grid;
+  place-items: center;
+  width: auto;
+  height: 100%;
+  aspect-ratio: auto;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer__stage[data-animated] :is(svg, img) {
+    transition: none;
+  }
+}
+
+.viewer__description {
+  flex: none;
+  /* A very long one scrolls, so the photo keeps most of the room. */
+  max-height: 25%;
+  overflow-y: auto;
+  padding: 0.5rem 1rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.viewer__description:empty {
+  display: none;
+}
+
+.viewer__nav {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.viewer__step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Hides the word, which screen readers still announce. */
+  font-size: 0;
+}
+
+.viewer__step::before {
+  content: '';
+  flex: none;
+  width: 0.625rem;
+  height: 0.75rem;
+  background: currentColor;
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+
+.viewer__step--next::before {
+  rotate: 180deg;
+}
+
+/* Themes opt in to this one. */
+.viewer .viewer__step--close {
+  display: none;
+}
+
 /* Themes are screen-only, so every theme prints the same plain page. */
 @media print {
   body {
@@ -215,6 +387,10 @@ button {
   .skip-link,
   .actions,
   .back-link,
+  .blog-column,
+  .view-switch,
+  .phone-keys,
+  .viewer.viewer,
   .preview {
     display: none;
   }

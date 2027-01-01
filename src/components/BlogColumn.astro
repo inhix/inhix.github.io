@@ -1,0 +1,55 @@
+---
+/**
+ * Other posts and the categories, inside the blog's panel.
+ * Parts with nothing in them are left out.
+ */
+import { columnPosts, formatDate, getCategories, isoDate } from '../lib/posts';
+
+interface Props {
+  /** The post being read, which isn't repeated here. */
+  post?: string;
+  /** The slug of the category being shown. */
+  category?: string;
+}
+
+const { post, category } = Astro.props;
+const { featured, latest } = await columnPosts(post);
+const categories = await getCategories();
+const lists = [
+  { title: 'Featured', posts: featured },
+  { title: 'Latest', posts: latest },
+].filter(({ posts }) => posts.length);
+---
+
+{
+  (lists.length > 0 || categories.length > 0) && (
+    <aside class="blog-column" aria-label="More from the blog">
+      {lists.map(({ title, posts }) => (
+        <section class="blog-column__section blog-column__section--posts">
+          <h2 class="blog-column__title">{title}</h2>
+          <ul class="blog-column__list">
+            {posts.map(({ id, data }) => (
+              <li>
+                <a href={`/blog/${id}/`}>{data.title}</a>
+                <time datetime={isoDate(data.date)}>{formatDate(data.date)}</time>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {categories.length > 0 && (
+        <section class="blog-column__section">
+          <h2 class="blog-column__title">Categories</h2>
+          <ul class="blog-column__list blog-column__list--categories">
+            {categories.map(({ name, slug, count }) => (
+              <li>
+                <a href={`/blog/category/${slug}/`} aria-current={slug === category ? 'page' : undefined}>{name}</a>{' '}
+                <span class="blog-column__count">({count})</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </aside>
+  )
+}

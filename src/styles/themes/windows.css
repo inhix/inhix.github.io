@@ -97,6 +97,40 @@
         display: block;
         visibility: hidden;
       }
+
+      /*
+       * Enlarged by double-clicking the title bar. Negative margins let a
+       * window grow over its neighbours without moving them.
+       */
+      .panel[data-zoomed]:not(.viewer) {
+        display: flex;
+        flex-direction: column;
+        min-height: max(100% + 5rem, 100dvh - 8rem);
+        margin-inline: min(0px, (100% - min(78rem, 100vw - 2rem)) / 2);
+      }
+
+      .home .page:has([data-zoomed]) {
+        grid-template-rows: var(--rows, none);
+      }
+
+      .home .panel[data-zoomed]:not(.viewer) {
+        min-height: calc(100% + 5rem);
+      }
+
+      .preview[data-zoomed]:not(.viewer) {
+        margin-inline: -6rem;
+      }
+
+      .panel[data-zoomed] > .panel__body {
+        flex: 1;
+      }
+
+      dialog.viewer.viewer[data-zoomed] {
+        inset: 0;
+        width: min(78rem, 100% - 2rem);
+        height: min(60rem, 100% - 3rem);
+        margin: auto;
+      }
     }
 
     h1 {
@@ -276,12 +310,76 @@
       color: #fff;
     }
 
+    /* The blog's side pane: under the posts on phones, beside them elsewhere */
+    .panel__body:has(> .blog-column) {
+      padding: 0;
+    }
+
+    .blog-main {
+      padding: 1.25rem;
+    }
+
+    .blog-column {
+      display: grid;
+      align-content: start;
+      gap: 1rem;
+      padding: 0.75rem;
+      font-size: 0.8125rem;
+      line-height: 1.4;
+    }
+
+    .blog-column__title {
+      font-size: inherit;
+    }
+
+    .blog-column__list {
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .blog-column__list--categories {
+      gap: 0.25rem;
+    }
+
+    .blog-column a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .blog-column a:hover {
+      text-decoration: underline;
+    }
+
+    .blog-column a[aria-current] {
+      font-weight: 700;
+    }
+
+    .blog-column time {
+      opacity: 0.8;
+    }
+
+    @media (min-width: 48rem) {
+      .panel__body:has(> .blog-column) {
+        display: grid;
+        grid-template-columns: 14rem minmax(0, 1fr);
+        min-height: 26rem;
+      }
+
+      .blog-column {
+        grid-area: 1 / 1;
+      }
+
+      .blog-main {
+        grid-area: 1 / 2;
+      }
+    }
+
     /* Folders have a toolbar or a list to go back with; posts have this. */
     .back-link {
       display: none;
     }
 
-    .post .back-link {
+    :is(.post, .category) .back-link {
       display: block;
     }
 
@@ -395,6 +493,66 @@
       margin-right: 0.375rem;
       background: var(--folder-front);
       clip-path: polygon(0 0, 42% 0, 50% 15%, 100% 15%, 100% 100%, 0 100%);
+    }
+
+    /* The photo viewer, as one more window */
+    .viewer {
+      width: min(60rem, 100% - 1.5rem);
+      /* On narrow screens, no taller than a photo can use */
+      height: min(46rem, 100% - 1.5rem, 125vw);
+    }
+
+    .viewer::backdrop {
+      background: none;
+    }
+
+    .viewer .viewer__step--close {
+      display: flex;
+      width: auto;
+      min-width: 0;
+      margin-left: auto;
+      padding-inline: 0.75rem;
+      border-radius: var(--close-radius, 0);
+      font-size: 0.8125rem;
+    }
+
+    .viewer .viewer__step--close::before {
+      content: none;
+    }
+
+    /*
+     * With room to spare, the viewer opens near the middle, a step below and
+     * to the right of the folder. Seeing the folder's title and edge behind it
+     * shows where a click leads back to.
+     */
+    @media (min-width: 48rem) and (min-height: 36rem) {
+      dialog.viewer.viewer:not([data-zoomed]) {
+        --folder-left: max(1rem, (100vw - 60rem) / 2);
+        --left: calc(var(--folder-left) + 4.5rem);
+
+        inset: 7rem auto auto var(--left);
+        width: min(54rem, 100vw - var(--left) - 1.5rem);
+        height: min(44rem, 100dvh - 9.5rem);
+        margin: 0;
+      }
+
+      .viewer:not([data-zoomed]) .viewer__step--close {
+        display: none;
+      }
+    }
+
+    .viewer__stage {
+      padding: 1rem;
+    }
+
+    .viewer__nav {
+      gap: 0.5rem;
+      padding: 0.5rem;
+    }
+
+    .viewer__count {
+      min-width: 4.5rem;
+      text-align: center;
     }
 
     .site-footer {

@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import BlogColumn from '../../components/BlogColumn.astro';
 import Panel from '../../components/Panel.astro';
 import { formatDate, getPosts, isoDate } from '../../lib/posts';
 
@@ -15,12 +16,13 @@ const { Content } = await render(post);
 
 <Base title={`${post.data.title} · Arsenii Tkachenko`} description={post.data.summary}>
   <Panel title={post.data.title} heading="h1" closeHref="/blog/" class="post">
-    <div class="post__page">
+    <div class="blog-main post__page">
       <a class="back-link" href="/blog/">All posts</a>
       <article class="prose">
         <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
         <Content />
       </article>
     </div>
+    <BlogColumn post={post.id} />
   </Panel>
 </Base>

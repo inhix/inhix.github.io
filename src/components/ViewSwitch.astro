@@ -1,0 +1,30 @@
+---
+/**
+ * Posts or categories, one at a time, for themes with no room for both. CSS
+ * shows what goes with the chosen button. Other themes hide the switch.
+ */
+const views = [
+  { id: 'posts', label: 'Posts' },
+  { id: 'categories', label: 'Categories' },
+];
+---
+
+<div class="view-switch" role="radiogroup" aria-label="Show" data-view-switch>
+  {
+    views.map(({ id, label }, index) => (
+      <label class="view-switch__option">
+        <input class="visually-hidden" type="radio" name="view" value={id} checked={index === 0} />
+        {label}
+      </label>
+    ))
+  }
+</div>
+
+<script>
+  /** The address remembers the choice, so Back from a category leads to them. */
+  const options = document.querySelectorAll<HTMLInputElement>('[data-view-switch] input');
+  for (const option of options) {
+    if (option.value === location.hash.slice(1)) option.checked = true;
+    option.addEventListener('change', () => history.replaceState(history.state, '', `#${option.value}`));
+  }
+</script>

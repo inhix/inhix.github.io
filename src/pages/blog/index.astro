@@ -1,11 +1,20 @@
 ---
 import Base from '../../layouts/Base.astro';
+import BlogColumn from '../../components/BlogColumn.astro';
 import Panel from '../../components/Panel.astro';
 import PostList from '../../components/PostList.astro';
+import ViewSwitch from '../../components/ViewSwitch.astro';
+import { getCategories } from '../../lib/posts';
+
+const hasCategories = (await getCategories()).length > 0;
 ---
 
 <Base title="Blog · Arsenii Tkachenko" description="Posts by Arsenii Tkachenko.">
   <Panel title="Blog" heading="h1" closeHref="/">
-    <PostList heading="h2" />
+    <div class="blog-main">
+      {hasCategories && <ViewSwitch />}
+      <PostList heading="h2" />
+    </div>
+    <BlogColumn />
   </Panel>
 </Base>

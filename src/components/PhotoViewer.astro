@@ -1,0 +1,39 @@
+---
+/**
+ * One photo at a time, over the page. It is a panel, so the themes with
+ * windows draw it as one. The script fills it from the photos on the page.
+ */
+interface Props {
+  /** The project's name, for the back button in themes that have one. */
+  album: string;
+}
+
+const { album } = Astro.props;
+---
+
+<dialog class="viewer panel" aria-labelledby="viewer-title" data-panel data-viewer>
+  <header class="panel__bar">
+    <h2 class="panel__title" id="viewer-title"></h2>
+    <div class="panel__controls">
+      <button
+        class="panel__control panel__control--close"
+        type="button"
+        aria-label="Close photo"
+        data-viewer-close
+        data-album={album}></button>
+    </div>
+  </header>
+  <div class="viewer__stage" tabindex="-1"></div>
+  <p class="viewer__description" aria-live="polite"></p>
+  <div class="viewer__nav">
+    <button class="viewer__step viewer__step--previous" type="button" data-viewer-step="-1">Previous</button>
+    <p class="viewer__count" aria-live="polite"></p>
+    <button class="viewer__step viewer__step--next" type="button" data-viewer-step="1">Next</button>
+    <!-- For the themes with windows, when there is no room to show the folder behind. -->
+    <button class="viewer__step viewer__step--close" type="button" data-viewer-close>Close</button>
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/viewer';
+</script>

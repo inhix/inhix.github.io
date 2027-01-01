@@ -259,6 +259,40 @@
       text-decoration: underline;
     }
 
+    /* The blog's side pane, with the same raised headings */
+    .blog-column {
+      padding: 2px 0 0.75rem 2px;
+    }
+
+    .blog-column__title {
+      margin-bottom: 0.375rem;
+      padding: 0.125rem 0.375rem;
+      background: var(--face);
+      box-shadow: inset 1px 1px #fff, inset -1px -1px #808080;
+      font-weight: 400;
+    }
+
+    .blog-column__list {
+      padding-inline: 0.5rem;
+    }
+
+    .blog-column a[aria-current] {
+      background: var(--selection);
+      color: #fff;
+      font-weight: 400;
+    }
+
+    @media (min-width: 48rem) {
+      .blog-column {
+        border-right: 1px solid #808080;
+        box-shadow: 3px 0 var(--face), 4px 0 #000;
+      }
+
+      .blog-main {
+        padding-left: 1.5rem;
+      }
+    }
+
     /* The folder box and "Up one level"; there was no Back or Forward yet. */
     .toolbar {
       display: flex;
@@ -312,14 +346,70 @@
     }
 
     .back-link::before {
-      content: '◀';
-      content: '◀' / '';
+      content: '◄';
+      content: '◄' / '';
       margin-right: 0.5rem;
       font-size: 0.625rem;
     }
 
     .back-link:active {
       box-shadow: var(--sunken);
+    }
+
+    /* The photo viewer: grey workspace, and a status bar below */
+    .viewer__stage {
+      margin-top: 3px;
+      background: #808080;
+      box-shadow: var(--sunken);
+    }
+
+    .viewer__nav {
+      padding: 4px 0 0;
+    }
+
+    .viewer__step {
+      gap: 0.5rem;
+      min-width: 5.25rem;
+      height: 1.625rem;
+      border: 0;
+      background: var(--face);
+      box-shadow: var(--raised);
+      font-size: 0.8125rem;
+    }
+
+    .viewer__step::before {
+      width: 0.375rem;
+      height: 0.625rem;
+    }
+
+    .viewer__step--next::before {
+      order: 1;
+    }
+
+    .viewer__step:active {
+      box-shadow: var(--sunken);
+    }
+
+    .viewer__count {
+      flex: 1;
+      order: -1;
+      padding: 0.1875rem 0.5rem;
+      box-shadow: inset 1px 1px #808080, inset -1px -1px #fff;
+      min-width: 0;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    /* Descriptions: a grooved group box, and plain text on the grey window */
+    .photos-text {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #808080;
+      background: var(--face);
+      box-shadow: 1px 1px #fff, inset 1px 1px #fff;
+    }
+
+    .viewer__description {
+      padding: 0.5rem 0.5rem 0.25rem;
     }
 
     .prose blockquote {
