@@ -607,7 +607,7 @@
     body:has(.blog-main) {
       --line: #d0cd76;
       --pen: #573d31;
-      --hand: Noteworthy, 'Marker Felt', 'Bradley Hand', 'Segoe Print', var(--font);
+      --hand: Noteworthy, 'Marker Felt', 'Bradley Hand', 'Segoe Print', 'Like Noteworthy', var(--font);
       background: #faf69a;
 
       .status-bar {
@@ -1620,7 +1620,7 @@
     }
 
     .lock__time {
-      font: 300 3.75rem/1.05 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font: 300 3.75rem/1.05 'Helvetica Neue', sans-serif-light, Helvetica, Arial, sans-serif;
     }
 
     .lock__date {
@@ -1650,7 +1650,7 @@
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      font: 300 1.375rem/3.25rem 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font: 300 1.375rem/3.25rem 'Helvetica Neue', sans-serif-light, Helvetica, Arial, sans-serif;
       text-align: center;
       white-space: nowrap;
       animation: ios6-shine 0.45s linear both, ios6-hint 0.12s 0.2s both;
@@ -1684,6 +1684,7 @@
    */
   @media
     (min-width: 48rem) and (min-height: 43rem) and (pointer: fine),
+    (min-width: 22.5rem) and (max-width: 47.99rem) and (min-height: 39rem) and (orientation: portrait),
     (max-width: 47.99rem) and (orientation: portrait) and (max-aspect-ratio: 4/7),
     (max-width: 47.99rem) and (orientation: portrait) and (pointer: coarse) and (max-device-aspect-ratio: 4/7) {
     [data-theme='ios6'] {
@@ -1757,10 +1758,13 @@
     }
   }
 
-  /* Phones: the white front of the iPhone, with the button, below the screen */
+  /*
+   * Phones too small to draw a whole iPhone in: the white front of one, with
+   * the button, below the screen
+   */
   @media
-    (max-width: 47.99rem) and (orientation: portrait) and (max-aspect-ratio: 4/7),
-    (max-width: 47.99rem) and (orientation: portrait) and (pointer: coarse) and (max-device-aspect-ratio: 4/7) {
+    (max-width: 47.99rem) and (orientation: portrait) and (max-aspect-ratio: 4/7) and (not ((min-width: 22.5rem) and (max-width: 47.99rem) and (min-height: 39rem) and (orientation: portrait))),
+    (max-width: 47.99rem) and (orientation: portrait) and (pointer: coarse) and (max-device-aspect-ratio: 4/7) and (not ((min-width: 22.5rem) and (max-width: 47.99rem) and (min-height: 39rem) and (orientation: portrait))) {
     [data-theme='ios6'] {
       --chin: clamp(5rem, 11dvh, 6.5rem);
       --screen: calc(100dvh - var(--chin));
@@ -1789,11 +1793,13 @@
   }
 
   /*
-   * On computers, the page is a white iPhone 4S, drawn to its real
-   * measurements. Real phones and tablets already are the device, so there
-   * the theme fills the screen.
+   * On computers and large phones, the page is a white iPhone 4S, drawn to its
+   * real measurements. Smaller phones and tablets already are the device, so
+   * there the theme fills the screen.
    */
-  @media (min-width: 48rem) and (min-height: 43rem) and (pointer: fine) {
+  @media
+    (min-width: 48rem) and (min-height: 43rem) and (pointer: fine),
+    (min-width: 22.5rem) and (max-width: 47.99rem) and (min-height: 39rem) and (orientation: portrait) {
     [data-theme='ios6'] {
       /* A millimetre of the real phone, which was 115.2 tall */
       --mm: calc(min(100dvh - 3.5rem, 54rem) / 115.2);
@@ -1895,6 +1901,18 @@
     }
   }
 
+  /* On a large phone it fills the width, or the height between the browser's bars. */
+  @media (min-width: 22.5rem) and (max-width: 47.99rem) and (min-height: 39rem) and (orientation: portrait) {
+    [data-theme='ios6'] {
+      --mm: min((100vw - 0.5rem) / 60.6, (100dvh - 0.5rem) / 117.2);
+
+      /* No room below the phone; the links are apps on the home screen. */
+      body .site-footer.site-footer {
+        display: none;
+      }
+    }
+  }
+
   /*
    * Opening and closing apps. The drawn phone moves only what is on its glass
    * (screen); on a real phone that is the whole window (root).
@@ -1931,7 +1949,7 @@
       animation: ios6-app 0.38s cubic-bezier(0.2, 0.7, 0.3, 1) both;
     }
 
-    @media not (((min-width: 48rem) and (min-height: 43rem) and (pointer: fine)) or ((max-width: 47.99rem) and (orientation: portrait) and (max-aspect-ratio: 4/7)) or ((max-width: 47.99rem) and (orientation: portrait) and (pointer: coarse) and (max-device-aspect-ratio: 4/7))) {
+    @media not (((min-width: 48rem) and (min-height: 43rem) and (pointer: fine)) or ((min-width: 22.5rem) and (max-width: 47.99rem) and (min-height: 39rem) and (orientation: portrait)) or ((max-width: 47.99rem) and (orientation: portrait) and (max-aspect-ratio: 4/7)) or ((max-width: 47.99rem) and (orientation: portrait) and (pointer: coarse) and (max-device-aspect-ratio: 4/7))) {
       &:active-view-transition-type(open-app, close-app) {
         &::view-transition-old(root),
         &::view-transition-new(root) {

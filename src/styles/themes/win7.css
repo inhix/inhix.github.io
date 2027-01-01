@@ -12,7 +12,7 @@
     --rule: #dbe4ee;
     --selection: #3c7fb1;
     --wallpaper: url('../../assets/win7/glow.svg');
-    --font: 'Segoe UI', Frutiger, 'Helvetica Neue', Arial, sans-serif;
+    --font: 'Segoe UI', Frutiger, 'Helvetica Neue', 'Like Segoe', Arial, sans-serif;
     --h1: 400 clamp(1.625rem, 5vw, 2.25rem)/1.2 var(--font);
     --h2: 400 1.125rem/1.3 var(--font);
 
