@@ -178,12 +178,14 @@
   unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212;
 }
 
+/* Open Sans, as wide as Segoe UI. The theme asks for the original first. */
 @font-face {
   font-family: 'Like Segoe';
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  src: local('SegoeUI'), local('Segoe UI'), local('HelveticaNeue'), url('@fontsource/selawik/files/selawik-latin-400-normal.woff2') format('woff2');
+  size-adjust: 95.5%;
+  src: url('@fontsource/open-sans/files/open-sans-latin-400-normal.woff2') format('woff2');
   unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212;
 }
 
@@ -192,7 +194,8 @@
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  src: local('SegoeUI-Bold'), local('Segoe UI Bold'), local('HelveticaNeue-Bold'), url('@fontsource/selawik/files/selawik-latin-700-normal.woff2') format('woff2');
+  size-adjust: 96.4%;
+  src: url('@fontsource/open-sans/files/open-sans-latin-700-normal.woff2') format('woff2');
   unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212;
 }
 
