@@ -32,6 +32,7 @@ const { title, heading: Heading = 'h2', href, closeHref, class: className } = As
       )}
     </div>
   </header>
+  <slot name="toolbar" />
   <div class="panel__body">
     <slot />
   </div>

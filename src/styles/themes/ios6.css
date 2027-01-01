@@ -1,0 +1,679 @@
+/*
+ * iOS 6: glossy bars, grouped lists and a home screen with an icon dock. The
+ * menu is the tab bar at the bottom, as on both iPhone and iPad.
+ * All artwork is our own.
+ */
+@media screen {
+  [data-theme='ios6'] {
+    color-scheme: light;
+    --font: Helvetica, 'Helvetica Neue', Arial, sans-serif;
+    --bar: linear-gradient(#b4bfcf, #8a9cb5 50%, #7e92ae 50%, #6d84a2);
+    --blue: linear-gradient(#5a9af4, #2a6fe2 50%, #1b62d8 50%, #2f79ea);
+
+    body {
+      /* Pinstripes, from the grouped list screens */
+      background: repeating-linear-gradient(90deg, #c5ccd4 0 5px, #cbd2d8 5px 7px);
+      color: #000;
+      font: 1rem/1.45 var(--font);
+    }
+
+    :focus-visible {
+      outline: 3px solid #4d90fe;
+      outline-offset: 2px;
+    }
+
+    /* Status bar on top, navigation bar below it */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      border-bottom: 1px solid #2d3642;
+      background: var(--bar);
+      background-position: 0 20px;
+      background-repeat: no-repeat;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+    }
+
+    .site-header::before {
+      content: '9:41 AM';
+      content: '9:41 AM' / '';
+      display: block;
+      height: 20px;
+      background:
+        url('../../assets/ios6/signal.svg') 5px center / auto 12px no-repeat,
+        url('../../assets/ios6/battery.svg') right 5px center / auto 11px no-repeat,
+        #000;
+      color: #ccc;
+      font: 700 0.8125rem/20px var(--font);
+      text-align: center;
+    }
+
+    .site-header__inner {
+      height: 44px;
+      padding: 0 0.375rem;
+      box-shadow: inset 0 1px rgb(255 255 255 / 0.45);
+    }
+
+    .brand,
+    :is(.photos--album, .post) .panel__control--close,
+    .theme-switcher__button {
+      height: 30px;
+      border: 1px solid #2f4466;
+      background: linear-gradient(#93a7c2, #6280a8 50%, #4f6f9b 50%, #4a6b98);
+      box-shadow: 0 1px rgb(255 255 255 / 0.3), inset 0 1px 1px rgb(0 0 0 / 0.3);
+      color: #fff;
+      font-weight: 700;
+      line-height: 28px;
+      text-decoration: none;
+      text-shadow: 0 -1px rgb(0 0 0 / 0.5);
+    }
+
+    /* The arrow-shaped back button. Its full name stays for screen readers. */
+    .brand,
+    :is(.photos--album, .post) .panel__control--close {
+      position: relative;
+      display: block;
+      margin-left: 0.5625rem;
+      padding-right: 0.625rem;
+      border-left: 0;
+      border-radius: 0 5px 5px 0;
+      font-size: 0;
+    }
+
+    .brand::before,
+    :is(.photos--album, .post) .panel__control--close::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: -0.6875rem;
+      width: 0.75rem;
+      height: 30px;
+      background: url('../../assets/ios6/back.svg') right center / 100% 100% no-repeat;
+    }
+
+    .brand::after,
+    :is(.photos--album, .post) .panel__control--close::after {
+      content: 'Home';
+      content: 'Home' / '';
+      padding-left: 0.25rem;
+      font-size: 0.8125rem;
+    }
+
+    .post .panel__control--close::after {
+      content: 'Blog';
+      content: 'Blog' / '';
+    }
+
+    .photos--album .panel__control--close::after {
+      content: 'Albums';
+      content: 'Albums' / '';
+    }
+
+    /* Inside an album or a post, Back leads to the list instead of Home. */
+    body:has(.photos--album, .post) .brand,
+    .back-link {
+      display: none;
+    }
+
+    :is(.photos--album, .post) .panel__controls {
+      position: fixed;
+      top: 27px;
+      left: 0.375rem;
+      z-index: 6;
+      display: block;
+    }
+
+    .theme-switcher__button {
+      padding: 0 1.375rem 0 0.625rem;
+      border-radius: 5px;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") right 0.5rem center / 0.5625rem auto no-repeat,
+        linear-gradient(#93a7c2, #6280a8 50%, #4f6f9b 50%, #4a6b98);
+      font-size: 0.8125rem;
+    }
+
+    .brand:active,
+    .theme-switcher__button:active {
+      filter: brightness(0.75);
+    }
+
+    /* A popover: dark glossy frame, white list */
+    .theme-switcher__list {
+      top: calc(100% + 0.5rem);
+      min-width: 13rem;
+      border: 6px solid #1c2b42;
+      border-radius: 11px;
+      background: #fff;
+      box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.55);
+      color: #000;
+      font-weight: 700;
+    }
+
+    .theme-switcher__list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 0.75rem;
+    }
+
+    .theme-switcher__list li + li {
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .theme-switcher__list li[aria-selected='true'] {
+      color: #324f85;
+    }
+
+    .theme-switcher__list li[aria-selected='true']::after {
+      content: '✓';
+      content: '✓' / '';
+    }
+
+    .theme-switcher__list li[data-active] {
+      background: linear-gradient(#058cf5, #015fe6);
+      color: #fff;
+    }
+
+    .page {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      max-width: 44rem;
+      padding: 1.25rem 0.625rem 2rem;
+    }
+
+    h1,
+    h2,
+    h3 {
+      font: 700 1.0625rem/1.35 var(--font);
+    }
+
+    .cv__section h2 {
+      padding: 0 0.625rem 0.5rem;
+      color: #4c566c;
+      text-shadow: 0 1px #fff;
+    }
+
+    /* The page title sits in the navigation bar. */
+    .panel__title,
+    .post .panel__bar::before {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      z-index: 6;
+      max-width: calc(100% - 12.5rem);
+      overflow: hidden;
+      translate: -50% 0;
+      color: #fff;
+      font: 700 1.25rem/44px var(--font);
+      text-overflow: ellipsis;
+      text-shadow: 0 -1px rgb(0 0 0 / 0.5);
+      white-space: nowrap;
+    }
+
+    /* Post titles are too long for the bar, so they stay with the post. */
+    .post .panel__bar::before {
+      content: 'Post';
+      content: 'Post' / '';
+    }
+
+    .post .panel__title {
+      position: static;
+      max-width: none;
+      padding: 0 0.625rem 0.625rem;
+      translate: none;
+      color: #4c566c;
+      font: 700 1.25rem/1.3 var(--font);
+      text-shadow: 0 1px #fff;
+      white-space: normal;
+    }
+
+    /* Grouped lists */
+    .post-list,
+    .cv dl,
+    .prose {
+      border: 1px solid #a9abae;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 1px rgb(255 255 255 / 0.8);
+    }
+
+    .post-list li {
+      position: relative;
+      padding: 0.6875rem 2rem 0.6875rem 0.75rem;
+    }
+
+    .post-list li + li,
+    .cv dl div + div {
+      border-top: 1px solid #c8c9cc;
+    }
+
+    .post-list li::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 0.875rem;
+      width: 0.5625rem;
+      height: 0.5625rem;
+      border: solid #7f7f7f;
+      border-width: 3px 3px 0 0;
+      translate: 0 -50%;
+      rotate: 45deg;
+    }
+
+    .post-list a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* The whole row is the link. */
+    .post-list a::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9px;
+    }
+
+    .post-list li:active {
+      border-radius: 9px;
+      background: linear-gradient(#058cf5, #015fe6);
+      color: #fff;
+    }
+
+    .post-list time,
+    .post-list p,
+    .prose time {
+      color: #6b6b6b;
+      font-size: 0.875rem;
+    }
+
+    .post-list time,
+    .prose time {
+      color: #324f85;
+    }
+
+    .post-list li:active :is(time, p) {
+      color: inherit;
+    }
+
+    .cv .panel__body > p {
+      padding-inline: 0.625rem;
+      color: #4c566c;
+      text-shadow: 0 1px #fff;
+    }
+
+    .cv__section {
+      margin-top: 1.5rem;
+    }
+
+    .cv dl div {
+      display: grid;
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      gap: 0.75rem;
+      padding: 0.6875rem 0.75rem;
+    }
+
+    /* Like a card in Contacts */
+    .cv dt {
+      color: #516691;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      line-height: 1.75;
+      text-align: right;
+    }
+
+    .cv dd {
+      font-weight: 700;
+    }
+
+    .cv dd p {
+      color: #6b6b6b;
+      font-size: 0.875rem;
+      font-weight: 400;
+    }
+
+    .prose {
+      padding: 1rem;
+    }
+
+    .prose a {
+      color: #1a5fc4;
+    }
+
+    .prose blockquote {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      background: #eef1f6;
+      color: #4c566c;
+    }
+
+    /* The Photos app: square thumbnails on white, under a black bar */
+    body:has(.panel--full.photos) {
+      background: #fff;
+
+      .site-header {
+        border-color: #000;
+        background-image: linear-gradient(#6b6b6b, #2e2e2e 50%, #141414 50%, #0a0a0a);
+      }
+
+      .brand,
+      .panel__control--close,
+      .theme-switcher__button {
+        border-color: #000;
+        background-color: #1c1c1c;
+        background-blend-mode: luminosity;
+      }
+
+      .brand::before,
+      .panel__control--close::before {
+        filter: grayscale(1) brightness(0.75);
+      }
+
+      .page {
+        padding: 4px 4px 2rem;
+      }
+    }
+
+    /* The Albums list */
+    .photos:not(.photos--album) {
+      margin: -4px;
+    }
+
+    .album-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .album {
+      position: relative;
+      display: grid;
+      grid-template-columns: 3.75rem auto 1fr;
+      align-items: center;
+      column-gap: 0.5rem;
+      padding: 0.375rem 2rem 0.375rem 0.5rem;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    /* A stack of prints */
+    .album__cover {
+      margin: 0.1875rem 0.5rem 0.1875rem 0.1875rem;
+    }
+
+    .album__cover svg {
+      aspect-ratio: 1;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #aaa, 2px -2px 0 1px #fff, 2px -2px 0 2px #aaa, 4px -4px 0 1px #fff, 4px -4px 0 2px #aaa;
+    }
+
+    .album__name {
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .album__count {
+      color: #6b6b6b;
+    }
+
+    .album::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 0.875rem;
+      width: 0.5625rem;
+      height: 0.5625rem;
+      border: solid #7f7f7f;
+      border-width: 3px 3px 0 0;
+      translate: 0 -50%;
+      rotate: 45deg;
+    }
+
+    .album:active {
+      background: linear-gradient(#058cf5, #015fe6);
+      color: #fff;
+    }
+
+    .album:active .album__count {
+      color: inherit;
+    }
+
+    .photo-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .photo-grid svg {
+      aspect-ratio: 1;
+      outline: 1px solid rgb(0 0 0 / 0.2);
+      outline-offset: -1px;
+    }
+
+    figcaption {
+      display: none;
+    }
+
+    .site-footer {
+      padding: 0 1rem 1.5rem;
+      color: #4c566c;
+      font-size: 0.875rem;
+      text-align: center;
+      text-shadow: 0 1px #fff;
+    }
+
+    /* The home screen: a greeting in an alert, and the links in the dock */
+    .home {
+      background: #17436f;
+
+      &::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background: url('../../assets/ios6/water.svg') center / cover no-repeat;
+      }
+
+      .site-header {
+        border: 0;
+        background: none;
+        box-shadow: none;
+      }
+
+      .site-header::before {
+        background-color: rgb(0 0 0 / 0.55);
+        color: #fff;
+      }
+
+      .site-header__inner {
+        box-shadow: none;
+      }
+
+      .theme-switcher__button {
+        border-color: rgb(0 0 0 / 0.6);
+      }
+
+      .brand,
+      .site-nav,
+      .site-footer,
+      .preview,
+      .panel__bar {
+        display: none;
+      }
+
+      .page {
+        align-content: center;
+        justify-items: center;
+        max-width: none;
+        padding: 1rem 1rem 9rem;
+      }
+    }
+
+    .intro__text {
+      width: min(18rem, 100vw - 2rem);
+      padding: 1rem 0.75rem 0.75rem;
+      border: 2px solid rgb(255 255 255 / 0.9);
+      border-radius: 1.125rem;
+      background:
+        radial-gradient(ellipse 95% 2.75rem at 50% 0, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.18) 97%, transparent),
+        rgb(14 32 78 / 0.86);
+      box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), 0 6px 18px rgb(0 0 0 / 0.6);
+      color: #fff;
+      text-align: center;
+      text-shadow: 0 -1px rgb(0 0 0 / 0.7);
+    }
+
+    .intro__text h1 {
+      font-size: 1.25rem;
+    }
+
+    .lede {
+      margin-top: 0.5rem;
+      line-height: 1.3;
+    }
+
+    .intro__about {
+      display: block;
+      margin-top: 1rem;
+    }
+
+    .intro__about > :not(.button) {
+      display: none;
+    }
+
+    .intro__about .button {
+      display: block;
+      padding: 0.5625rem;
+      border: 1px solid rgb(0 0 0 / 0.65);
+      border-radius: 6px;
+      background: linear-gradient(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.28) 50%, rgb(255 255 255 / 0.14) 50%, rgb(255 255 255 / 0.22));
+      box-shadow: 0 1px rgb(255 255 255 / 0.25);
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .intro__about .button:active {
+      background: linear-gradient(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.45));
+    }
+
+    .actions {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 1;
+      justify-content: center;
+      gap: clamp(0.5rem, 4vw, 2rem);
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+    }
+
+    /* The reflective shelf */
+    .actions::before {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      z-index: -1;
+      height: calc(3.75rem + env(safe-area-inset-bottom));
+      background: linear-gradient(rgb(215 228 240 / 0.75), rgb(130 150 172 / 0.6) 45%, rgb(70 90 115 / 0.7) 92%, rgb(235 245 255 / 0.9) 92%);
+      clip-path: polygon(1.5rem 0, calc(100% - 1.5rem) 0, 100% 100%, 0 100%);
+    }
+
+    .actions .button {
+      width: 6.25rem;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      text-shadow: 0 1px 2px #000, 0 0 3px rgb(0 0 0 / 0.8);
+    }
+
+    .actions .button::before {
+      content: '';
+      display: block;
+      width: 3.75rem;
+      height: 3.75rem;
+      margin: 0 auto 0.375rem;
+      background: center / contain no-repeat;
+      -webkit-box-reflect: below 0 linear-gradient(transparent 70%, rgb(0 0 0 / 0.35));
+    }
+
+    .button[href='/about/']::before {
+      background-image: url('../../assets/ios6/about.svg');
+    }
+
+    .button[href='/photography/']::before {
+      background-image: url('../../assets/ios6/photography.svg');
+    }
+
+    .button[href='/blog/']::before {
+      background-image: url('../../assets/ios6/blog.svg');
+    }
+
+    .actions .button:active::before {
+      filter: brightness(0.6);
+    }
+
+    .intro__about .button::before {
+      content: none;
+    }
+
+    /* The tab bar */
+    body:not(.home) {
+      padding-bottom: calc(49px + env(safe-area-inset-bottom));
+    }
+
+    .site-nav {
+      position: fixed;
+      inset: auto 0 0;
+      justify-content: center;
+      padding: 2px 2px env(safe-area-inset-bottom);
+      border-top: 1px solid #000;
+      background: linear-gradient(#434343, #262626 50%, #000 50%);
+      box-shadow: inset 0 1px rgb(255 255 255 / 0.25);
+    }
+
+    .site-nav a {
+      flex: 0 1 8rem;
+      padding: 2px 0 3px;
+      border-radius: 4px;
+      color: #a8a8a8;
+      font-size: 0.625rem;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .site-nav a::before {
+      content: '';
+      display: block;
+      width: 1.875rem;
+      height: 1.75rem;
+      margin-inline: auto;
+      background: linear-gradient(#c4c4c4, #7d7d7d);
+      -webkit-mask: var(--icon) center / contain no-repeat;
+      mask: var(--icon) center / contain no-repeat;
+    }
+
+    .site-nav a[href='/blog/'] {
+      --icon: url('../../assets/ios6/tab-blog.svg');
+    }
+
+    .site-nav a[href='/photography/'] {
+      --icon: url('../../assets/ios6/tab-photography.svg');
+    }
+
+    .site-nav a[href='/about/'] {
+      --icon: url('../../assets/ios6/tab-about.svg');
+    }
+
+    .site-nav a[aria-current] {
+      background: rgb(255 255 255 / 0.16);
+      color: #fff;
+    }
+
+    .site-nav a[aria-current]::before {
+      background: linear-gradient(160deg, #e3f3ff 25%, #69b5fb 50%, #1b73e0 52%, #58b0ff);
+    }
+
+    @media (max-width: 30rem) {
+      .site-nav a {
+        flex-basis: 33%;
+      }
+    }
+  }
+}

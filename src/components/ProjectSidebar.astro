@@ -1,0 +1,27 @@
+---
+/** The folder list beside the photos, for themes whose system had one. */
+import { albums } from '../data/photos';
+
+interface Props {
+  /** The open project, or nothing on the page with all of them. */
+  current?: string;
+}
+
+const { current } = Astro.props;
+---
+
+<nav class="sidebar" aria-label="Projects">
+  <p class="sidebar__title">Projects</p>
+  <a class="sidebar__link" href="/photography/" aria-current={current ? undefined : 'page'}>My photography</a>
+  <ul class="sidebar__list">
+    {
+      albums.map(({ id, name }) => (
+        <li>
+          <a class="sidebar__link" href={`/photography/${id}/`} aria-current={id === current ? 'page' : undefined}>
+            {name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

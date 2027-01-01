@@ -1,0 +1,22 @@
+---
+/** The photography projects. Each theme decides how a folder looks. */
+import { albums } from '../data/photos';
+import PlaceholderPhoto from './PlaceholderPhoto.astro';
+---
+
+<ul class="album-grid">
+  {
+    albums.map(({ id, name, photos }) => {
+      const { name: _, ...cover } = photos[0];
+      return (
+        <li>
+          <a class="album" href={`/photography/${id}/`}>
+            <span class="album__cover"><PlaceholderPhoto {...cover} /></span>
+            <span class="album__name">{name}</span>
+            <span class="album__count">{photos.length} {photos.length === 1 ? 'photo' : 'photos'}</span>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>

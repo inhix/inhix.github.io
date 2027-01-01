@@ -1,6 +1,12 @@
 ---
-import { photos } from '../data/photos';
+import type { Album } from '../data/photos';
 import PlaceholderPhoto from './PlaceholderPhoto.astro';
+
+interface Props {
+  photos: Album['photos'];
+}
+
+const { photos } = Astro.props;
 ---
 
 <ul class="photo-grid">

@@ -5,14 +5,15 @@ interface Props {
   sun: [number, number];
   far: string;
   near: string;
-  label: string;
+  /** Leave out when the photo is only decoration. */
+  label?: string;
 }
 
 const { sky, sun, far, near, label } = Astro.props;
 const gradientId = `sky-${sky.join('').replaceAll('#', '')}`;
 ---
 
-<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label={label}>
+<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
   <defs>
     <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color={sky[0]}></stop>

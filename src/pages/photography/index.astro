@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import Panel from '../../components/Panel.astro';
+import AlbumGrid from '../../components/AlbumGrid.astro';
+import FolderToolbar from '../../components/FolderToolbar.astro';
+import ProjectSidebar from '../../components/ProjectSidebar.astro';
+---
+
+<Base title="My photography · Arsenii Tkachenko" description="Photography by Arsenii Tkachenko.">
+  <Panel title="My photography" heading="h1" closeHref="/" class="photos">
+    <FolderToolbar slot="toolbar" />
+    <ProjectSidebar />
+    <div class="folder">
+      <AlbumGrid />
+    </div>
+  </Panel>
+</Base>

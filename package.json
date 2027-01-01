@@ -13,6 +13,8 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.3",
+    "@fontsource/jersey-10": "^6.0.1",
+    "@fontsource/silkscreen": "^6.0.0",
     "astro": "^7.5.8"
   },
   "devDependencies": {

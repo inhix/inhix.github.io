@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import Panel from '../../components/Panel.astro';
+import PhotoGrid from '../../components/PhotoGrid.astro';
+import FolderToolbar from '../../components/FolderToolbar.astro';
+import ProjectSidebar from '../../components/ProjectSidebar.astro';
+import { albums } from '../../data/photos';
+
+export function getStaticPaths() {
+  return albums.map((album) => ({ params: { album: album.id }, props: { album } }));
+}
+
+const { album } = Astro.props;
+---
+
+<Base title={`${album.name} · Arsenii Tkachenko`} description={`${album.name}, photography by Arsenii Tkachenko.`}>
+  <Panel title={album.name} heading="h1" closeHref="/photography/" class="photos photos--album">
+    <FolderToolbar slot="toolbar" current={album.name} />
+    <ProjectSidebar current={album.id} />
+    <div class="folder">
+      <!-- For themes without a close or back button on the panel itself. -->
+      <a class="back-link" href="/photography/">All projects</a>
+      <PhotoGrid photos={album.photos} />
+    </div>
+  </Panel>
+</Base>

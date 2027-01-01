@@ -1,0 +1,67 @@
+---
+/**
+ * The buttons and address above a folder. Each theme shows only the ones its
+ * system had.
+ */
+interface Props {
+  /** The open project, or nothing on the page with all of them. */
+  current?: string;
+}
+
+const { current } = Astro.props;
+const root = 'My photography';
+---
+
+<div class="toolbar" role="group" aria-label="Folder navigation" data-folder-toolbar>
+  <button class="toolbar__button toolbar__button--back" type="button" data-step="-1" disabled>
+    <span>Back</span>
+  </button>
+  <button class="toolbar__button toolbar__button--forward" type="button" data-step="1" disabled>
+    <span>Forward</span>
+  </button>
+  <!-- A link without an address is how HTML marks a disabled link. -->
+  <a
+    class="toolbar__button toolbar__button--up"
+    href={current && '/photography/'}
+    role={current ? undefined : 'link'}
+    aria-disabled={current ? undefined : 'true'}
+  >
+    <span>Up one level</span>
+  </a>
+  <p class="toolbar__path">
+    {current ? <a href="/photography/">{root}</a> : <span>{root}</span>}
+    {current && <span>{current}</span>}
+  </p>
+</div>
+
+<script>
+  /**
+   * Back and Forward move through the folders visited in this tab. They stop
+   * at the first and last folder, like a file manager, and never leave for
+   * another part of the site.
+   */
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-folder-toolbar] [data-step]');
+  const isFolder = (url: string | null | undefined) =>
+    Boolean(url?.startsWith(`${location.origin}/photography/`));
+
+  function leadsToFolder(step: number) {
+    if ('navigation' in window) {
+      const { currentEntry } = navigation;
+      return Boolean(currentEntry) && isFolder(navigation.entries()[currentEntry!.index + step]?.url);
+    }
+    // Older browsers can't look at the history, only at where you came from.
+    return step === -1 && isFolder(document.referrer);
+  }
+
+  function update() {
+    for (const button of buttons) button.disabled = !leadsToFolder(Number(button.dataset.step));
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => history.go(Number(button.dataset.step)));
+  }
+
+  // Also runs when the browser brings back a page it kept in memory.
+  addEventListener('pageshow', update);
+  update();
+</script>

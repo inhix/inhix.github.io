@@ -64,7 +64,6 @@
     .theme-switcher__list {
       top: calc(100% + 0.625rem);
       min-width: 12rem;
-      overflow: hidden;
       border-radius: 0.875rem;
       background: rgb(255 255 255 / 0.82);
       box-shadow: 0 0.5rem 2.5rem rgb(0 0 0 / 0.18);
@@ -247,6 +246,53 @@
 
     .photo-grid {
       gap: 0.5rem;
+    }
+
+    .album-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem 1rem;
+    }
+
+    .album__cover {
+      margin-bottom: 0.75rem;
+    }
+
+    .album__cover svg {
+      transition: opacity 120ms;
+    }
+
+    .album:hover svg {
+      opacity: 0.85;
+    }
+
+    .album__name {
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .album__count,
+    .back-link {
+      color: var(--muted);
+    }
+
+    .photos--album .panel__bar {
+      margin-bottom: 0.25rem;
+    }
+
+    .back-link {
+      display: block;
+      width: fit-content;
+      margin-bottom: 2rem;
+      text-decoration: none;
+    }
+
+    .back-link::before {
+      content: '‹ ';
+      content: '‹ ' / '';
+    }
+
+    .back-link:hover {
+      color: var(--text);
     }
 
     /* Photos stand alone here; each keeps its text alternative. */

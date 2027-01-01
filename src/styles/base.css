@@ -84,6 +84,8 @@ button {
   right: 0;
   z-index: 10;
   min-width: 100%;
+  max-height: calc(100dvh - 5rem);
+  overflow-y: auto;
   outline: 0;
   white-space: nowrap;
   cursor: default;
@@ -132,20 +134,34 @@ button {
 /* Extras that a theme has to opt in to. */
 .panel__controls,
 .intro__about,
-.intro__details {
+.intro__details,
+.sidebar,
+.toolbar {
   display: none;
 }
 
-.photo-grid {
+.photo-grid,
+.album-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.photo-grid svg {
+.photo-grid svg,
+.album__cover svg {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 3 / 2;
+}
+
+.album,
+.album > span {
+  display: block;
+}
+
+.album {
+  color: inherit;
+  text-decoration: none;
 }
 
 .prose > * + * {
@@ -182,7 +198,8 @@ button {
     grid-column: 1 / -1;
   }
 
-  .photo-grid {
+  .photo-grid,
+  .album-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -197,6 +214,7 @@ button {
   .theme-switcher,
   .skip-link,
   .actions,
+  .back-link,
   .preview {
     display: none;
   }

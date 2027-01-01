@@ -4,6 +4,9 @@
  */
 @media screen {
   [data-theme='osx'] {
+    --folder-back: linear-gradient(#6fa9d4, #4f8cbd);
+    --folder-front: linear-gradient(#a9d3ef, #83b9df 50%, #6ca8d3);
+    --folder-radius: 3px;
     --link: #1a55b8;
     --heading: #1d1d1d;
     --label: #4a5a6c;
@@ -213,6 +216,113 @@
 
     figcaption {
       border-radius: 99rem;
+    }
+
+    .album__name {
+      border-radius: 99rem;
+    }
+
+    /* The Finder sidebar: the selection fills the full width */
+    .sidebar {
+      padding-inline: 0;
+      border-radius: 0 0 0 5px;
+      background: linear-gradient(#e6ebf1, #d5dde6);
+      box-shadow: inset -1px 0 #b4bcc6;
+      text-shadow: 0 1px rgb(255 255 255 / 0.8);
+    }
+
+    .sidebar__title {
+      padding: 0 0.75rem 0.25rem;
+      color: #5c6b7c;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .sidebar__link {
+      padding-inline: 1rem 0.5rem;
+    }
+
+    .sidebar__list .sidebar__link {
+      padding-left: 1.75rem;
+    }
+
+    .sidebar__link[aria-current] {
+      background: linear-gradient(#5b8ddb, #2a62c9);
+      color: #fff;
+      font-weight: 700;
+      text-shadow: 0 1px rgb(0 0 0 / 0.4);
+    }
+
+    /* Two joined arrows, in a toolbar that continues the title bar */
+    .panel__bar:has(+ .toolbar) {
+      border-bottom: 0;
+      background: linear-gradient(#ececec, #dcdcdc);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 0;
+      padding: 0.125rem 0.5rem 0.4375rem;
+      border-bottom: 1px solid #8a8a8a;
+      background: linear-gradient(#dcdcdc, #c6c6c6);
+    }
+
+    .toolbar__button:is(.toolbar__button--back, .toolbar__button--forward) {
+      display: flex;
+      width: 1.75rem;
+      height: 1.375rem;
+      border: 1px solid #8c8c8c;
+      border-radius: 4px 0 0 4px;
+      background: linear-gradient(#fefefe, #d4d4d4);
+      box-shadow: 0 1px rgb(255 255 255 / 0.6);
+    }
+
+    .toolbar__button.toolbar__button--forward {
+      margin-left: -1px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .toolbar__button::before {
+      content: '';
+      border: solid transparent;
+      border-width: 4.5px 8px 4.5px 0;
+      border-right-color: #4a4a4a;
+    }
+
+    .toolbar__button--forward::before {
+      rotate: 180deg;
+    }
+
+    .toolbar__button:disabled::before {
+      opacity: 0.35;
+    }
+
+    .toolbar__button:active:not(:disabled) {
+      background: linear-gradient(#a8a8a8, #c4c4c4);
+    }
+
+    .back-link {
+      width: fit-content;
+      margin-bottom: 1.25rem;
+      padding: 0.25rem 0.75rem;
+      border: 1px solid #8c8c8c;
+      border-radius: 4px;
+      background: linear-gradient(#fefefe, #d4d4d4);
+      box-shadow: 0 1px 1px rgb(0 0 0 / 0.15);
+      color: #000;
+      text-decoration: none;
+    }
+
+    .back-link::before {
+      content: '◀';
+      content: '◀' / '';
+      margin-right: 0.5rem;
+      font-size: 0.625rem;
+    }
+
+    .back-link:active {
+      background: linear-gradient(#a8a8a8, #c4c4c4);
     }
 
     .site-footer {

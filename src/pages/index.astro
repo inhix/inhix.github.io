@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import EntryList from '../components/EntryList.astro';
 import Panel from '../components/Panel.astro';
-import PhotoGrid from '../components/PhotoGrid.astro';
+import AlbumGrid from '../components/AlbumGrid.astro';
 import PostList from '../components/PostList.astro';
 import { bio, details, experience } from '../data/about';
 ---
@@ -39,6 +39,6 @@ import { bio, details, experience } from '../data/about';
   </Panel>
 
   <Panel title="My photography" href="/photography/" class="preview">
-    <PhotoGrid />
+    <AlbumGrid />
   </Panel>
 </Base>
