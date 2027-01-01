@@ -52,7 +52,18 @@
     }
 
     .brand {
+      gap: 1rem;
       font-weight: 700;
+    }
+
+    /* The Apple menu, black since 10.5 */
+    .brand::before {
+      content: '';
+      width: 0.875rem;
+      height: 1.0625rem;
+      margin-top: -0.125rem;
+      background: url('../../assets/osx/apple.svg') center / contain no-repeat;
+      filter: drop-shadow(0 1px rgb(255 255 255 / 0.7));
     }
 
     .site-nav a:hover,
