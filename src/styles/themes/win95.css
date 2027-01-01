@@ -259,6 +259,40 @@
       text-decoration: underline;
     }
 
+    /* The blog's side pane, with the same raised headings */
+    .blog-column {
+      padding: 2px 0 0.75rem 2px;
+    }
+
+    .blog-column__title {
+      margin-bottom: 0.375rem;
+      padding: 0.125rem 0.375rem;
+      background: var(--face);
+      box-shadow: inset 1px 1px #fff, inset -1px -1px #808080;
+      font-weight: 400;
+    }
+
+    .blog-column__list {
+      padding-inline: 0.5rem;
+    }
+
+    .blog-column a[aria-current] {
+      background: var(--selection);
+      color: #fff;
+      font-weight: 400;
+    }
+
+    @media (min-width: 48rem) {
+      .blog-column {
+        border-right: 1px solid #808080;
+        box-shadow: 3px 0 var(--face), 4px 0 #000;
+      }
+
+      .blog-main {
+        padding-left: 1.5rem;
+      }
+    }
+
     /* The folder box and "Up one level"; there was no Back or Forward yet. */
     .toolbar {
       display: flex;

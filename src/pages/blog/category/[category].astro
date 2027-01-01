@@ -14,11 +14,11 @@ const { name, slug } = Astro.props;
 ---
 
 <Base title={`${name} · Blog · Arsenii Tkachenko`} description={`Posts about ${name} by Arsenii Tkachenko.`}>
-  <Panel title={name} heading="h1" closeHref="/blog/" class="category">
-    <div class="post__page">
+  <Panel title={name} heading="h1" closeHref="/blog/#categories" class="category">
+    <div class="blog-main post__page">
       <a class="back-link" href="/blog/">All posts</a>
       <PostList heading="h2" category={slug} />
     </div>
+    <BlogColumn category={slug} />
   </Panel>
-  <BlogColumn category={slug} />
 </Base>

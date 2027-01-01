@@ -1,6 +1,6 @@
 ---
 /**
- * Other posts and the categories, next to the blog. Themes opt in to it.
+ * Other posts and the categories, inside the blog's panel.
  * Parts with nothing in them are left out.
  */
 import { columnPosts, formatDate, getCategories, isoDate } from '../lib/posts';
@@ -25,9 +25,9 @@ const lists = [
   (lists.length > 0 || categories.length > 0) && (
     <aside class="blog-column" aria-label="More from the blog">
       {lists.map(({ title, posts }) => (
-        <section>
-          <h2>{title}</h2>
-          <ul>
+        <section class="blog-column__section blog-column__section--posts">
+          <h2 class="blog-column__title">{title}</h2>
+          <ul class="blog-column__list">
             {posts.map(({ id, data }) => (
               <li>
                 <a href={`/blog/${id}/`}>{data.title}</a>
@@ -38,12 +38,13 @@ const lists = [
         </section>
       ))}
       {categories.length > 0 && (
-        <section>
-          <h2>Categories</h2>
-          <ul class="blog-column__categories">
+        <section class="blog-column__section">
+          <h2 class="blog-column__title">Categories</h2>
+          <ul class="blog-column__list blog-column__list--categories">
             {categories.map(({ name, slug, count }) => (
               <li>
-                <a href={`/blog/category/${slug}/`} aria-current={slug === category ? 'page' : undefined}>{name}</a> ({count})
+                <a href={`/blog/category/${slug}/`} aria-current={slug === category ? 'page' : undefined}>{name}</a>{' '}
+                <span class="blog-column__count">({count})</span>
               </li>
             ))}
           </ul>

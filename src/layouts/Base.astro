@@ -1,6 +1,6 @@
 ---
 import '@fontsource-variable/inter';
-import '@fontsource/jersey-10';
+import '@fontsource/jersey-10/latin-ext.css'; // nokia.css has the basic letters.
 import '@fontsource/silkscreen';
 import '../styles/base.css';
 import '../styles/themes/modern.css';
@@ -14,6 +14,7 @@ import '../styles/themes/ios6.css';
 import '../styles/themes/nokia.css';
 import '../styles/themes/winamp.css';
 import '../styles/themes/web99.css';
+import PhoneKeys from '../components/PhoneKeys.astro';
 import ThemeSwitcher from '../components/ThemeSwitcher.astro';
 import { defaultTheme, themes, themeStorageKey } from '../themes';
 
@@ -87,6 +88,7 @@ const themeIds = themes.map((theme) => theme.id);
     <main id="main" class="page">
       <slot />
     </main>
+    <PhoneKeys />
     <footer class="site-footer">
       <p>© {new Date().getFullYear()} Arsenii Tkachenko</p>
     </footer>

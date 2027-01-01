@@ -255,6 +255,30 @@
       text-shadow: 0 1px rgb(0 0 0 / 0.4);
     }
 
+    .blog-column {
+      border-radius: 0 0 5px 5px;
+      background: linear-gradient(#e6ebf1, #d5dde6);
+      box-shadow: inset -1px 0 #b4bcc6;
+      text-shadow: 0 1px rgb(255 255 255 / 0.8);
+    }
+
+    @media (min-width: 48rem) {
+      .blog-column {
+        border-radius: 0 0 0 5px;
+      }
+    }
+
+    .blog-column__title {
+      margin-bottom: 0.25rem;
+      color: #5c6b7c;
+      font: 700 0.6875rem/1.4 'Lucida Grande', 'Lucida Sans Unicode', 'Lucida Sans', sans-serif;
+      text-transform: uppercase;
+    }
+
+    .blog-column__list {
+      padding-left: 0.5rem;
+    }
+
     /* Two joined arrows, in a toolbar that continues the title bar */
     .panel__bar:has(+ .toolbar) {
       border-bottom: 0;

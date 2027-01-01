@@ -2,6 +2,15 @@
  * Nokia 3310: the page is the phone. Content scrolls inside its green
  * screen. The name, the theme switcher and the menu are the keys below it.
  */
+
+/* Inside the stylesheet, so a page never shows another font first and jumps. */
+@font-face {
+  font-family: 'Jersey 10';
+  font-weight: 400;
+  src: url('@fontsource/jersey-10/files/jersey-10-latin-400-normal.woff2?inline') format('woff2');
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212;
+}
+
 @media screen {
   [data-theme='nokia'] {
     --lcd: #b4c98a;
@@ -20,12 +29,16 @@
       clip-path: inset(50%);
     }
 
-    /* The phone: screen, two wide keys, number keys, footer */
+    /*
+     * The phone: screen, navigation keys, two wide keys, number keys, footer.
+     * The rows that come late in the page have fixed heights, so the keys
+     * don't move while it loads.
+     */
     body {
       position: relative;
       isolation: isolate;
       display: grid;
-      grid-template: minmax(0, 1fr) auto auto auto / minmax(0, 1fr) auto;
+      grid-template: minmax(0, 1fr) var(--keys-row, 3rem) auto auto 1.675rem / minmax(0, 1fr) auto;
       width: 100%;
       height: 100dvh;
       min-height: 0;
@@ -35,6 +48,10 @@
       color: var(--ink);
       font: 400 1.375rem/1.15 var(--font);
       font-synthesis: none;
+
+      @media (max-height: 31.99rem) {
+        --keys-row: 0px;
+      }
 
       /* The outline needs height, so phones held sideways get a plain front. */
       @media (min-height: 32rem) {
@@ -80,7 +97,8 @@
 
     .brand,
     .theme-switcher__button,
-    .site-nav a {
+    .site-nav a,
+    .phone-key {
       background: linear-gradient(#fbfcfd, #c3cbd5);
       box-shadow: 0 2px 4px rgb(0 0 0 / 0.55), inset 0 1px #fff, inset 0 -2px 3px rgb(0 0 0 / 0.2);
       color: #1b2a47;
@@ -89,30 +107,32 @@
       text-decoration: none;
     }
 
-    :is(.brand, .theme-switcher__button, .site-nav a):active,
+    :is(.brand, .theme-switcher__button, .site-nav a, .phone-key):active,
     .site-nav a[aria-current] {
       background: linear-gradient(#aeb8c5, #dbe1e8);
       box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.45);
     }
 
-    :is(.brand, .theme-switcher__button, .site-nav a):focus-visible {
+    :is(.brand, .theme-switcher__button, .site-nav a, .phone-key):focus-visible {
       outline-color: #fff;
     }
 
     .brand {
-      grid-area: 2 / 1;
-      margin: 0.875rem 0.5rem 0 var(--key-inset);
+      grid-area: 3 / 1;
+      margin: 0.625rem 0.5rem 0 var(--key-inset);
       padding: 0.5625rem 0.5rem;
       border-radius: 1.25rem 0.5rem 0.5rem 1.25rem;
     }
 
     .theme-switcher {
-      grid-area: 2 / 2;
-      margin: 0.875rem var(--key-inset) 0 0;
+      grid-area: 3 / 2;
+      margin: 0.625rem var(--key-inset) 0 0;
     }
 
     .theme-switcher__button {
-      padding: 0.5625rem 0.875rem;
+      /* As wide as its name, before the script has filled that in */
+      width: 6.75rem;
+      padding: 0.5625rem 0;
       border-radius: 0.5rem 1.25rem 1.25rem 0.5rem;
     }
 
@@ -144,13 +164,71 @@
       color: var(--lcd);
     }
 
-    /* The screen, with signal and battery bars that stay put */
+    /* C, the long Navi key, and a rocker for up and down. A phone held
+       sideways needs the height for its screen. */
+    .phone-keys {
+      grid-area: 2 / 1 / auto / -1;
+      display: grid;
+      grid-template-columns: 3.25rem minmax(0, 1fr) 2.5rem 2.5rem;
+      margin: 0.75rem var(--key-inset) 0;
+
+      @media (max-height: 31.99rem) {
+        display: none;
+      }
+    }
+
+    .phone-key {
+      height: 2.25rem;
+      padding: 0;
+      border: 0;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .phone-key--back {
+      border-radius: 50%;
+      font-size: 1rem;
+    }
+
+    /* Marked with a blue line, like the real one */
+    .phone-key--select {
+      margin-inline: 0.625rem;
+      padding-bottom: 0.3125rem;
+      border-radius: 1rem 1rem 1.5rem 1.5rem;
+      background:
+        linear-gradient(#2f6fd0, #2f6fd0) center calc(100% - 0.4375rem) / 2.25rem 0.1875rem no-repeat,
+        linear-gradient(#fbfcfd, #c3cbd5);
+    }
+
+    .phone-key--up {
+      border-radius: 1.25rem 0 0 1.25rem;
+    }
+
+    .phone-key--down {
+      border-left: 1px solid #8f9bab;
+      border-radius: 0 1.25rem 1.25rem 0;
+    }
+
     .page {
-      grid-area: 1 / 1 / auto / -1;
       align-content: start;
       grid-template-columns: minmax(0, 1fr);
       padding: 1rem 1.625rem;
       overflow: hidden auto;
+      scrollbar-width: none;
+    }
+
+    /*
+     * The screen, with signal and battery bars that stay put. An empty one is
+     * there from the start, until the page arrives.
+     */
+    .site-header::before {
+      content: '';
+    }
+
+    .site-header::before,
+    .page {
+      grid-area: 1 / 1 / auto / -1;
       border: solid #10151d;
       border-width: 0.75rem 0.75rem 1rem;
       border-radius: 2.5rem 2.5rem 4rem 4rem / 1.75rem 1.75rem 2.25rem 2.25rem;
@@ -161,7 +239,6 @@
         repeating-linear-gradient(rgb(31 42 20 / 0.05) 0 1px, transparent 1px 3px),
         repeating-linear-gradient(90deg, rgb(31 42 20 / 0.05) 0 1px, transparent 1px 3px),
         linear-gradient(#bdd194, var(--lcd));
-      scrollbar-width: none;
     }
 
     h1,
@@ -220,9 +297,12 @@
     }
 
     .button:is(:hover, :focus-visible),
-    .actions:not(:hover, :focus-within) .button:first-child,
+    .page:not(:has([data-picked])) .actions:not(:hover, :focus-within) .button:first-child,
     .post-list li:is(:hover, :focus-within),
-    .post-list:not(:hover, :focus-within) li:first-child {
+    .page:not(:has([data-picked])) .post-list:not(:hover, :focus-within) li:first-child,
+    .post-list li:has([data-picked]),
+    .blog-column__list li:is(:hover, :focus-within, :has([data-picked])),
+    [data-picked]:not(.photo) {
       outline: 0;
       background: var(--ink);
       color: var(--lcd);
@@ -230,6 +310,36 @@
 
     .post-list :is(time, p) {
       font-size: 1.25rem;
+    }
+
+    .photo[data-picked] svg {
+      outline: 4px solid var(--ink);
+    }
+
+    .blog-column__section {
+      margin-top: 1rem;
+      padding-top: 0.625rem;
+      border-top: 2px dotted;
+    }
+
+    .blog-column__list li {
+      position: relative;
+      padding: 0.25rem 0.5rem;
+    }
+
+    .blog-column a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .blog-column a::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    .blog-column time {
+      font-size: 1.1875rem;
     }
 
     .cv__section {
@@ -294,7 +404,7 @@
 
     /* Keys 1, 2 and 3, in the keypad's gentle curve */
     .site-nav {
-      grid-area: 3 / 1 / auto / -1;
+      grid-area: 4 / 1 / auto / -1;
       gap: 0.375rem;
       padding: 0.75rem calc(var(--key-inset) + 0.5rem) 0.375rem;
       counter-reset: key;
@@ -375,7 +485,7 @@
     }
 
     .album:is(:hover, :focus-visible),
-    .album-grid:not(:hover, :focus-within) li:first-child .album {
+    .page:not(:has([data-picked])) .album-grid:not(:hover, :focus-within) li:first-child .album {
       outline: 0;
       background: var(--ink);
       color: var(--lcd);
@@ -471,7 +581,7 @@
     }
 
     .site-footer {
-      grid-area: 4 / 1 / auto / -1;
+      grid-area: 5 / 1 / auto / -1;
       padding-top: 0.625rem;
       color: #c9d4e6;
       font: 0.75rem/1.4 Arial, Helvetica, sans-serif;

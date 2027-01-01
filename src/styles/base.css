@@ -137,8 +137,18 @@ button {
 .intro__details,
 .sidebar,
 .toolbar,
-.blog-column {
+.view-switch,
+.phone-keys {
   display: none;
+}
+
+/* Other posts and categories: below the blog, or beside it where a theme says so */
+.blog-column__list a {
+  overflow-wrap: anywhere;
+}
+
+.blog-column__list time {
+  display: block;
 }
 
 .photo-grid,
@@ -377,6 +387,9 @@ html:has(.viewer[open]) {
   .skip-link,
   .actions,
   .back-link,
+  .blog-column,
+  .view-switch,
+  .phone-keys,
   .viewer.viewer,
   .preview {
     display: none;

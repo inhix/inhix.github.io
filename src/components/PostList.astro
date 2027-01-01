@@ -18,7 +18,7 @@ const posts = (await getPosts())
 <ul class="post-list">
   {
     posts.map(({ id, data }) => (
-      <li>
+      <li data-featured={data.featured || undefined}>
         <Heading class="post-list__title">
           <a href={`/blog/${id}/`}>{data.title}</a>
         </Heading>

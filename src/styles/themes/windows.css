@@ -310,6 +310,70 @@
       color: #fff;
     }
 
+    /* The blog's side pane: under the posts on phones, beside them elsewhere */
+    .panel__body:has(> .blog-column) {
+      padding: 0;
+    }
+
+    .blog-main {
+      padding: 1.25rem;
+    }
+
+    .blog-column {
+      display: grid;
+      align-content: start;
+      gap: 1rem;
+      padding: 0.75rem;
+      font-size: 0.8125rem;
+      line-height: 1.4;
+    }
+
+    .blog-column__title {
+      font-size: inherit;
+    }
+
+    .blog-column__list {
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .blog-column__list--categories {
+      gap: 0.25rem;
+    }
+
+    .blog-column a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .blog-column a:hover {
+      text-decoration: underline;
+    }
+
+    .blog-column a[aria-current] {
+      font-weight: 700;
+    }
+
+    .blog-column time {
+      opacity: 0.8;
+    }
+
+    @media (min-width: 48rem) {
+      .panel__body:has(> .blog-column) {
+        display: grid;
+        grid-template-columns: 14rem minmax(0, 1fr);
+        min-height: 26rem;
+      }
+
+      .blog-column {
+        grid-area: 1 / 1;
+      }
+
+      .blog-main {
+        grid-area: 1 / 2;
+      }
+    }
+
     /* Folders have a toolbar or a list to go back with; posts have this. */
     .back-link {
       display: none;

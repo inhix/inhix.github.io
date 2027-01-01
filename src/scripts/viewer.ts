@@ -119,6 +119,6 @@ if (viewer && photos.length) {
   });
   viewer.addEventListener('click', (event) => {
     // The second click of a double-click on a photo lands here too.
-    if (pressedOutside && isOutside(event) && event.detail < 2) viewer.close();
+    if (event.target === viewer && pressedOutside && isOutside(event) && event.detail < 2) viewer.close();
   });
 }
