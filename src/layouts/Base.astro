@@ -68,6 +68,8 @@ const themeIds = themes.map((theme) => theme.id);
       // Opening the site unlocks the phone first; coming back from an app doesn't.
       if (isHome && isStart && !isStill && root.dataset.theme === 'ios6') root.dataset.locked = '';
       else if (isHome && !fromHome && from.startsWith(location.origin)) root.dataset.returned = '';
+      // The greeting comes as a notification, but not every time one comes back.
+      if (!('returned' in root.dataset)) root.dataset.greeting = '';
       addEventListener('pagereveal', ({ viewTransition }) => {
         if (!viewTransition) return;
         viewTransition.ready.catch(() => {}); // A skipped one counts as an error.
@@ -101,7 +103,7 @@ const themeIds = themes.map((theme) => theme.id);
     <a class="skip-link" href="#main">Skip to content</a>
     <!-- What a drawn phone shows on its glass; no box of its own elsewhere. -->
     <div class="status-bar" aria-hidden="true">
-      <span class="status-bar__left">AT&amp;T</span>
+      <span class="status-bar__left">iOS 6</span>
       <span class="status-bar__right">100%</span>
     </div>
     <div class="screen">

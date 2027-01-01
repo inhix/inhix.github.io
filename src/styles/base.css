@@ -132,7 +132,8 @@ button {
 }
 
 /* Groups the header and the page for themes that draw a device around them. */
-.screen {
+.screen,
+.greeting {
   display: contents;
 }
 

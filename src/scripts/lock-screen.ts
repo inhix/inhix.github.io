@@ -27,6 +27,7 @@ addEventListener('keydown', skip);
 
 new MutationObserver(([{ oldValue }]) => {
   const isPicked = root.dataset.theme === 'ios6' && oldValue !== 'ios6';
+  if (isPicked) root.dataset.greeting = '';
   if (!isPicked || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   delete root.dataset.returned;
   root.dataset.locked = '';

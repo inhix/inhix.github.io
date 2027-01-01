@@ -818,10 +818,16 @@
         background: url('../../assets/ios6/water.svg') center / cover no-repeat;
       }
 
+      /* Empty here, so the banner below it takes the clicks */
       .site-header {
         border: 0;
         background: none;
         box-shadow: none;
+        pointer-events: none;
+      }
+
+      .theme-switcher {
+        pointer-events: auto;
       }
 
       .site-header::before {
@@ -853,47 +859,72 @@
 
       .page {
         max-width: none;
-        padding: 0.375rem 0.375rem 9rem;
+        padding: 0.75rem 0.375rem 9rem;
         /* Icons flying in must not widen the page. */
         overflow-x: clip;
       }
     }
 
-    /* The banner. It stays, but leaves the rest of the screen free, and all of
-       it opens About me. */
+    /*
+     * The greeting is a notification banner, measured from a screenshot: it
+     * rolls in over the status bar, stays for five seconds and rolls out.
+     * All of it opens About me.
+     */
     .intro__text {
-      position: relative;
-      min-height: 3.25rem;
-      padding: 0.5rem 0.625rem 0.5rem 3.25rem;
-      border: 1px solid rgb(0 0 0 / 0.55);
-      border-radius: 6px;
-      background:
-        url('../../assets/ios6/contacts.png') 0.5rem center / 2.25rem no-repeat,
-        linear-gradient(#fbfbfc, #dfe2e7 50%, #d2d6dd 50%, #c3c8d1);
-      box-shadow: inset 0 1px #fff, 0 2px 8px rgb(0 0 0 / 0.5);
-      text-shadow: 0 1px rgb(255 255 255 / 0.7);
-      animation: ios6-banner 0.35s 0.3s ease-out backwards;
+      display: contents;
     }
 
-    .intro__about .button:active {
-      background: rgb(0 0 0 / 0.2);
+    .greeting,
+    .intro__about {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 4;
+      display: block;
+      max-width: 30rem;
+      height: 40px;
+      margin-inline: auto;
     }
 
-    .intro__text h1 {
+    .greeting {
+      padding: 4px 10px 0 38px;
+      background: linear-gradient(#000, #000) top / 100% 20px no-repeat;
+      color: #2e2e2e;
+      white-space: nowrap;
+      animation: banner-roll 6s 0.7s both;
+
+      /* The white strip, with the line between the icon and the text */
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 2px 0 0;
+        z-index: -1;
+        border-radius: 7px;
+        background:
+          url('../../assets/ios6/contacts.png') 6px 9px / 20px no-repeat,
+          linear-gradient(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.1)) 31px 0 / 1px 100% no-repeat,
+          linear-gradient(#fff 30%, #f8f8f8 55%, #e5e5e5);
+        box-shadow: inset 0 -1px #fdfdfd, 0 1px 2px rgb(0 0 0 / 0.4);
+      }
+    }
+
+    .greeting h1,
+    .lede {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .greeting h1 {
       font-size: 0.875rem;
+      line-height: 18px;
     }
 
     .lede {
-      display: -webkit-box;
-      overflow: hidden;
-      font-size: 0.8125rem;
-      line-height: 1.25;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
+      font-size: 0.75rem;
+      line-height: 15px;
     }
 
     .intro__about {
-      display: block;
+      animation: banner-link 6s 0.7s both;
     }
 
     .intro__about > :not(.button) {
@@ -903,9 +934,36 @@
     /* Its name stays for screen readers. */
     .intro__about .button {
       position: absolute;
-      inset: 0;
-      border-radius: 6px;
+      inset: 2px 0 0;
+      border-radius: 7px;
       font-size: 0;
+    }
+
+    .intro__about .button:active {
+      background: rgb(0 0 0 / 0.2);
+    }
+
+    /* The status bar makes room by rolling away in front of the banner. */
+    &[data-greeting] .home .status-bar {
+      transform-origin: 50% 50% -10px;
+      animation: banner-status 6s 0.7s both;
+    }
+
+    /* The Themes app covers the banner and needs the status bar. */
+    .home:has(.theme-switcher__list:not([hidden])) .status-bar {
+      visibility: visible !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    &:not([data-greeting]) :is(.greeting, .intro__about) {
+      animation: none;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    &:not([data-greeting]) .intro__about {
+      visibility: hidden;
     }
 
     /* The profiles and the theme switcher as apps, in rows of four */
@@ -915,10 +973,6 @@
       gap: 1.25rem 0;
       max-width: 30rem;
       margin-inline: auto;
-    }
-
-    .intro__text {
-      grid-column: 1 / -1;
     }
 
     .intro .social {
@@ -1054,10 +1108,6 @@
     /* Unlocked, or back from an app: the icons fly in from the edges, the dock
        from below */
     &:is([data-returned], [data-locked]) .intro {
-      .intro__text {
-        animation: ios6-banner 0.38s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
-      }
-
       .social__link,
       .theme-app,
       .actions {
@@ -1094,10 +1144,6 @@
 
       .intro :is(.social__link, .theme-app, .actions) {
         animation-delay: var(--unlock);
-      }
-
-      .intro .intro__text {
-        animation-delay: calc(var(--unlock) + 0.2s);
       }
 
       .status-bar {
@@ -1501,8 +1547,16 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    [data-theme='ios6'] :is(.intro__text, .social__link, .theme-app, .actions) {
-      animation: none !important;
+    [data-theme='ios6'] {
+      :is(.social__link, .theme-app, .actions) {
+        animation: none !important;
+      }
+
+      /* The banner comes and goes without rolling. */
+      .greeting,
+      .home .status-bar {
+        transform: none !important;
+      }
     }
   }
 
@@ -1572,10 +1626,58 @@
     }
   }
 
-  /* Not with translate or opacity, which would take the dock inside it along */
-  @keyframes ios6-banner {
-    from {
-      top: -7rem;
+  @keyframes banner-roll {
+    0% {
+      transform: perspective(300px) translateZ(-20px) rotateX(-90deg) translateZ(20px);
+      opacity: 0;
+      animation-timing-function: ease-out;
+    }
+
+    0.5% {
+      opacity: 1;
+    }
+
+    6.7%,
+    93.3% {
+      transform: perspective(300px) translateZ(-20px) rotateX(0deg) translateZ(20px);
+      opacity: 1;
+      animation-timing-function: ease-in;
+    }
+
+    99.5% {
+      opacity: 1;
+    }
+
+    100% {
+      transform: perspective(300px) translateZ(-20px) rotateX(90deg) translateZ(20px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes banner-link {
+    0%,
+    100% {
+      visibility: hidden;
+    }
+
+    1%,
+    99% {
+      visibility: visible;
+    }
+  }
+
+  /* No perspective, which would push it out past the phone's screen */
+  @keyframes banner-status {
+    0%,
+    100% {
+      transform: rotateX(0deg);
+    }
+
+    6.7%,
+    93.3% {
+      transform: rotateX(90deg);
+      opacity: 0;
+      visibility: hidden;
     }
   }
 }
