@@ -8,4 +8,6 @@ export default defineConfig({
   image: { layout: 'constrained' },
   // In the corner, where it covers the least of each theme.
   devToolbar: { enabled: true, placement: 'bottom-right' },
+  // Keeps the prefixed CSS that Safari needed until version 18.
+  vite: { build: { cssTarget: ['safari16.4', 'chrome111', 'firefox114'] } },
 });
