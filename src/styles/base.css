@@ -144,6 +144,7 @@ button {
 
 /* Extras that a theme has to opt in to. */
 .status-bar,
+.analyser,
 .post__title,
 .lock,
 .home-button,

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Analyser from '../components/Analyser.astro';
 import EntryList from '../components/EntryList.astro';
 import Panel from '../components/Panel.astro';
 import AlbumGrid from '../components/AlbumGrid.astro';
@@ -32,6 +33,7 @@ import { bio, details, experience } from '../data/about';
       </div>
     </div>
     <aside class="intro__details">
+      <Analyser />
       <h2>Details</h2>
       <EntryList entries={details} />
     </aside>

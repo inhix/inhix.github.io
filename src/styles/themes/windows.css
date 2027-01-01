@@ -186,8 +186,7 @@
       margin-top: 0.25rem;
     }
 
-    /* Winamp's own title is enough of a heading. */
-    &:not([data-theme='winamp']) .post__title {
+    .post__title {
       display: block;
       color: var(--heading);
       font: var(--h1);

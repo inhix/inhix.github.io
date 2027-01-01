@@ -307,6 +307,13 @@
   src: url('../assets/fonts/pixel/like-charcoal-12.woff2') format('woff2');
 }
 
+@font-face {
+  font-family: 'Like Winamp 8';
+  font-weight: 400;
+  font-display: block;
+  src: url('../assets/fonts/pixel/like-winamp-8.woff2') format('woff2');
+}
+
 /* Code */
 @font-face {
   font-family: 'Geist Mono';

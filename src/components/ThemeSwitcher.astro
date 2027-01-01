@@ -65,7 +65,7 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
 
   /** Loads the themes' fonts, or the page jumps when one arrives after a theme. */
   function loadFonts() {
-    for (const name of ['Inter Variable', 'Jersey 10', 'Silkscreen', 'Like Noteworthy', 'Like Geneva 9', 'Like Charcoal 12']) document.fonts.load(`1rem '${name}'`);
+    for (const name of ['Inter Variable', 'Jersey 10', 'Silkscreen', 'Like Winamp 8', 'Like Noteworthy', 'Like Geneva 9', 'Like Charcoal 12']) document.fonts.load(`1rem '${name}'`);
     if (document.querySelector('.prose code')) {
       for (const name of ['Geist Mono', 'Like Menlo', 'Like Consolas', 'Like Fixedsys 15', 'Like Courier 13', 'Like Monaco 12']) document.fonts.load(`1rem '${name}'`);
     }
