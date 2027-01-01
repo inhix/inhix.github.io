@@ -1884,6 +1884,7 @@
       .actions .button {
         width: 33%;
         font-size: 0.6875rem;
+        white-space: nowrap;
       }
 
       /* The phone is in the middle of the window, so this lands on its screen. */
