@@ -63,7 +63,13 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
     list.setAttribute('aria-activedescendant', options[active].id);
   }
 
+  /** Loads the themes' fonts, or the page jumps when one arrives after a theme. */
+  function loadFonts() {
+    for (const name of ['Inter Variable', 'Jersey 10', 'Silkscreen']) document.fonts.load(`1rem '${name}'`);
+  }
+
   function open() {
+    loadFonts();
     list.hidden = false;
     button.setAttribute('aria-expanded', 'true');
     app?.setAttribute('aria-expanded', 'true');
