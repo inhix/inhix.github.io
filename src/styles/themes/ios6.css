@@ -820,7 +820,7 @@
         position: fixed;
         inset: 0;
         z-index: -1;
-        background: var(--wallpaper, url('../../assets/wallpapers/ripples.webp')) center / cover no-repeat;
+        background: var(--ios-wallpaper, url('../../assets/wallpapers/ripples.webp')) center / cover no-repeat;
       }
 
       /* Empty here, so the banner below it takes the clicks */
@@ -1312,7 +1312,7 @@
         position: absolute;
         inset: 0;
         z-index: -1;
-        background: var(--wallpaper, url('../../assets/wallpapers/ripples.webp')) center / cover no-repeat #3d5f7c;
+        background: var(--ios-wallpaper, url('../../assets/wallpapers/ripples.webp')) center / cover no-repeat #3d5f7c;
         animation: ios6-wallpaper 0.3s var(--unlock) both;
       }
     }

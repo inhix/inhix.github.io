@@ -53,7 +53,7 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
         const saved = localStorage.getItem(themeStorageKey);
         if (themeIds.includes(saved)) document.documentElement.dataset.theme = saved;
         const wallpaper = wallpaperUrls[localStorage.getItem(wallpaperStorageKey)];
-        if (wallpaper) document.documentElement.style.setProperty('--wallpaper', `url("${wallpaper}")`);
+        if (wallpaper) document.documentElement.style.setProperty('--ios-wallpaper', `url("${wallpaper}")`);
       } catch {
         // Storage can be blocked; the default theme still works.
       }

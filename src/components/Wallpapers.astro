@@ -96,7 +96,7 @@ import { wallpapers } from '../data/wallpapers';
   find('wallpaper-cancel').addEventListener('click', closePreview);
   find('wallpaper-set').addEventListener('click', () => {
     const { wallpaper, src } = chosen!.dataset;
-    root.style.setProperty('--wallpaper', `url("${src}")`);
+    root.style.setProperty('--ios-wallpaper', `url("${src}")`);
     showCurrent(wallpaper!);
     try {
       localStorage.setItem(wallpaperStorageKey, wallpaper!);
