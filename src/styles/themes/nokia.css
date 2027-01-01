@@ -432,10 +432,8 @@
       outline: 1px solid rgb(150 162 192 / 0.35);
       box-shadow: inset 0 3px 6px rgb(20 30 10 / 0.35);
       background:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 100' preserveAspectRatio='none' fill='%231f2a14'%3E%3Cpath fill-rule='evenodd' d='M0 0h12v22H0zM0 26h10v22H0zM0 52h8v22H0zM0 78h6v22H0z'/%3E%3C/svg%3E") 0.5rem 12% / 0.625rem 50% no-repeat,
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 100' preserveAspectRatio='none' fill='%231f2a14'%3E%3Cpath fill-rule='evenodd' d='M0 0h12v22H0zM2 26h10v22H2zM4 52h8v22H4zM6 78h6v22H6z'/%3E%3C/svg%3E") right 0.5rem top 12% / 0.625rem 50% no-repeat,
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18' fill='%231f2a14'%3E%3Cpath fill-rule='evenodd' d='M0 0h2v2h2v2h1V0h2v4h1V2h2V0h2v2h-2v2H8v2H7v12H5V6H4V4H2V2H0z'/%3E%3C/svg%3E") 0.5rem 61% / 0.625rem auto no-repeat,
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18' fill='%231f2a14'%3E%3Cpath fill-rule='evenodd' d='M4 0h4v2h2v16H2V2h2zM4 4v12h4V4z'/%3E%3C/svg%3E") right 0.5rem top 61% / 0.625rem auto no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 114' fill='%231f2a14'%3E%3Cpath fill-rule='evenodd' d='M0 0h12v16H0zM0 20h10v16H0zM0 40h8v16H0zM0 60h6v16H0zM0 80h4v10H0zM0 96h2v2h2v2h1v-4h2v4h1v-2h2v-2h2v2h-2v2H8v2H7v12H5v-12H4v-2H2v-2H0z'/%3E%3C/svg%3E") 0.5rem 1.75rem / 0.625rem auto no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 114' fill='%231f2a14'%3E%3Cpath fill-rule='evenodd' d='M0 0h12v16H0zM2 20h10v16H2zM4 40h8v16H4zM6 60h6v16H6zM8 80h4v10H8zM6 96h4v2h2v16H4V98h2zM6 100v12h4v-12z'/%3E%3C/svg%3E") right 0.5rem top 1.75rem / 0.625rem auto no-repeat,
         repeating-linear-gradient(rgb(31 42 20 / 0.05) 0 1px, transparent 1px 3px),
         repeating-linear-gradient(90deg, rgb(31 42 20 / 0.05) 0 1px, transparent 1px 3px),
         linear-gradient(#bdd194, var(--lcd));
