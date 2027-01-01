@@ -273,6 +273,13 @@
 }
 
 @font-face {
+  font-family: 'Like Verdana 16';
+  font-weight: 700;
+  font-display: block;
+  src: url('../assets/fonts/pixel/like-verdana-16-700.woff2') format('woff2');
+}
+
+@font-face {
   font-family: 'Like Geneva 12';
   font-weight: 400;
   font-display: block;
