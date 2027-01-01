@@ -606,6 +606,15 @@
      * Rows as in Settings: the app's icon, its name and, in grey, the name
      * there. A tap anywhere on the row opens the profile.
      */
+    .profiles {
+      display: block;
+    }
+
+    /* Without an iPhone around it, the footer would repeat them right below. */
+    body:has(.profiles) .site-footer .social {
+      display: none;
+    }
+
     .profiles dl {
       overflow: hidden;
     }
@@ -1864,10 +1873,6 @@
       .site-footer {
         display: none;
       }
-
-      .profiles {
-        display: block;
-      }
     }
   }
 
@@ -1964,7 +1969,8 @@
         gap: 1.25rem;
       }
 
-      .home .site-footer .social {
+      .home .site-footer .social,
+      body:has(.profiles) .site-footer .social {
         display: flex;
       }
 
@@ -2023,10 +2029,6 @@
       .site-footer .social__icon {
         width: 1.25rem;
         height: 1.25rem;
-      }
-
-      .profiles {
-        display: block;
       }
     }
   }
