@@ -35,6 +35,20 @@
       box-shadow: inset 0 1px #dfdfdf, inset 0 2px #fff, inset 0 -1px #808080;
     }
 
+    .social__link {
+      background: var(--face);
+      box-shadow: var(--raised);
+      color: #000;
+    }
+
+    .social__link:active {
+      box-shadow: var(--sunken);
+    }
+
+    .intro .social {
+      border-top: 0;
+    }
+
     .site-header__inner {
       gap: 0.25rem;
       padding: 0.3125rem 0.25rem 0.25rem;

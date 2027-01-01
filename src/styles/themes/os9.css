@@ -354,5 +354,21 @@
       color: #fff;
       text-shadow: 0 1px #222244, 0 0 3px #222244;
     }
+
+    .intro .social {
+      border-color: #888;
+      box-shadow: var(--raised);
+    }
+
+    .intro .social__link {
+      border: 1px solid #000;
+      border-radius: 3px;
+      box-shadow: var(--raised);
+    }
+
+    .intro .social__link:active {
+      background: #666;
+      color: #fff;
+    }
   }
 }

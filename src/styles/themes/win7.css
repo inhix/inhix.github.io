@@ -514,6 +514,26 @@
       color: #fff;
       text-shadow: 0 1px 2px rgb(0 0 0 / 0.9);
     }
+
+    /* The command bar */
+    .intro .social {
+      --strip: linear-gradient(#fcfeff, #e6f0fa 50%, #dce7f5 50%, #e3eefb);
+      color: #1e395b;
+    }
+
+    .social__link {
+      border: 1px solid transparent;
+      border-radius: 3px;
+    }
+
+    .intro .social__link:hover {
+      border-color: #3c7fb1;
+      background: linear-gradient(#eaf6fd, #d9f0fc 50%, #bee6fd 50%, #a7d9f5);
+    }
+
+    .intro .social__link:hover .social__name {
+      text-decoration: none;
+    }
   }
 
   @keyframes win7-pulse {

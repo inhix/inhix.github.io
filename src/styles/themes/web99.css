@@ -453,6 +453,45 @@
       text-align: center;
     }
 
+    /* The little buttons every page had, 88 by 31 */
+    .social {
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .intro .social {
+      margin-top: 1.5rem;
+    }
+
+    .social__link {
+      justify-content: center;
+      gap: 4px;
+      width: 88px;
+      height: 31px;
+      min-height: 0;
+      border: 2px outset #c0c0c0;
+      background: var(--badge);
+      color: #fff;
+      font: 700 11px/1 Arial, Helvetica, sans-serif;
+    }
+
+    .social__link:active {
+      border-style: inset;
+    }
+
+    .social__link--instagram {
+      --badge: linear-gradient(90deg, #7a2a8c, #b3245a);
+    }
+
+    .social__link--github {
+      --badge: #000;
+    }
+
+    .social__link--linkedin {
+      --badge: #004b8d;
+    }
+
     /* A rainbow divider */
     .site-footer::before {
       content: '';

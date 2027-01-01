@@ -414,5 +414,36 @@
     .site-footer {
       color: #a4a4bd;
     }
+
+    .intro .social {
+      --strip: var(--metal);
+      border-top-color: #2c2c44;
+    }
+
+    /* Small metal buttons with a green display light */
+    .social__link {
+      background: var(--metal);
+      box-shadow: var(--bevel);
+      color: #d6d6e6;
+      font: 0.75rem/1.5 var(--pixel);
+    }
+
+    .social {
+      --instagram: var(--lcd);
+      --github: var(--lcd);
+      --linkedin: var(--lcd);
+    }
+
+    .social__link:active {
+      box-shadow: var(--sunken);
+    }
+
+    .social__link:hover {
+      color: var(--lcd);
+    }
+
+    .social__link:hover .social__name {
+      text-decoration: none;
+    }
   }
 }

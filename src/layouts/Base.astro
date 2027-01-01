@@ -15,6 +15,7 @@ import '../styles/themes/nokia.css';
 import '../styles/themes/winamp.css';
 import '../styles/themes/web99.css';
 import PhoneKeys from '../components/PhoneKeys.astro';
+import SocialLinks from '../components/SocialLinks.astro';
 import ThemeSwitcher from '../components/ThemeSwitcher.astro';
 import { defaultTheme, themes, themeStorageKey } from '../themes';
 
@@ -51,6 +52,23 @@ const themeIds = themes.map((theme) => theme.id);
       } catch {
         // Storage can be blocked; the default theme still works.
       }
+
+      /*
+       * iOS 6 zooms apps open from the home screen and back into it. Other
+       * themes, and steps inside an app, change pages without a transition.
+       */
+      const root = document.documentElement;
+      const isHome = location.pathname === '/';
+      const from = globalThis.navigation?.activation?.from?.url ?? document.referrer;
+      const fromHome = from.startsWith(location.origin) && new URL(from).pathname === '/';
+      if (isHome && !fromHome && from.startsWith(location.origin)) root.dataset.returned = '';
+      addEventListener('pagereveal', ({ viewTransition }) => {
+        if (!viewTransition) return;
+        const isIos = root.dataset.theme === 'ios6';
+        const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (isIos && !isCalm && isHome !== fromHome) viewTransition.types?.add(isHome ? 'close-app' : 'open-app');
+        else viewTransition.skipTransition();
+      });
     </script>
     {
       /* Astro's toolbar would sit inside the iPhone's screen; this gives it the whole window. */
@@ -74,23 +92,30 @@ const themeIds = themes.map((theme) => theme.id);
   </head>
   <body class:list={{ home }}>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="site-header__inner">
-        <a class="brand" href="/">Arsenii Tkachenko</a>
-        <nav class="site-nav" aria-label="Main">
-          {links.map(({ href, label }) => (
-            <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>
-          ))}
-        </nav>
-        <ThemeSwitcher />
-      </div>
-    </header>
-    <main id="main" class="page">
-      <slot />
-    </main>
+    <!-- What a drawn phone shows on its glass; no box of its own elsewhere. -->
+    <div class="status-bar" aria-hidden="true"></div>
+    <div class="screen">
+      <header class="site-header">
+        <div class="site-header__inner">
+          <a class="brand" href="/">Arsenii Tkachenko</a>
+          <nav class="site-nav" aria-label="Main">
+            {links.map(({ href, label }) => (
+              <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>
+            ))}
+          </nav>
+          <ThemeSwitcher />
+        </div>
+      </header>
+      <main id="main" class="page">
+        <slot />
+      </main>
+    </div>
+    <a class="home-button" href="/" aria-label="Home" data-home-button></a>
     <PhoneKeys />
     <footer class="site-footer">
       <p>© {new Date().getFullYear()} Arsenii Tkachenko</p>
+      {/* The home page has them in its introduction. */}
+      {!home && <SocialLinks />}
     </footer>
     <script>
       import '../scripts/scroll-to-top';

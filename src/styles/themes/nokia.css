@@ -327,7 +327,7 @@
     }
 
     .button:is(:hover, :focus-visible),
-    .page:not(:has([data-picked])) .actions:not(:hover, :focus-within) .button:first-child,
+    .page:not(:has([data-picked])) .intro:not(:has(.button:is(:hover, :focus-visible), .social__link:is(:hover, :focus-visible))) .actions .button:first-child,
     .post-list li:is(:hover, :focus-within),
     .page:not(:has([data-picked])) .post-list:not(:hover, :focus-within) li:first-child,
     .post-list li:has([data-picked]),
@@ -592,6 +592,67 @@
       color: #c9d4e6;
       font: 0.75rem/1.4 Arial, Helvetica, sans-serif;
       text-align: center;
+    }
+
+    /* Icons beside the name, as the phone is narrow and full down here */
+    .site-footer:has(.social) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .site-footer .social {
+      flex-wrap: nowrap;
+      gap: 0.625rem;
+    }
+
+    .site-footer .social__link {
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      padding: 0.25rem;
+      margin: -0.25rem;
+    }
+
+    .site-footer .social__name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .social__link:focus-visible {
+      outline-color: #fff;
+    }
+
+    .social__icon {
+      width: 0.875rem;
+      height: 0.875rem;
+    }
+
+    /* On the home page, more rows of the menu */
+    .intro .social {
+      flex-flow: column;
+      gap: 0;
+      margin: 0;
+    }
+
+    .intro .social__link {
+      gap: 0.625rem;
+      padding: 0.5rem;
+    }
+
+    .intro .social__link:is(:hover, :focus-visible) {
+      outline: 0;
+      background: var(--ink);
+      color: var(--lcd);
+    }
+
+    .intro .social__icon {
+      width: 1.25rem;
+      height: 1.25rem;
     }
   }
 }

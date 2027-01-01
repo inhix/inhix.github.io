@@ -19,6 +19,11 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
     <span class="visually-hidden">Theme:</span>
     <span data-theme-label>{defaultLabel}</span>
   </button>
+  <!-- For themes that open the list as a full screen. -->
+  <div class="theme-switcher__bar">
+    <span>Themes</span>
+    <button class="theme-switcher__back" type="button" data-theme-back>Home</button>
+  </div>
   <ul class="theme-switcher__list" id="theme-list" role="listbox" aria-label="Theme" tabindex="-1" hidden>
     {themes.map(({ id, label }) => <li id={`theme-${id}`} role="option" data-value={id}>{label}</li>)}
   </ul>
@@ -38,6 +43,8 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
   const button = switcher.querySelector('button')!;
   const label = switcher.querySelector<HTMLElement>('[data-theme-label]')!;
   const list = switcher.querySelector('ul')!;
+  /** The home page's second way to open the list, which only some themes show. */
+  const app = document.querySelector<HTMLButtonElement>('[data-theme-app]');
   const options = [...list.querySelectorAll('li')];
   let active = 0;
 
@@ -58,6 +65,7 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
   function open() {
     list.hidden = false;
     button.setAttribute('aria-expanded', 'true');
+    app?.setAttribute('aria-expanded', 'true');
     setActive(options.findIndex((option) => option.dataset.value === root.dataset.theme));
     list.focus({ preventScroll: true });
     options[active].scrollIntoView({ block: 'nearest' });
@@ -67,7 +75,9 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
     if (list.hidden) return;
     list.hidden = true;
     button.setAttribute('aria-expanded', 'false');
-    if (returnFocus) button.focus({ preventScroll: true });
+    app?.setAttribute('aria-expanded', 'false');
+    // A theme shows one or the other; the hidden one ignores this.
+    if (returnFocus) for (const opener of [button, app]) opener?.focus({ preventScroll: true });
   }
 
   function choose(option: HTMLElement) {
@@ -87,6 +97,58 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
     if (!list.hidden) event.preventDefault();
   });
   button.addEventListener('click', () => (list.hidden ? open() : close({ returnFocus: true })));
+
+  /**
+   * Nothing on the page can be tapped while it animates, so an early tap ends
+   * the animation and then goes to whatever is under it.
+   */
+  function catchTaps(transition: ViewTransition) {
+    const onDown = (event: PointerEvent) => {
+      event.stopPropagation();
+      transition.skipTransition();
+      const onClick = ({ target, clientX, clientY }: MouseEvent) => {
+        if (target !== root) return;
+        document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>('a, button, [role="option"]')?.click();
+      };
+      addEventListener('click', onClick, { once: true });
+    };
+    addEventListener('pointerdown', onDown, { capture: true, once: true });
+    transition.finished.finally(() => removeEventListener('pointerdown', onDown, { capture: true }));
+  }
+
+  /** Opens or closes the list the way the theme opens and closes its apps. */
+  function zoom(type: 'open-app' | 'close-app', update: () => void) {
+    const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (root.dataset.theme !== 'ios6' || isCalm || !document.startViewTransition) return update();
+    const run = () => {
+      update();
+      if (type === 'open-app') return;
+      // Off and on again, so the icons fly in every time.
+      delete root.dataset.returned;
+      void root.offsetWidth;
+      root.dataset.returned = '';
+    };
+    try {
+      catchTaps(document.startViewTransition({ update: run, types: [type] }));
+    } catch {
+      update(); // Browsers that don't know types yet
+    }
+  }
+
+  app?.addEventListener('click', () => zoom('open-app', open));
+
+  // Keeps focus in the list until the click, which then returns it.
+  const back = switcher.querySelector('[data-theme-back]')!;
+  const homeButton = document.querySelector('[data-home-button]');
+  back.addEventListener('mousedown', (event) => event.preventDefault());
+  back.addEventListener('click', () => zoom('close-app', () => close({ returnFocus: true })));
+  homeButton?.addEventListener('mousedown', (event) => event.preventDefault());
+  homeButton?.addEventListener('click', (event) => {
+    if (!app) return; // Inside a page it is a link to the home screen.
+    event.preventDefault();
+    if (!list.hidden) zoom('close-app', () => close({ returnFocus: true }));
+  });
+
   button.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
@@ -113,7 +175,8 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
   });
 
   document.addEventListener('pointerdown', (event) => {
-    if (!switcher.contains(event.target as Node)) close();
+    const target = event.target as Node;
+    if (!switcher.contains(target) && !homeButton?.contains(target)) close();
   });
   list.addEventListener('focusout', () => close());
 

@@ -1,7 +1,9 @@
 /*
  * iOS 6: glossy bars, grouped lists and a home screen with an icon dock. The
  * menu is the tab bar at the bottom, as on both iPhone and iPad.
- * All artwork is our own.
+ * The app icons are the originals of 2012: Contacts, Photos and Notes by Apple,
+ * Instagram, LinkedIn, and iOctocat (MIT, Dennis Reimann) for GitHub, which had
+ * no app of its own. All other artwork is our own.
  */
 @media screen {
   [data-theme='ios6'] {
@@ -36,8 +38,17 @@
     }
 
     .site-header::before {
-      content: '9:41 AM';
-      content: '9:41 AM' / '';
+      content: '';
+      display: block;
+      height: 20px;
+      background: #000;
+    }
+
+    /* Stays put while apps open and close below it */
+    .status-bar {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 6;
       display: block;
       height: 20px;
       background:
@@ -47,6 +58,11 @@
       color: #ccc;
       font: 700 0.8125rem/20px var(--font);
       text-align: center;
+      view-transition-name: status-bar;
+    }
+
+    .status-bar::before {
+      content: '9:41 AM';
     }
 
     .site-header__inner {
@@ -55,25 +71,12 @@
       box-shadow: inset 0 1px rgb(255 255 255 / 0.45);
     }
 
-    .brand,
-    :is(.photos--album, .post, .category) .panel__control--close,
-    .theme-switcher__button {
-      height: 30px;
-      border: 1px solid #2f4466;
-      background: linear-gradient(#93a7c2, #6280a8 50%, #4f6f9b 50%, #4a6b98);
-      box-shadow: 0 1px rgb(255 255 255 / 0.3), inset 0 1px 1px rgb(0 0 0 / 0.3);
-      color: #fff;
-      font-weight: 700;
-      line-height: 28px;
-      text-decoration: none;
-      text-shadow: 0 -1px rgb(0 0 0 / 0.5);
-    }
-
     /*
      * The arrow-shaped back button, in one piece: only the middle of the
      * picture stretches. Its full name stays for screen readers.
      */
     .brand,
+    .theme-switcher__back,
     :is(.photos--album, .post, .category) .panel__control--close,
     .viewer .panel__control {
       position: relative;
@@ -84,14 +87,18 @@
       border: 0 solid;
       border-image: var(--back, url('../../assets/ios6/back.svg')) 0 6 0 14 fill / 0 6px 0 14px;
       background: none;
-      box-shadow: none;
+      color: #fff;
       font-size: 0;
+      font-weight: 700;
       line-height: 30px;
+      text-decoration: none;
+      text-shadow: 0 -1px rgb(0 0 0 / 0.5);
       filter: drop-shadow(0 1px rgb(255 255 255 / 0.25));
     }
 
     /* A larger area to tap, without a larger button */
     .brand::before,
+    .theme-switcher__back::before,
     :is(.photos--album, .post, .category) .panel__control--close::before,
     .viewer .panel__control::before {
       content: '';
@@ -130,54 +137,80 @@
       display: block;
     }
 
-    .theme-switcher__button {
-      padding: 0 1.375rem 0 0.625rem;
-      border-radius: 5px;
-      background:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") right 0.5rem center / 0.5625rem auto no-repeat,
-        linear-gradient(#93a7c2, #6280a8 50%, #4f6f9b 50%, #4a6b98);
-      font-size: 0.8125rem;
-    }
-
     .brand:active,
-    .theme-switcher__button:active {
+    .theme-switcher__back:active {
       filter: brightness(0.75);
     }
 
-    /* A popover: glossy navy frame with an arrow to its button */
+    /*
+     * The theme switcher is an app on the home screen. Its list fills the
+     * screen below the status bar, as in Settings.
+     */
+    .theme-switcher__button,
+    body:not(.home) .theme-switcher {
+      display: none;
+    }
+
     .theme-switcher__list {
-      top: calc(100% + 0.5625rem);
-      min-width: 12rem;
-      border: 5px solid transparent;
-      border-radius: 10px;
-      background:
-        linear-gradient(#fff, #fff) padding-box,
-        linear-gradient(#8495b2, #34476b 10px, #1a2946 60%, #14203a) border-box;
-      box-shadow: 0 0 0 1px rgb(10 18 35 / 0.75), 0 6px 20px rgb(0 0 0 / 0.5);
-      color: #000;
+      position: fixed;
+      inset: 64px 0 0;
+      z-index: 1;
+      max-height: none;
+      padding: 1.25rem 0.625rem calc(1.25rem + env(safe-area-inset-bottom));
+      overscroll-behavior: contain;
+      background: repeating-linear-gradient(90deg, #c5ccd4 0 5px, #cbd2d8 5px 7px);
       font-weight: 700;
     }
 
-    .theme-switcher:has([aria-expanded='true'])::after {
-      content: '';
+    .theme-switcher:has(.theme-switcher__list:not([hidden])) .theme-switcher__bar {
+      position: fixed;
+      inset: 20px 0 auto;
+      z-index: 2;
+      display: block;
+      height: 44px;
+      padding: 7px 0.375rem;
+      border-bottom: 1px solid #2d3642;
+      background: var(--bar);
+      box-shadow: inset 0 1px rgb(255 255 255 / 0.45), 0 1px 3px rgb(0 0 0 / 0.4);
+    }
+
+    .theme-switcher__bar span {
       position: absolute;
-      top: calc(100% + 1px);
-      right: 1.25rem;
-      z-index: 11;
-      border: solid transparent;
-      border-width: 0 0.5625rem 0.5625rem;
-      border-bottom-color: #8495b2;
+      inset: 0;
+      color: #fff;
+      font: 700 1.25rem/44px var(--font);
+      text-align: center;
+      text-shadow: 0 -1px rgb(0 0 0 / 0.5);
+    }
+
+    .theme-switcher__back {
+      font-size: 0.8125rem;
     }
 
     .theme-switcher__list li {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.5rem 0.75rem;
+      max-width: 42.75rem;
+      min-height: 44px;
+      margin-inline: auto;
+      padding: 0 0.75rem;
+      border: 1px solid #a9abae;
+      border-bottom-color: #c8c9cc;
+      background: #fff;
     }
 
     .theme-switcher__list li + li {
-      border-top: 1px solid #e0e0e0;
+      border-top: 0;
+    }
+
+    .theme-switcher__list li:first-child {
+      border-radius: 10px 10px 0 0;
+    }
+
+    .theme-switcher__list li:last-child {
+      border-bottom-color: #a9abae;
+      border-radius: 0 0 10px 10px;
     }
 
     .theme-switcher__list li[aria-selected='true'] {
@@ -193,6 +226,7 @@
       background: linear-gradient(#058cf5, #015fe6);
       color: #fff;
     }
+
 
     .page {
       grid-template-columns: minmax(0, 1fr);
@@ -495,12 +529,6 @@
         --back: url('../../assets/ios6/back-grey.svg');
       }
 
-      .theme-switcher__button {
-        border-color: #000;
-        background-color: #1c1c1c;
-        background-blend-mode: luminosity;
-      }
-
       .page {
         padding: 4px 4px 2rem;
       }
@@ -714,11 +742,17 @@
       text-shadow: 0 1px #fff;
     }
 
-    /* The home screen: a greeting in an alert, and the links in the dock */
+    .site-footer .social {
+      justify-content: center;
+      margin-top: 0.5rem;
+    }
+
+    /* The home screen: a greeting in a notification banner, the profiles as
+       apps, and the links in the dock */
     .home {
       background: #17436f;
 
-      &::before {
+      .screen::before {
         content: '';
         position: fixed;
         inset: 0;
@@ -733,16 +767,18 @@
       }
 
       .site-header::before {
+        background: none;
+      }
+
+      .status-bar {
         background-color: rgb(0 0 0 / 0.55);
         color: #fff;
       }
 
       .site-header__inner {
+        height: 0;
+        padding: 0;
         box-shadow: none;
-      }
-
-      .theme-switcher__button {
-        border-color: rgb(0 0 0 / 0.6);
       }
 
       .brand,
@@ -754,59 +790,125 @@
       }
 
       .page {
-        align-content: center;
-        justify-items: center;
         max-width: none;
-        padding: 1rem 1rem 9rem;
+        padding: 0.375rem 0.375rem 9rem;
+        /* Icons flying in must not widen the page. */
+        overflow-x: clip;
       }
     }
 
+    /* The banner. It stays, but leaves the rest of the screen free, and all of
+       it opens About me. */
     .intro__text {
-      width: min(18rem, 100vw - 2rem);
-      padding: 1rem 0.75rem 0.75rem;
-      border: 2px solid rgb(255 255 255 / 0.9);
-      border-radius: 1.125rem;
+      position: relative;
+      min-height: 3.25rem;
+      padding: 0.5rem 0.625rem 0.5rem 3.25rem;
+      border: 1px solid rgb(0 0 0 / 0.55);
+      border-radius: 6px;
       background:
-        radial-gradient(ellipse 95% 2.75rem at 50% 0, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.18) 97%, transparent),
-        rgb(14 32 78 / 0.86);
-      box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), 0 6px 18px rgb(0 0 0 / 0.6);
-      color: #fff;
-      text-align: center;
-      text-shadow: 0 -1px rgb(0 0 0 / 0.7);
+        url('../../assets/ios6/contacts.png') 0.5rem center / 2.25rem no-repeat,
+        linear-gradient(#fbfbfc, #dfe2e7 50%, #d2d6dd 50%, #c3c8d1);
+      box-shadow: inset 0 1px #fff, 0 2px 8px rgb(0 0 0 / 0.5);
+      text-shadow: 0 1px rgb(255 255 255 / 0.7);
+      animation: ios6-banner 0.35s 0.3s ease-out backwards;
+    }
+
+    .intro__about .button:active {
+      background: rgb(0 0 0 / 0.2);
     }
 
     .intro__text h1 {
-      font-size: 1.25rem;
+      font-size: 0.875rem;
     }
 
     .lede {
-      margin-top: 0.5rem;
-      line-height: 1.3;
+      display: -webkit-box;
+      overflow: hidden;
+      font-size: 0.8125rem;
+      line-height: 1.25;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
     }
 
     .intro__about {
       display: block;
-      margin-top: 1rem;
     }
 
     .intro__about > :not(.button) {
       display: none;
     }
 
+    /* Its name stays for screen readers. */
     .intro__about .button {
-      display: block;
-      padding: 0.5625rem;
-      border: 1px solid rgb(0 0 0 / 0.65);
+      position: absolute;
+      inset: 0;
       border-radius: 6px;
-      background: linear-gradient(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.28) 50%, rgb(255 255 255 / 0.14) 50%, rgb(255 255 255 / 0.22));
-      box-shadow: 0 1px rgb(255 255 255 / 0.25);
-      color: #fff;
-      font-weight: 700;
-      text-decoration: none;
+      font-size: 0;
     }
 
-    .intro__about .button:active {
-      background: linear-gradient(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.45));
+    /* The profiles and the theme switcher as apps, in rows of four */
+    .intro > .panel__body {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.25rem 0;
+      max-width: 30rem;
+      margin-inline: auto;
+    }
+
+    .intro__text {
+      grid-column: 1 / -1;
+    }
+
+    .intro .social {
+      display: contents;
+    }
+
+    .intro .social__link,
+    .theme-app {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3125rem;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: #fff;
+      font: 700 0.75rem/1.3 var(--font);
+      text-shadow: 0 1px 2px #000, 0 0 3px rgb(0 0 0 / 0.8);
+    }
+
+    .intro .social__link::before,
+    .theme-app::before {
+      content: '';
+      width: 3.75rem;
+      height: 3.75rem;
+      border-radius: 17.5%;
+      background: var(--app) center / cover no-repeat;
+      box-shadow: 0 2px 3px rgb(0 0 0 / 0.5);
+    }
+
+    :is(.intro .social__link, .theme-app):active::before {
+      filter: brightness(0.6);
+    }
+
+    .theme-app {
+      --app: url('../../assets/ios6/themes.svg');
+    }
+
+    .intro .social__icon {
+      display: none;
+    }
+
+    .social__link--instagram {
+      --app: url('../../assets/ios6/instagram.png');
+    }
+
+    .social__link--github {
+      --app: url('../../assets/ios6/github.png');
+    }
+
+    .social__link--linkedin {
+      --app: url('../../assets/ios6/linkedin.png');
     }
 
     .actions {
@@ -850,15 +952,15 @@
     }
 
     .button[href='/about/']::before {
-      background-image: url('../../assets/ios6/about.svg');
+      background-image: url('../../assets/ios6/contacts.png');
     }
 
     .button[href='/photography/']::before {
-      background-image: url('../../assets/ios6/photography.svg');
+      background-image: url('../../assets/ios6/photos.png');
     }
 
     .button[href='/blog/']::before {
-      background-image: url('../../assets/ios6/blog.svg');
+      background-image: url('../../assets/ios6/notes.png');
     }
 
     .actions .button:active::before {
@@ -867,6 +969,39 @@
 
     .intro__about .button::before {
       content: none;
+    }
+
+    /* Back from an app: the icons fly in from the edges, the dock from below */
+    &[data-returned] {
+      .intro__text {
+        animation: ios6-banner 0.38s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+      }
+
+      .social__link,
+      .theme-app,
+      .actions {
+        animation: ios6-fly 0.38s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+      }
+
+      .social__link--instagram {
+        --from: -150% -90%;
+      }
+
+      .social__link--github {
+        --from: -60% -140%;
+      }
+
+      .social__link--linkedin {
+        --from: 60% -140%;
+      }
+
+      .theme-app {
+        --from: 150% -90%;
+      }
+
+      .actions {
+        --from: 0 110%;
+      }
     }
 
     /* The tab bar */
@@ -972,6 +1107,22 @@
         height: var(--screen);
         min-height: 0;
         margin: calc(20.15 * var(--mm)) calc(4.35 * var(--mm));
+        padding: 0;
+      }
+
+      /* Everything on the glass, which opens, closes and is cut off as one */
+      .screen {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        contain: layout paint;
+        background: inherit;
+        view-transition-name: screen;
+      }
+
+      body:not(.home) .screen {
+        padding-bottom: 49px;
       }
 
       .skip-link:not(:focus) {
@@ -983,10 +1134,6 @@
         overflow: hidden auto;
         overscroll-behavior: contain;
         scrollbar-width: none;
-      }
-
-      .theme-switcher__list {
-        max-height: calc(var(--screen) - 4.75rem);
       }
 
       /* No Home button in the bar here, so titles get more room. */
@@ -1004,11 +1151,6 @@
         padding-bottom: 6.5rem;
       }
 
-      .intro__text {
-        width: 100%;
-        max-width: 17rem;
-      }
-
       .actions {
         gap: 0;
       }
@@ -1018,36 +1160,39 @@
         font-size: 0.6875rem;
       }
 
-      /* The name becomes the home button, which the drawing shows. The id
-         outranks the rules that hide or recolour it on some pages. */
       body:has(#main) .brand {
+        display: none;
+      }
+
+      /* The same button as in the drawing, which sinks into the glass */
+      .home-button {
         position: fixed;
         top: calc(79.25 * var(--mm));
         left: calc(50% - 5.65 * var(--mm));
         display: block;
         width: calc(11.3 * var(--mm));
         height: calc(11.3 * var(--mm));
-        margin: 0;
-        padding: 0;
-        border: 0;
         border-radius: 50%;
-        background: none;
-        box-shadow: none;
-        filter: none;
+        background: url('../../assets/ios6/home-button.svg') center / 100% 100% no-repeat;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
       }
 
-      body:has(#main) .brand::before,
-      body:has(#main) .brand::after {
-        content: none;
+      /* Shade from the rim, which covers more of the dish as it goes down */
+      .home-button::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: radial-gradient(circle at 50% 62%, transparent 45%, rgb(40 44 52 / 0.16) 72%);
+        box-shadow: inset 0 calc(0.45 * var(--mm)) calc(0.9 * var(--mm)) rgb(30 34 42 / 0.38), inset 0 0 calc(0.25 * var(--mm)) rgb(30 34 42 / 0.35);
+        opacity: 0;
+        transition: opacity 0.22s ease-out;
       }
 
-      body:has(#main) .brand:hover {
-        background: rgb(0 0 0 / 0.03);
-      }
-
-      body:has(#main) .brand:active {
-        background: rgb(0 0 0 / 0.09);
-        filter: none;
+      .home-button:active::before {
+        opacity: 1;
+        transition-duration: 0.04s;
       }
 
       /* The phone is in the middle of the window, so this lands on its screen. */
@@ -1071,6 +1216,118 @@
         font-size: 0.75rem;
         text-shadow: none;
       }
+
+      /* One line, which is all the room there is */
+      body:not(.home) .site-footer {
+        display: flex;
+        justify-content: center;
+        gap: 1.25rem;
+      }
+
+      .site-footer p {
+        white-space: nowrap;
+      }
+
+      .site-footer .social {
+        margin: 0;
+      }
+
+      .site-footer .social__name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
+  }
+
+  /*
+   * Opening and closing apps. The drawn phone moves only what is on its glass
+   * (screen); on a real phone that is the whole window (root).
+   */
+  [data-theme='ios6'] {
+    &::view-transition-group(*) {
+      animation-duration: 0.38s;
+    }
+
+    &::view-transition-group(screen) {
+      overflow: clip;
+    }
+
+    &::view-transition-group(status-bar) {
+      z-index: 2;
+    }
+
+    &:active-view-transition-type(open-app, close-app) {
+      &::view-transition-image-pair(screen),
+      &::view-transition-old(screen),
+      &::view-transition-new(screen) {
+        mix-blend-mode: normal;
+        animation: none;
+      }
+    }
+
+    &:active-view-transition-type(close-app)::view-transition-old(screen) {
+      z-index: 1;
+      animation: ios6-app 0.38s cubic-bezier(0.4, 0, 0.7, 0.6) reverse both;
+    }
+
+    &:active-view-transition-type(open-app)::view-transition-new(screen) {
+      z-index: 1;
+      animation: ios6-app 0.38s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    }
+
+    @media not ((min-width: 48rem) and (min-height: 43rem) and (pointer: fine)) {
+      &:active-view-transition-type(open-app, close-app) {
+        &::view-transition-old(root),
+        &::view-transition-new(root) {
+          mix-blend-mode: normal;
+          animation: none;
+        }
+      }
+
+      &:active-view-transition-type(close-app)::view-transition-old(root) {
+        z-index: 1;
+        animation: ios6-app 0.38s cubic-bezier(0.4, 0, 0.7, 0.6) reverse both;
+      }
+
+      &:active-view-transition-type(open-app)::view-transition-new(root) {
+        z-index: 1;
+        animation: ios6-app 0.38s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-theme='ios6'] :is(.intro__text, .social__link, .theme-app, .actions) {
+      animation: none !important;
+    }
+  }
+
+  @keyframes ios6-app {
+    from {
+      opacity: 0;
+      scale: 0.08;
+    }
+
+    35% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes ios6-fly {
+    from {
+      opacity: 0;
+      translate: var(--from);
+    }
+  }
+
+  /* Not with translate, which would take the dock inside it along */
+  @keyframes ios6-banner {
+    from {
+      opacity: 0;
+      top: -5rem;
     }
   }
 }

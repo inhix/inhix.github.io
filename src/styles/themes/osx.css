@@ -441,5 +441,18 @@
       text-align: center;
       text-shadow: 0 1px 2px rgb(0 0 0 / 0.8);
     }
+
+    .intro .social {
+      --strip: linear-gradient(#dcdcdc, #c6c6c6);
+      justify-content: center;
+      border-color: #8a8a8a;
+      text-shadow: 0 1px rgb(255 255 255 / 0.6);
+    }
+
+    @media (max-width: 30rem) {
+      .site-footer {
+        justify-content: center;
+      }
+    }
   }
 }
