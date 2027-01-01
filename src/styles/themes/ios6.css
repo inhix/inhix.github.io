@@ -896,14 +896,16 @@
 
       /* The handwriting hangs lower than Helvetica; this puts it on the lines. */
       .post .panel__title,
-      .prose :is(h2, h3, h4, p:not(:has(> img)), li, blockquote > *) {
+      .prose :is(h2, h3, h4) {
         position: relative;
         top: -3px;
         left: 0;
       }
 
-      .prose blockquote > * {
+      .prose :is(p:not(:has(> img)), li) {
+        position: relative;
         top: -2px;
+        left: 0;
       }
 
       .prose pre {
