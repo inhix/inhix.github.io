@@ -113,6 +113,23 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
     if (!list.hidden) zoom('close-app', () => close({ returnFocus: true }));
   });
 
+  // While the list is open, a phone's keys work in it and not on the page.
+  const phoneKeys = document.querySelector<HTMLElement>('[data-phone-keys]');
+  const listKeys: Record<string, string> = { up: 'ArrowUp', down: 'ArrowDown', select: 'Enter', back: 'Escape' };
+  phoneKeys?.addEventListener('mousedown', (event) => {
+    if (!list.hidden) event.preventDefault();
+  });
+  phoneKeys?.addEventListener(
+    'click',
+    (event) => {
+      const key = (event.target as Element).closest<HTMLElement>('[data-key]');
+      if (list.hidden || !key) return;
+      event.stopPropagation();
+      list.dispatchEvent(new KeyboardEvent('keydown', { key: listKeys[key.dataset.key!] }));
+    },
+    { capture: true },
+  );
+
   button.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
@@ -140,7 +157,7 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
 
   document.addEventListener('pointerdown', (event) => {
     const target = event.target as Node;
-    if (!switcher.contains(target) && !homeButton?.contains(target)) close();
+    if (!switcher.contains(target) && !homeButton?.contains(target) && !phoneKeys?.contains(target)) close();
   });
   list.addEventListener('focusout', () => close());
 
