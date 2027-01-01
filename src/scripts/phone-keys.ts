@@ -96,14 +96,13 @@ if (keys && lcd) {
     'click',
     (event) => {
       if (event.target !== viewer) return;
-      const area = keys.getBoundingClientRect();
-      if (!area.width || event.clientY < area.top || event.clientY > area.bottom) return;
-      event.stopImmediatePropagation();
       const key = [...keys.querySelectorAll<HTMLElement>('[data-key]')].find((button) => {
-        const { left, right, top, bottom } = button.getBoundingClientRect();
-        return event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom;
+        const { left, right, top, bottom, width } = button.getBoundingClientRect();
+        return width && event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom;
       });
-      if (key) viewer.querySelector<HTMLElement>(viewerButtons[key.dataset.key!])?.click();
+      if (!key) return;
+      event.stopImmediatePropagation();
+      viewer.querySelector<HTMLElement>(viewerButtons[key.dataset.key!])?.click();
     },
     { capture: true },
   );
