@@ -1,6 +1,8 @@
 /* Winamp, around 1998: dark metal, green display, pixel lettering. */
 @media screen {
   [data-theme='winamp'] {
+    --code: 'Like Monaco 12', monospace;
+    --code-size: 13px;
     --metal: linear-gradient(100deg, #3b3b58, #25253a 45%, #33334e);
     --bevel: inset 1px 1px #74748f, inset -1px -1px #0c0c16;
     --sunken: inset 1px 1px #05050a, inset -1px -1px #5b5b78;
@@ -33,6 +35,10 @@
     :focus-visible {
       outline: 1px solid #e8c75a;
       outline-offset: 1px;
+    }
+
+    .prose :not(pre) > code {
+      color: #0f0;
     }
 
     .site-header {

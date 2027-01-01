@@ -5,6 +5,7 @@
  */
 @media screen {
   [data-theme='modern'] {
+    --code: 'Geist Mono', monospace;
     color-scheme: light;
     --text: #111;
     /* Darker than usual for secondary text, to make up for the thin strokes. */

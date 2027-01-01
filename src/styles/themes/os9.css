@@ -1,6 +1,8 @@
 /* Mac OS 9: Platinum grey, striped title bars, close box on the left. */
 @media screen {
   [data-theme='os9'] {
+    --code: 'Like Monaco 12', monospace;
+    --code-size: calc(var(--ui-size) * 13 / 12);
     --face: #ddd;
     --close-radius: 4px;
     --folder-back: #8484c8;
@@ -57,11 +59,6 @@
 
     .prose h3 {
       font: var(--h2);
-    }
-
-    .prose :is(pre, code) {
-      font-family: Monaco, 'Courier New', monospace;
-      -webkit-font-smoothing: auto;
     }
 
     :focus-visible {

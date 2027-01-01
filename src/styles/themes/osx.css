@@ -4,6 +4,7 @@
  */
 @media screen {
   [data-theme='osx'] {
+    --code: 'Like Menlo', monospace;
     --close-radius: 4px;
     --folder-back: linear-gradient(#6fa9d4, #4f8cbd);
     --folder-front: linear-gradient(#a9d3ef, #83b9df 50%, #6ca8d3);
@@ -213,10 +214,6 @@
 
     .button:active {
       filter: brightness(0.85);
-    }
-
-    .prose :is(pre, code) {
-      font-family: Menlo, Monaco, 'Courier New', monospace;
     }
 
     .prose blockquote {

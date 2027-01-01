@@ -304,3 +304,46 @@
   font-display: block;
   src: url('../assets/fonts/pixel/like-charcoal-12.woff2') format('woff2');
 }
+
+/* Code */
+@font-face {
+  font-family: 'Geist Mono';
+  font-weight: 300;
+  font-display: swap;
+  src: url('@fontsource/geist-mono/files/geist-mono-latin-300-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Like Menlo';
+  font-weight: 400;
+  font-display: swap;
+  src: local('Menlo-Regular'), local('Menlo Regular'), url('@fontsource/dejavu-mono/files/dejavu-mono-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Like Consolas';
+  font-weight: 400;
+  font-display: swap;
+  src: local('Consolas'), url('@fontsource/inconsolata/files/inconsolata-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Like Fixedsys 15';
+  font-weight: 400;
+  font-display: block;
+  src: url('../assets/fonts/pixel/like-fixedsys-15-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Like Courier 13';
+  font-weight: 400;
+  font-display: block;
+  src: url('../assets/fonts/pixel/like-courier-13-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Like Monaco 12';
+  font-weight: 400;
+  font-display: block;
+  src: url('../assets/fonts/pixel/like-monaco-12.woff2') format('woff2');
+}

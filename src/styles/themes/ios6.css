@@ -9,6 +9,7 @@
  */
 @media screen {
   [data-theme='ios6'] {
+    --code: 'Like Menlo', monospace;
     color-scheme: light;
     --font: Helvetica, 'Helvetica Neue', Arial, sans-serif;
     --bar: linear-gradient(#b4bfcf, #8a9cb5 50%, #7e92ae 50%, #6d84a2);
@@ -903,17 +904,9 @@
         top: -2px;
       }
 
-      .prose code {
-        line-height: 1;
-      }
-
       .prose pre {
         padding-block: 12px;
         line-height: 24px;
-      }
-
-      .prose pre code {
-        line-height: inherit;
       }
 
       /* Photos take up whole lines, so the text after them stays on the lines. */
