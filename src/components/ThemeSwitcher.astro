@@ -37,7 +37,7 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
 
 <script>
   import { zoom } from '../scripts/ios-apps';
-  import { themeStorageKey } from '../themes';
+  import { themeStorageKey, unlockKey } from '../themes';
 
   const root = document.documentElement;
   const switcher = document.querySelector<HTMLElement>('[data-theme-switcher]')!;
@@ -81,8 +81,35 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
     if (returnFocus) for (const opener of [button, app]) opener?.focus({ preventScroll: true });
   }
 
+  /** Where iOS 6 draws an iPhone in the window, instead of being one */
+  const isDrawnPhone = matchMedia('(min-width: 48rem) and (min-height: 43rem) and (pointer: fine)');
+
+  /** On a phone, iOS 6 starts from its home screen, wherever it was picked. */
+  function startPhone() {
+    try {
+      localStorage.setItem(themeStorageKey, 'ios6');
+      sessionStorage.setItem(unlockKey, '');
+    } catch {
+      return false; // Without storage, the next page wouldn't know the theme.
+    }
+    location.assign('/');
+    return true;
+  }
+
+  // The browser's Back can bring up a page as it was before the theme changed.
+  addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    try {
+      const saved = localStorage.getItem(themeStorageKey);
+      if (saved && saved !== root.dataset.theme) location.reload();
+    } catch {
+      // Storage can be blocked; the page stays as it was.
+    }
+  });
+
   function choose(option: HTMLElement) {
     const theme = option.dataset.value!;
+    if (theme === 'ios6' && !app && !isDrawnPhone.matches && startPhone()) return;
     root.dataset.theme = theme;
     showCurrent();
     close({ returnFocus: true });

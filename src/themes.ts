@@ -21,3 +21,5 @@ export type ThemeId = (typeof themes)[number]['id'];
 
 export const defaultTheme: ThemeId = 'modern';
 export const themeStorageKey = 'theme';
+/** Set while iOS 6, picked on another page, goes to its home screen. */
+export const unlockKey = 'unlock';

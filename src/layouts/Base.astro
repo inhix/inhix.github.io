@@ -19,7 +19,7 @@ import PhoneKeys from '../components/PhoneKeys.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import ThemeSwitcher from '../components/ThemeSwitcher.astro';
 import { wallpapers, wallpaperStorageKey } from '../data/wallpapers';
-import { defaultTheme, themes, themeStorageKey } from '../themes';
+import { defaultTheme, themes, themeStorageKey, unlockKey } from '../themes';
 
 interface Props {
   title: string;
@@ -47,7 +47,7 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
-    <script is:inline define:vars={{ themeIds, themeStorageKey, wallpaperUrls: home ? wallpaperUrls : {}, wallpaperStorageKey }}>
+    <script is:inline define:vars={{ themeIds, themeStorageKey, wallpaperUrls: home ? wallpaperUrls : {}, wallpaperStorageKey, unlockKey }}>
       // Runs before first paint, so a saved theme never flashes the default.
       try {
         const saved = localStorage.getItem(themeStorageKey);
@@ -67,11 +67,18 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
       const from = globalThis.navigation?.activation?.from?.url ?? document.referrer;
       const fromHome = from.startsWith(location.origin) && new URL(from).pathname === '/';
       const type = performance.getEntriesByType('navigation')[0]?.type;
-      const isStart = type === 'reload' || (type === 'navigate' && !from.startsWith(location.origin));
+      let isPicked = false; // The theme, on another page
+      try {
+        isPicked = isHome && sessionStorage.getItem(unlockKey) !== null;
+        if (isPicked) sessionStorage.removeItem(unlockKey);
+      } catch {
+        // Storage can be blocked; then nothing was picked there either.
+      }
+      const isStart = isPicked || type === 'reload' || (type === 'navigate' && !from.startsWith(location.origin));
       const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
       // Opening the site unlocks the phone first; coming back from an app doesn't.
       if (isHome && isStart && !isStill && root.dataset.theme === 'ios6') root.dataset.locked = '';
-      else if (isHome && !fromHome && from.startsWith(location.origin)) root.dataset.returned = '';
+      else if (isHome && !isPicked && !fromHome && from.startsWith(location.origin)) root.dataset.returned = '';
       // The greeting comes as a notification, but not every time one comes back.
       if (!('returned' in root.dataset)) root.dataset.greeting = '';
       addEventListener('pagereveal', ({ viewTransition }) => {
@@ -79,7 +86,7 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
         viewTransition.ready.catch(() => {}); // A skipped one counts as an error.
         const isIos = root.dataset.theme === 'ios6';
         const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (isIos && !isCalm && isHome !== fromHome) viewTransition.types?.add(isHome ? 'close-app' : 'open-app');
+        if (isIos && !isCalm && !isPicked && isHome !== fromHome) viewTransition.types?.add(isHome ? 'close-app' : 'open-app');
         else viewTransition.skipTransition();
       });
     </script>

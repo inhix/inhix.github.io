@@ -1453,43 +1453,24 @@
   }
 
   /*
-   * On computers, the page is a white iPhone 4S, drawn to its real
-   * measurements. Real phones and tablets already are the device, so there
-   * the theme fills the screen.
+   * A phone with its home button: drawn on computers, and below the screen on
+   * phones of 9:16 or taller. That is the phone's own shape as well as the
+   * window's, which is shorter while the browser shows its bars. 4:7 is 9:16
+   * with room for rounding.
    */
-  @media (min-width: 48rem) and (min-height: 43rem) and (pointer: fine) {
+  @media
+    (min-width: 48rem) and (min-height: 43rem) and (pointer: fine),
+    (max-width: 47.99rem) and (orientation: portrait) and (max-aspect-ratio: 4/7),
+    (max-width: 47.99rem) and (orientation: portrait) and (pointer: coarse) and (max-device-aspect-ratio: 4/7) {
     [data-theme='ios6'] {
-      /* A millimetre of the real phone, which was 115.2 tall */
-      --mm: calc(min(100dvh - 3.5rem, 54rem) / 115.2);
-      --screen: calc(74.9 * var(--mm));
-
-      display: grid;
-      place-content: center;
-      min-height: 100dvh;
-      background: radial-gradient(circle at 50% 30%, #e3e6ea, #a9b1bc);
-
-      /* The drawing has 1 mm of room around the phone for its buttons. */
-      &::before {
-        content: '';
-        grid-area: 1 / 1;
-        width: calc(60.6 * var(--mm));
-        height: calc(117.2 * var(--mm));
-        margin: calc(-1 * var(--mm));
-        background: url('../../assets/ios6/iphone.svg') center / 100% 100% no-repeat;
-        filter: drop-shadow(0 0.5rem 0.75rem rgb(30 40 60 / 0.35));
-      }
-
       /*
        * The body is the phone's screen. Containment keeps the fixed bars
        * inside it, and only the page between them scrolls.
        */
       body {
         contain: layout;
-        grid-area: 1 / 1;
-        width: calc(49.9 * var(--mm));
         height: var(--screen);
         min-height: 0;
-        margin: calc(20.15 * var(--mm)) calc(4.35 * var(--mm));
         padding: 0;
       }
 
@@ -1519,30 +1500,6 @@
         scrollbar-width: none;
       }
 
-      /* No Home button in the bar here, so titles get more room. */
-      .panel__title,
-      .post .panel__bar::before {
-        max-width: calc(100% - 9.25rem);
-        font-size: 1.125rem;
-      }
-
-      .post .panel__title {
-        max-width: none;
-      }
-
-      .home .page {
-        padding-bottom: 6.5rem;
-      }
-
-      .actions {
-        gap: 0;
-      }
-
-      .actions .button {
-        width: 33%;
-        font-size: 0.6875rem;
-      }
-
       body:has(#main) .brand {
         display: none;
       }
@@ -1550,7 +1507,7 @@
       /* The same button as in the drawing, which sinks into the glass */
       .home-button {
         position: fixed;
-        top: calc(79.25 * var(--mm));
+        top: var(--home-top);
         left: calc(50% - 5.65 * var(--mm));
         display: block;
         width: calc(11.3 * var(--mm));
@@ -1576,6 +1533,97 @@
       .home-button:active::before {
         opacity: 1;
         transition-duration: 0.04s;
+      }
+    }
+  }
+
+  /* Phones: the white front of the iPhone, with the button, below the screen */
+  @media
+    (max-width: 47.99rem) and (orientation: portrait) and (max-aspect-ratio: 4/7),
+    (max-width: 47.99rem) and (orientation: portrait) and (pointer: coarse) and (max-device-aspect-ratio: 4/7) {
+    [data-theme='ios6'] {
+      --chin: clamp(5rem, 11dvh, 6.5rem);
+      --screen: calc(100dvh - var(--chin));
+      --mm: calc((var(--chin) - 1.25rem) / 11.3);
+      --home-top: calc(100% + 0.625rem);
+
+      height: 100dvh;
+      overflow: hidden;
+      background: #fbfbfb;
+
+      dialog.viewer.viewer {
+        inset: 0 0 auto;
+        margin: 0;
+        height: var(--screen);
+      }
+
+      .viewer::backdrop {
+        background: none;
+      }
+
+      /* No room for it; its links are apps on the home screen. */
+      .site-footer {
+        display: none;
+      }
+    }
+  }
+
+  /*
+   * On computers, the page is a white iPhone 4S, drawn to its real
+   * measurements. Real phones and tablets already are the device, so there
+   * the theme fills the screen.
+   */
+  @media (min-width: 48rem) and (min-height: 43rem) and (pointer: fine) {
+    [data-theme='ios6'] {
+      /* A millimetre of the real phone, which was 115.2 tall */
+      --mm: calc(min(100dvh - 3.5rem, 54rem) / 115.2);
+      --screen: calc(74.9 * var(--mm));
+      --home-top: calc(79.25 * var(--mm));
+
+      display: grid;
+      place-content: center;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 30%, #e3e6ea, #a9b1bc);
+
+      /* The drawing has 1 mm of room around the phone for its buttons. */
+      &::before {
+        content: '';
+        grid-area: 1 / 1;
+        width: calc(60.6 * var(--mm));
+        height: calc(117.2 * var(--mm));
+        margin: calc(-1 * var(--mm));
+        background: url('../../assets/ios6/iphone.svg') center / 100% 100% no-repeat;
+        filter: drop-shadow(0 0.5rem 0.75rem rgb(30 40 60 / 0.35));
+      }
+
+      body {
+        grid-area: 1 / 1;
+        width: calc(49.9 * var(--mm));
+        margin: calc(20.15 * var(--mm)) calc(4.35 * var(--mm));
+      }
+
+      /* No Home button in the bar here, so titles get more room. */
+      .panel__title,
+      .post .panel__bar::before {
+        max-width: calc(100% - 9.25rem);
+        font-size: 1.125rem;
+      }
+
+      .post .panel__title {
+        max-width: none;
+      }
+
+      .home .page {
+        padding-bottom: 6.5rem;
+      }
+
+      .actions {
+        gap: 0;
+      }
+
+      .actions .button {
+        width: 33%;
+        font-size: 0.6875rem;
       }
 
       /* The phone is in the middle of the window, so this lands on its screen. */
@@ -1663,7 +1711,7 @@
       animation: ios6-app 0.38s cubic-bezier(0.2, 0.7, 0.3, 1) both;
     }
 
-    @media not ((min-width: 48rem) and (min-height: 43rem) and (pointer: fine)) {
+    @media not (((min-width: 48rem) and (min-height: 43rem) and (pointer: fine)) or ((max-width: 47.99rem) and (orientation: portrait) and (max-aspect-ratio: 4/7)) or ((max-width: 47.99rem) and (orientation: portrait) and (pointer: coarse) and (max-device-aspect-ratio: 4/7))) {
       &:active-view-transition-type(open-app, close-app) {
         &::view-transition-old(root),
         &::view-transition-new(root) {
