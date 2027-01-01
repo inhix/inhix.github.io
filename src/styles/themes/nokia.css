@@ -142,30 +142,33 @@
       align-self: end;
     }
 
-    .brand {
+    /* Short names that fit the keys. Screen readers get the full ones. */
+    .brand,
+    .theme-switcher__button,
+    .site-nav a:nth-child(2) {
+      font-size: 0;
+    }
+
+    .brand::after,
+    .theme-switcher__button::after {
+      content: 'Arsenii';
+      content: 'Arsenii' / '';
+      font-size: 0.8125rem;
+    }
+
+    .theme-switcher__button::after {
+      content: 'Theme';
+      content: 'Theme' / '';
+    }
+
+    .site-nav a:nth-child(2)::after {
+      content: 'Photos';
+      content: 'Photos' / '';
       font-size: 0.6875rem;
-      line-height: 1.1;
     }
 
     .theme-switcher {
       margin: 0;
-    }
-
-    .theme-switcher__button {
-      font-size: 0.6875rem;
-      white-space: nowrap;
-    }
-
-    .theme-switcher__button > span {
-      grid-row: 1;
-    }
-
-    .theme-switcher__button::after {
-      content: '▴';
-      content: '▴' / '';
-      height: 0.5rem;
-      font-size: 0.625rem;
-      line-height: 0.5rem;
     }
 
     /* The second row */
@@ -439,13 +442,7 @@
       align-self: end;
       counter-increment: key;
       height: 3.25rem;
-      font-size: 0.65625rem;
-    }
-
-    @media (max-width: 22rem) {
-      .site-nav a {
-        font-size: 0.5625rem;
-      }
+      font-size: 0.6875rem;
     }
 
     .site-nav a::before {
