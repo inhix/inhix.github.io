@@ -1,15 +1,19 @@
 /**
  * Winamp's spectrum analyser, without the music: a made-up song decides how
- * loud each bar is. As in Winamp, bars jump up at once and fall at a steady
- * speed, and the peaks above them wait a moment before they drop.
+ * loud each bar is. As in Winamp, bars jump up and fall at a steady speed,
+ * and the peaks above them wait a moment before they drop.
  */
 const BARS = 19;
 const ROWS = 16;
-const BEATS_PER_SECOND = 126 / 60;
-/** In rows per second, and for the peaks per second again */
-const BAR_FALL = 34;
-const PEAK_PULL = 26;
-const PEAK_WAIT = 0.3;
+const BEATS_PER_SECOND = 80 / 60;
+/**
+ * In rows per second, and for the peaks per second again. Slower than in
+ * Winamp, to be calm beside text.
+ */
+const BAR_RISE = 70;
+const BAR_FALL = 15;
+const PEAK_PULL = 9;
+const PEAK_WAIT = 0.5;
 
 /** From 0 to 1, always the same for the same numbers */
 function random(a: number, b = 0) {
@@ -39,9 +43,9 @@ function loudness(bar: number, seconds: number) {
   const pitch = 5 + 7 * random(note, 2);
   const tune =
     random(note, 3) > 0.35 ? Math.exp(-2.5 * inSixteenth) * (0.8 * near(bar, pitch, 1.1) + 0.5 * near(bar, pitch + 4, 1)) : 0;
-  const hiss = 0.04 + 0.14 * random(Math.floor(seconds * 24), bar);
+  const hiss = 0.04 + 0.14 * random(Math.floor(seconds * 9), bar);
 
-  return Math.max(kick, snare, hat, bass, tune) * (0.85 + 0.3 * random(Math.floor(seconds * 24), bar + 50)) + hiss;
+  return Math.max(kick, snare, hat, bass, tune) * (0.85 + 0.3 * random(Math.floor(seconds * 9), bar + 50)) + hiss;
 }
 
 /** Winamp's own, from the bottom row up */
@@ -64,7 +68,8 @@ if (button && context) {
   function advance(step: number) {
     seconds += step;
     bars.forEach((bar, i) => {
-      bar.level = Math.max(Math.min(loudness(i, seconds), 1) * ROWS, bar.level - BAR_FALL * step, 0);
+      const target = Math.min(1.35 * loudness(i, seconds), 1) * ROWS; // Louder, as slow bars don't get all the way
+      bar.level = Math.max(Math.min(target, bar.level + BAR_RISE * step), bar.level - BAR_FALL * step, 0);
       if (bar.level >= bar.peak) {
         bar.peak = bar.level;
         bar.speed = 0;
