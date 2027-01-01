@@ -988,8 +988,9 @@
       content: none;
     }
 
-    /* Back from an app: the icons fly in from the edges, the dock from below */
-    &[data-returned] {
+    /* Unlocked, or back from an app: the icons fly in from the edges, the dock
+       from below */
+    &:is([data-returned], [data-locked]) .intro {
       .intro__text {
         animation: ios6-banner 0.38s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
       }
@@ -1019,6 +1020,124 @@
       .actions {
         --from: 0 110%;
       }
+    }
+
+    /*
+     * The lock screen: the slider moves over, then the bars leave to the top
+     * and bottom. The script knows when that is, too (unlockAt).
+     */
+    &[data-locked] {
+      --unlock: 1.25s;
+
+      .intro :is(.social__link, .theme-app, .actions) {
+        animation-delay: var(--unlock);
+      }
+
+      .intro .intro__text {
+        animation-delay: calc(var(--unlock) + 0.45s);
+      }
+
+      .status-bar {
+        z-index: 8;
+      }
+
+      /* The large clock is enough until it has left. */
+      .status-bar::before {
+        animation: ios6-time 0.2s calc(var(--unlock) + 0.3s) backwards;
+      }
+
+      .lock {
+        position: fixed;
+        inset: 0;
+        z-index: 7;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+        color: #fff;
+        cursor: default;
+        user-select: none;
+        -webkit-user-select: none;
+        animation: ios6-lock 0.38s var(--unlock) both;
+      }
+
+      /* The same wallpaper as on the home screen, which fades away over an app */
+      .lock::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: url('../../assets/ios6/water.svg') center / cover no-repeat #17436f;
+        animation: ios6-wallpaper 0.3s var(--unlock) both;
+      }
+    }
+
+    .lock__clock,
+    .lock__bar {
+      background: linear-gradient(rgb(90 90 90 / 0.6), rgb(40 40 40 / 0.6) 50%, rgb(0 0 0 / 0.6) 50%, rgb(0 0 0 / 0.55));
+      box-shadow: inset 0 1px rgb(255 255 255 / 0.25), 0 0 0 1px rgb(0 0 0 / 0.5);
+    }
+
+    .lock__clock {
+      padding: calc(20px + 0.375rem) 0 0.625rem;
+      text-align: center;
+      text-shadow: 0 -1px rgb(0 0 0 / 0.6);
+      animation: ios6-clock 0.35s var(--unlock) ease-in both;
+    }
+
+    .lock__clock span {
+      display: block;
+    }
+
+    .lock__time {
+      font: 300 3.75rem/1.05 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+
+    .lock__date {
+      font-size: 1rem;
+    }
+
+    .lock__bar {
+      padding: 1.375rem 1.25rem calc(1.375rem + env(safe-area-inset-bottom));
+      animation: ios6-bar 0.35s var(--unlock) ease-in both;
+    }
+
+    /* The groove and its button */
+    .lock__track {
+      position: relative;
+      max-width: 24rem;
+      height: 3.25rem;
+      margin-inline: auto;
+      border-radius: 0.875rem;
+      background: linear-gradient(rgb(0 0 0 / 0.75), rgb(40 40 40 / 0.6));
+      box-shadow: inset 0 1px 3px #000, 0 1px rgb(255 255 255 / 0.2);
+    }
+
+    .lock__text {
+      position: absolute;
+      inset: 0 0 0 4.5rem;
+      background: linear-gradient(100deg, #8a8a8a 40%, #fff 50%, #8a8a8a 60%) 100% 0 / 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font: 300 1.375rem/3.25rem 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      text-align: center;
+      white-space: nowrap;
+      animation: ios6-shine 0.9s linear both, ios6-hint 0.2s 0.7s both;
+    }
+
+    .lock__knob {
+      position: absolute;
+      top: 0.1875rem;
+      left: 0.1875rem;
+      width: 4.25rem;
+      height: 2.875rem;
+      border-radius: 0.75rem;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24'%3E%3Cpath d='M1 8h16V1l14 11-14 11v-7H1z' fill='%23777' stroke='%23555'/%3E%3C/svg%3E") center / 1.875rem no-repeat,
+        linear-gradient(#fff, #dcdcdc 50%, #c6c6c6 50%, #b4b4b4);
+      box-shadow: inset 0 1px #fff, 0 1px 2px rgb(0 0 0 / 0.7);
+      animation: ios6-slide 0.5s 0.65s cubic-bezier(0.45, 0, 0.35, 1) both;
     }
 
     /* The tab bar */
@@ -1335,6 +1454,54 @@
     }
   }
 
+  @keyframes ios6-slide {
+    to {
+      left: calc(100% - 4.4375rem);
+    }
+  }
+
+  @keyframes ios6-shine {
+    to {
+      background-position: 0 0;
+    }
+  }
+
+  @keyframes ios6-hint {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ios6-clock {
+    to {
+      translate: 0 -110%;
+    }
+  }
+
+  @keyframes ios6-bar {
+    to {
+      translate: 0 110%;
+    }
+  }
+
+  @keyframes ios6-wallpaper {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ios6-time {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ios6-lock {
+    to {
+      visibility: hidden;
+    }
+  }
+
   @keyframes ios6-fly {
     from {
       opacity: 0;
@@ -1342,11 +1509,10 @@
     }
   }
 
-  /* Not with translate, which would take the dock inside it along */
+  /* Not with translate or opacity, which would take the dock inside it along */
   @keyframes ios6-banner {
     from {
-      opacity: 0;
-      top: -5rem;
+      top: -7rem;
     }
   }
 }

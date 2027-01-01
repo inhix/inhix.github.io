@@ -1,0 +1,23 @@
+---
+/**
+ * The lock screen of iOS 6, which unlocks by itself when the theme starts. It
+ * is only decoration; the script shows it by setting data-locked on <html>.
+ */
+---
+
+<div class="lock" aria-hidden="true">
+  <div class="lock__clock">
+    <span class="lock__time">9:41</span>
+    <span class="lock__date">Wednesday, September 19</span>
+  </div>
+  <div class="lock__bar">
+    <div class="lock__track">
+      <span class="lock__text">slide to unlock</span>
+      <span class="lock__knob"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/lock-screen';
+</script>

@@ -14,6 +14,7 @@ import '../styles/themes/ios6.css';
 import '../styles/themes/nokia.css';
 import '../styles/themes/winamp.css';
 import '../styles/themes/web99.css';
+import LockScreen from '../components/LockScreen.astro';
 import PhoneKeys from '../components/PhoneKeys.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import ThemeSwitcher from '../components/ThemeSwitcher.astro';
@@ -61,7 +62,12 @@ const themeIds = themes.map((theme) => theme.id);
       const isHome = location.pathname === '/';
       const from = globalThis.navigation?.activation?.from?.url ?? document.referrer;
       const fromHome = from.startsWith(location.origin) && new URL(from).pathname === '/';
-      if (isHome && !fromHome && from.startsWith(location.origin)) root.dataset.returned = '';
+      const type = performance.getEntriesByType('navigation')[0]?.type;
+      const isStart = type === 'reload' || (type === 'navigate' && !from.startsWith(location.origin));
+      const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Opening the site unlocks the phone first; coming back from an app doesn't.
+      if (isHome && isStart && !isStill && root.dataset.theme === 'ios6') root.dataset.locked = '';
+      else if (isHome && !fromHome && from.startsWith(location.origin)) root.dataset.returned = '';
       addEventListener('pagereveal', ({ viewTransition }) => {
         if (!viewTransition) return;
         viewTransition.ready.catch(() => {}); // A skipped one counts as an error.
@@ -110,6 +116,7 @@ const themeIds = themes.map((theme) => theme.id);
       <main id="main" class="page">
         <slot />
       </main>
+      <LockScreen />
     </div>
     <a class="home-button" href="/" aria-label="Home" data-home-button></a>
     <PhoneKeys />

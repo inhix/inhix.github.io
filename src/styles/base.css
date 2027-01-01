@@ -143,6 +143,7 @@ button {
 
 /* Extras that a theme has to opt in to. */
 .status-bar,
+.lock,
 .home-button,
 .panel__controls,
 .intro__about,
