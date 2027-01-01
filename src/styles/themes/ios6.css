@@ -1865,6 +1865,149 @@
       transition: opacity 0.13s ease-in;
     }
 
+    /* What the volume buttons and the mute switch show, over every app */
+    .ringer-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+
+      > * {
+        grid-area: 1 / 1;
+      }
+    }
+
+    .ringer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-sizing: border-box;
+      width: 157px;
+      height: 157px;
+      padding: 13px 12px 15px;
+      border-radius: 10px;
+      background: rgb(0 0 0 / 0.55);
+      color: #fff;
+
+      &[hidden] {
+        display: none;
+      }
+
+      &[data-leaving] {
+        opacity: 0;
+        transition: opacity 0.4s;
+      }
+    }
+
+    .ringer__title {
+      font: 700 1.0625rem/1.2 var(--font);
+    }
+
+    .ringer__bell {
+      flex: 1;
+      width: 100%;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fff' d='M16 3c-1.300 0-2 .9-2 2v.7C9.800 6.700 7.500 10 7.500 14.500c0 5.500-1.700 7.300-3.500 9V25h24v-1.500c-1.800-1.700-3.500-3.500-3.500-9 0-4.500-2.300-7.800-6.500-8.800V5c0-1.100-.7-2-2-2zM12.500 26.500a3.500 3.500 0 0 0 7 0z'/%3E%3C/svg%3E") center / auto 74px no-repeat;
+    }
+
+    .ringer[data-muted] .ringer__bell {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cmask id='m'%3E%3Cpath fill='%23fff' d='M0 0h32v32H0z'/%3E%3Cpath stroke='%23000' stroke-width='5' d='M3 4l26 25'/%3E%3C/mask%3E%3Cpath fill='%23fff' mask='url(%23m)' d='M16 3c-1.300 0-2 .9-2 2v.7C9.800 6.700 7.500 10 7.500 14.500c0 5.500-1.700 7.300-3.500 9V25h24v-1.500c-1.800-1.700-3.500-3.500-3.500-9 0-4.500-2.300-7.800-6.500-8.800V5c0-1.100-.7-2-2-2zM12.500 26.500a3.500 3.500 0 0 0 7 0z'/%3E%3Cpath stroke='%23fff' stroke-width='2' stroke-linecap='round' d='M3 4l26 25'/%3E%3C/svg%3E");
+    }
+
+    .ringer__bar {
+      display: flex;
+      gap: 1px;
+      padding: 1px;
+      background: rgb(0 0 0 / 0.6);
+
+      i {
+        width: 7px;
+        height: 7px;
+      }
+
+      i[data-on] {
+        background: #fff;
+      }
+    }
+
+    .ringer[data-switch] .ringer__bar {
+      visibility: hidden;
+    }
+
+    .ringer__text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    /* An alert: dark blue glass with a shine on top, over a dimmed screen */
+    .ios-alert {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 50%, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.65) 75%);
+      pointer-events: auto;
+      animation: alert-dim 0.2s backwards;
+
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    .ios-alert__box {
+      position: relative;
+      box-sizing: border-box;
+      width: min(284px, 100% - 1rem);
+      padding: 15px 11px 11px;
+      overflow: hidden;
+      border: 2px solid rgb(235 240 250 / 0.9);
+      border-radius: 11px;
+      background:
+        radial-gradient(120% 60px at 50% -22px, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.18) 99%, transparent) no-repeat,
+        linear-gradient(rgb(36 56 104 / 0.9), rgb(14 32 78 / 0.9));
+      box-shadow: 0 3px 9px rgb(0 0 0 / 0.7);
+      color: #fff;
+      text-align: center;
+      text-shadow: 0 -1px rgb(0 0 0 / 0.6);
+      animation: alert-pop 0.4s ease-in-out backwards;
+    }
+
+    .ios-alert__title {
+      margin: 0 0 7px;
+      font: 700 1.125rem/1.25 var(--font);
+    }
+
+    .ios-alert__text {
+      margin: 0 0 14px;
+      font: 1rem/1.25 var(--font);
+      text-wrap: balance;
+    }
+
+    .ios-alert__button {
+      width: 100%;
+      height: 43px;
+      padding: 0;
+      border: 1px solid rgb(8 16 42 / 0.85);
+      border-radius: 6px;
+      background: linear-gradient(rgb(160 172 200 / 0.75), rgb(94 110 150 / 0.7) 50%, rgb(62 80 126 / 0.7) 50%, rgb(84 102 148 / 0.7));
+      box-shadow: inset 0 1px rgb(255 255 255 / 0.35), 0 1px rgb(255 255 255 / 0.2);
+      color: inherit;
+      font: 700 1.125rem/1 var(--font);
+      text-shadow: inherit;
+      touch-action: manipulation;
+    }
+
+    .ios-alert__button:active {
+      background: linear-gradient(#7fa0e8, #3f6bd0 50%, #1f4fbe 50%, #3a6ad8);
+    }
+
     /* Each page is an app of its own, so the way to another is the home screen. */
     .site-nav {
       display: none;
@@ -2024,42 +2167,85 @@
       }
 
       /*
-       * The power button, in the place it had on the phone, with room around it
-       * for a finger. It goes down behind the edge of the phone.
+       * The buttons on the edges, in the places they had on the phone, with
+       * room around them for a finger. Each goes in behind the edge.
        */
-      .power-button {
+      .phone-button {
         position: fixed;
-        top: calc(-24.15 * var(--mm));
-        left: calc(32.95 * var(--mm));
+        left: calc(-6.35 * var(--mm));
         display: block;
-        width: calc(13.3 * var(--mm));
-        height: calc(9 * var(--mm));
+        width: calc(5.6 * var(--mm));
+        height: calc(9.9 * var(--mm));
         padding: 0;
         border: 0;
         background: none;
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
         touch-action: manipulation;
       }
 
-      .power-button::before {
+      .phone-button::before {
         content: '';
         position: absolute;
-        top: calc(3.4 * var(--mm));
-        left: calc(2 * var(--mm));
-        width: calc(9.3 * var(--mm));
-        height: calc(1.2 * var(--mm));
+        top: calc(50% - 2.05 * var(--mm));
+        left: calc(1.4 * var(--mm));
+        width: calc(1.2 * var(--mm));
+        height: calc(4.1 * var(--mm));
         border-radius: calc(0.3 * var(--mm));
-        background: linear-gradient(90deg, #6f6c68, #f4f3f1 12%, #e4e2df 88%, #6f6c68);
-        clip-path: inset(0 0 50%);
+        background: linear-gradient(#6f6c68, #e9e7e4 15%, #bfbcb8 80%, #5e5b57);
+        clip-path: inset(0 50% 0 0);
         transition: 0.12s linear;
         transition-property: translate, clip-path;
       }
 
-      .power-button:is([data-pressed], :active)::before {
+      .phone-button:is([data-pressed], :active)::before {
+        translate: calc(0.36 * var(--mm));
+        clip-path: inset(0 80% 0 0);
+        transition-duration: 0.04s;
+      }
+
+      .phone-button--up {
+        top: calc(0.05 * var(--mm));
+      }
+
+      .phone-button--down {
+        top: calc(10.15 * var(--mm));
+      }
+
+      .phone-button--mute {
+        top: calc(-9.85 * var(--mm));
+      }
+
+      .phone-button--mute::before {
+        top: calc(50% - 2.65 * var(--mm));
+        height: calc(5.3 * var(--mm));
+      }
+
+      /* Switched to the back, it shows the orange mark. */
+      .phone-button--mute[aria-pressed='true']::before {
+        background: linear-gradient(90deg, #b5b2ae calc(0.3 * var(--mm)), transparent 0), linear-gradient(#b8480a, #ff7a1a 15%, #f26a10 80%, #a8430a);
+      }
+
+      .phone-button--power {
+        top: calc(-24.15 * var(--mm));
+        left: calc(32.95 * var(--mm));
+        width: calc(13.3 * var(--mm));
+        height: calc(9 * var(--mm));
+      }
+
+      .phone-button--power::before {
+        top: calc(3.4 * var(--mm));
+        left: calc(2 * var(--mm));
+        width: calc(9.3 * var(--mm));
+        height: calc(1.2 * var(--mm));
+        background: linear-gradient(90deg, #6f6c68, #f4f3f1 12%, #e4e2df 88%, #6f6c68);
+        clip-path: inset(0 0 50%);
+      }
+
+      .phone-button--power:is([data-pressed], :active)::before {
         translate: 0 calc(0.36 * var(--mm));
         clip-path: inset(0 0 80%);
-        transition-duration: 0.04s;
       }
 
       /* No Home button in the bar here, so titles get more room. */
@@ -2242,7 +2428,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     [data-theme='ios6'] {
-      :is(.social__link, .theme-app, .wallpaper-app, .actions) {
+      :is(.social__link, .theme-app, .wallpaper-app, .actions, .ios-alert__box) {
         animation: none !important;
       }
 
@@ -2274,6 +2460,28 @@
   @keyframes ios6-shine {
     to {
       background-position: 0 0;
+    }
+  }
+
+  @keyframes alert-pop {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+
+    45% {
+      opacity: 1;
+      scale: 1.1;
+    }
+
+    72% {
+      scale: 0.93;
+    }
+  }
+
+  @keyframes alert-dim {
+    from {
+      opacity: 0;
     }
   }
 

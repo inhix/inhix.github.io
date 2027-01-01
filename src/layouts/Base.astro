@@ -16,8 +16,8 @@ import '../styles/themes/nokia.css';
 import '../styles/themes/winamp.css';
 import '../styles/themes/web99.css';
 import LockScreen from '../components/LockScreen.astro';
+import PhoneButtons from '../components/PhoneButtons.astro';
 import PhoneKeys from '../components/PhoneKeys.astro';
-import PowerButton from '../components/PowerButton.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import ThemeSwitcher from '../components/ThemeSwitcher.astro';
 import { wallpapers, wallpaperStorageKey } from '../data/wallpapers';
@@ -169,7 +169,7 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
       <LockScreen />
     </div>
     <a class="home-button" href="/" aria-label="Home" data-home-button></a>
-    <PowerButton />
+    <PhoneButtons />
     <PhoneKeys />
     <footer class="site-footer">
       <p>© {new Date().getFullYear()} Arsenii Tkachenko</p>

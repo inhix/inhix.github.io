@@ -7,6 +7,7 @@
  * the slider waits and 'open' while the lock screen leaves.
  */
 import { finishUnlock } from './lock-screen';
+import { isOn, phoneButton } from './phone-buttons';
 
 const root = document.documentElement;
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -15,6 +16,7 @@ const homeButton = find('[data-home-button]');
 const darkness = find('[data-screen-off]');
 const statusBar = find('.status-bar');
 const lock = find('.lock');
+const ringerLayer = find('[data-ringer-layer]');
 const track = find('.lock__track');
 const text = find('.lock__text');
 const knob = find('.lock__knob');
@@ -72,7 +74,7 @@ function holdLock() {
   knob.tabIndex = 0;
   if (!covered.length) {
     const page = viewer?.open ? [...viewer.children] : document.querySelectorAll('.site-header, #main');
-    covered = ([...page] as HTMLElement[]).filter((part) => ![darkness, statusBar, lock].includes(part));
+    covered = ([...page] as HTMLElement[]).filter((part) => ![darkness, statusBar, lock, ringerLayer].includes(part));
     for (const part of covered) part.inert = true;
   }
 }
@@ -146,53 +148,26 @@ knob.addEventListener('keydown', ({ key }) => {
   if (key === 'ArrowRight') slideOpen();
 });
 
-// The buttons. Behind an open photo they can't be clicked, but the photo's
-// dialog gets the click, so this goes by its place.
+// The buttons
 
-function isOn(element: HTMLElement, event: MouseEvent) {
-  if (element.contains(event.target as Node)) return true;
-  if (!viewer?.open || event.target !== viewer) return false;
-  const { left, right, top, bottom } = element.getBoundingClientRect();
-  const { clientX: x, clientY: y } = event;
-  return x > left && x < right && y > top && y < bottom;
-}
-
-const isOff = () => 'asleep' in root.dataset;
+phoneButton(button, { press: (byKeyboard) => ('asleep' in root.dataset ? wake(byKeyboard) : sleep()) });
 
 addEventListener(
   'click',
   (event) => {
-    const isPower = isOn(button, event);
-    const isHome = isBusy && isOn(homeButton, event);
-    if (isPower || isHome) {
+    if (!isBusy) return;
+    if (isOn(homeButton, event)) {
       event.preventDefault();
       event.stopPropagation();
-      if (isOff()) wake(event.detail === 0);
-      else if (isPower) sleep();
-    } else if (isBusy && event.target === viewer) {
+      if ('asleep' in root.dataset) wake(event.detail === 0);
+    } else if (event.target === viewer) {
       event.stopPropagation(); // Would close the photo.
     }
   },
   { capture: true },
 );
-
-// Anywhere else, a press closes the list of themes.
-for (const type of ['pointerdown', 'mousedown'] as const) {
-  addEventListener(
-    type,
-    (event) => {
-      const isPower = isOn(button, event);
-      if (type === 'pointerdown') button.toggleAttribute('data-pressed', isPower && event.button === 0);
-      if (!isPower && !(isBusy && isOn(homeButton, event))) return;
-      event.stopPropagation();
-      if (type === 'mousedown') event.preventDefault(); // Keeps the focus where it is.
-    },
-    { capture: true },
-  );
-}
-for (const type of ['pointerup', 'pointercancel']) {
-  addEventListener(type, () => button.removeAttribute('data-pressed'), { capture: true });
-}
+// Would close the list of themes.
+addEventListener('pointerdown', (event) => isBusy && isOn(homeButton, event) && event.stopPropagation(), { capture: true });
 
 // What happens on the lock screen stays there.
 for (const part of [darkness, lock, statusBar]) {
@@ -212,5 +187,5 @@ viewer?.addEventListener('cancel', (event) => isBusy && event.preventDefault());
 
 // If the window has become too small for the drawn phone, its button is gone.
 darkness.addEventListener('click', () => {
-  if (isOff() && !button.getClientRects().length) wake();
+  if (!button.getClientRects().length) wake();
 });

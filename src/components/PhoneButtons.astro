@@ -1,0 +1,32 @@
+---
+/**
+ * The buttons on the edges of the drawn iPhone, and what they show on its
+ * screen: darkness, the volume, and a note that the volume isn't real.
+ */
+---
+
+<div class="ringer-layer" data-ringer-layer>
+  <div class="ringer" role="status" data-ringer hidden>
+    <span class="ringer__title">Ringer</span>
+    <span class="ringer__bell" aria-hidden="true"></span>
+    <span class="ringer__bar" aria-hidden="true">{Array.from({ length: 16 }, () => <i />)}</span>
+    <span class="ringer__text" data-ringer-text></span>
+  </div>
+  <div class="ios-alert" data-ringer-alert hidden>
+    <div class="ios-alert__box" role="alertdialog" aria-labelledby="ringer-note" aria-describedby="ringer-note-text">
+      <p class="ios-alert__title" id="ringer-note">Just for Show</p>
+      <p class="ios-alert__text" id="ringer-note-text">This iPhone is only a drawing. Its buttons don't change your real volume.</p>
+      <button class="ios-alert__button" type="button" data-ringer-ok>OK</button>
+    </div>
+  </div>
+</div>
+<div class="screen-off" data-screen-off></div>
+<button class="phone-button phone-button--mute" type="button" aria-label="Silent mode" aria-pressed="false" data-mute-switch></button>
+<button class="phone-button phone-button--up" type="button" aria-label="Volume up" data-volume="1"></button>
+<button class="phone-button phone-button--down" type="button" aria-label="Volume down" data-volume="-1"></button>
+<button class="phone-button phone-button--power" type="button" aria-label="Power button" data-power-button></button>
+
+<script>
+  import '../scripts/power';
+  import '../scripts/ringer';
+</script>
