@@ -1765,12 +1765,104 @@
       left: 0.1875rem;
       width: 4.25rem;
       height: 2.875rem;
+      padding: 0;
+      border: 0;
       border-radius: 0.75rem;
       background:
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24'%3E%3Cpath d='M1 8h16V1l14 11-14 11v-7H1z' fill='%23777' stroke='%23555'/%3E%3C/svg%3E") center / 1.875rem no-repeat,
         linear-gradient(#fff, #dcdcdc 50%, #c6c6c6 50%, #b4b4b4);
       box-shadow: inset 0 1px #fff, 0 1px 2px rgb(0 0 0 / 0.7);
       animation: ios6-slide 0.33s 0.2s cubic-bezier(0.45, 0, 0.35, 1) both;
+    }
+
+    /*
+     * After the power button, the lock waits for the slider: everything that
+     * leaves stands still until the script sets 'open'.
+     */
+    &:is([data-locked='held'], [data-locked='open']) {
+      --unlock: 0s;
+
+      .lock {
+        touch-action: none;
+      }
+
+      .lock__knob {
+        animation: none;
+        cursor: grab;
+        touch-action: none;
+      }
+
+      .lock__knob:active {
+        cursor: grabbing;
+      }
+
+      .lock__text {
+        animation: lock-shine 2.6s linear infinite;
+      }
+
+      /* Let go too early, it slides back. */
+      .lock[data-sliding] .lock__knob {
+        transition: translate 0.3s cubic-bezier(0.3, 0, 0.3, 1);
+      }
+
+      .lock[data-sliding] .lock__text {
+        transition: opacity 0.3s;
+      }
+    }
+
+    &[data-locked='held'] {
+      /* Rounding can leave a hairline of it at the edge. */
+      body,
+      .screen {
+        background: #000 !important;
+      }
+
+      .lock,
+      .lock::before,
+      .lock__clock,
+      .lock__bar,
+      .status-bar::before,
+      .intro :is(.social__link, .theme-app, .wallpaper-app, .actions) {
+        animation-play-state: paused !important;
+      }
+
+      body .status-bar.status-bar {
+        --ink: 0.85;
+        --wifi: url('../../assets/ios6/wifi-home.png');
+        --battery: url('../../assets/ios6/battery-home.png');
+        --edge: 0 0.5px 1px rgb(0 0 0 / 0.7);
+        background: linear-gradient(rgb(0 0 0 / 0.6) 19px, rgb(0 0 0 / 0.7) 19px);
+      }
+
+      /* A padlock in place of the time */
+      .status-bar::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12'%3E%3Cpath d='M2 6V3.6a2.5 2.5 0 0 1 5 0V6' fill='none' stroke='%23fff' stroke-width='1.4'/%3E%3Crect y='5.3' width='9' height='6.7' rx='.8' fill='%23fff'/%3E%3C/svg%3E") center / auto 12px no-repeat;
+        opacity: var(--ink);
+      }
+    }
+
+    /*
+     * The screen turned off, as dark as the glass around it. In iOS 6 it went
+     * off and on in the blink of an eye; the slow fade came with iOS 7.
+     */
+    .screen-off {
+      position: fixed;
+      inset: 0;
+      z-index: 9;
+      display: block;
+      background: #0c0c0d;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.07s linear;
+    }
+
+    &[data-asleep] .screen-off {
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity 0.13s ease-in;
     }
 
     /* Each page is an app of its own, so the way to another is the home screen. */
@@ -1929,6 +2021,45 @@
         grid-area: 1 / 1;
         width: calc(49.9 * var(--mm));
         margin: calc(20.15 * var(--mm)) calc(4.35 * var(--mm));
+      }
+
+      /*
+       * The power button, in the place it had on the phone, with room around it
+       * for a finger. It goes down behind the edge of the phone.
+       */
+      .power-button {
+        position: fixed;
+        top: calc(-24.15 * var(--mm));
+        left: calc(32.95 * var(--mm));
+        display: block;
+        width: calc(13.3 * var(--mm));
+        height: calc(9 * var(--mm));
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+
+      .power-button::before {
+        content: '';
+        position: absolute;
+        top: calc(3.4 * var(--mm));
+        left: calc(2 * var(--mm));
+        width: calc(9.3 * var(--mm));
+        height: calc(1.2 * var(--mm));
+        border-radius: calc(0.3 * var(--mm));
+        background: linear-gradient(90deg, #6f6c68, #f4f3f1 12%, #e4e2df 88%, #6f6c68);
+        clip-path: inset(0 0 50%);
+        transition: 0.12s linear;
+        transition-property: translate, clip-path;
+      }
+
+      .power-button:is([data-pressed], :active)::before {
+        translate: 0 calc(0.36 * var(--mm));
+        clip-path: inset(0 0 80%);
+        transition-duration: 0.04s;
       }
 
       /* No Home button in the bar here, so titles get more room. */
@@ -2141,6 +2272,12 @@
   }
 
   @keyframes ios6-shine {
+    to {
+      background-position: 0 0;
+    }
+  }
+
+  @keyframes lock-shine {
     to {
       background-position: 0 0;
     }
