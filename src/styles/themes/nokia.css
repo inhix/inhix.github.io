@@ -16,6 +16,8 @@
   [data-theme='nokia'] {
     --lcd: #b4c98a;
     --ink: #1f2a14;
+    /* Turns photos black and green, a little greener than the screen or the dark parts look grey */
+    --green: grayscale(1) brightness(1.15) contrast(1.1) brightness(0.62) sepia(1) hue-rotate(38deg) saturate(1.9);
     /* Space beside the keys; less on very narrow phones */
     --key-inset: clamp(0.5rem, (100vw - 18rem) / 4, 1.375rem);
     --font: 'Jersey 10', 'Courier New', monospace;
@@ -490,14 +492,12 @@
     .photo-grid svg,
     .prose img {
       border: 2px solid var(--ink);
-      filter: grayscale(1) brightness(1.15) contrast(1.1);
-      mix-blend-mode: multiply;
+      filter: var(--green);
     }
 
     .photo-grid figure:hover svg,
     .prose img:hover {
       filter: none;
-      mix-blend-mode: normal;
     }
 
     figcaption {
@@ -627,13 +627,11 @@
 
     .viewer__stage > * {
       border: 2px solid var(--ink);
-      filter: grayscale(1) brightness(1.15) contrast(1.1);
-      mix-blend-mode: multiply;
+      filter: var(--green);
     }
 
     .viewer__stage > :hover {
       filter: none;
-      mix-blend-mode: normal;
     }
 
     .viewer__nav {
