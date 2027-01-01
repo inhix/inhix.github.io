@@ -455,6 +455,25 @@
       border: 2px solid;
     }
 
+    .prose code {
+      font-size: 0.8em;
+    }
+
+    /* The colours of the code are set on the elements themselves. */
+    .prose pre {
+      border: 2px solid;
+      background: none !important;
+      color: inherit !important;
+    }
+
+    .prose pre code {
+      font-size: inherit;
+    }
+
+    .prose pre span {
+      color: inherit !important;
+    }
+
     /* Photos in shades of the screen, and in colour when pointed at */
     .photo-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -462,13 +481,15 @@
       text-align: center;
     }
 
-    .photo-grid svg {
+    .photo-grid svg,
+    .prose img {
       border: 2px solid var(--ink);
       filter: grayscale(1) brightness(1.15) contrast(1.1);
       mix-blend-mode: multiply;
     }
 
-    .photo-grid figure:hover svg {
+    .photo-grid figure:hover svg,
+    .prose img:hover {
       filter: none;
       mix-blend-mode: normal;
     }

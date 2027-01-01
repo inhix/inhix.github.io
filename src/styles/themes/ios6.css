@@ -907,6 +907,25 @@
         line-height: 1;
       }
 
+      .prose pre {
+        padding-block: 12px;
+        line-height: 24px;
+      }
+
+      .prose pre code {
+        line-height: inherit;
+      }
+
+      /* Photos take up whole lines, so the text after them stays on the lines. */
+      .prose p:has(> img) {
+        container-type: inline-size;
+      }
+
+      .prose img {
+        height: round(66.667cqw, 24px);
+        object-fit: cover;
+      }
+
       .prose a {
         color: #a0402a;
       }

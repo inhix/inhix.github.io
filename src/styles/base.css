@@ -213,8 +213,15 @@ button {
 }
 
 .prose img {
-  max-width: 100%;
+  display: block;
+  width: 100%;
   height: auto;
+}
+
+.prose pre {
+  padding: 0.75em 1em;
+  font-size: 0.8125rem;
+  line-height: 1.5;
 }
 
 @media (min-width: 48rem) {

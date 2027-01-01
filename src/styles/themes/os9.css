@@ -220,7 +220,8 @@
       text-decoration: underline;
     }
 
-    .photo-grid svg {
+    .photo-grid svg,
+    .prose img {
       border: 1px solid #000;
       box-shadow: 1px 1px #888;
     }

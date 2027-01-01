@@ -341,7 +341,8 @@
       text-align: center;
     }
 
-    .photo-grid svg {
+    .photo-grid svg,
+    .prose img {
       border: 4px outset #c0c0c0;
     }
 

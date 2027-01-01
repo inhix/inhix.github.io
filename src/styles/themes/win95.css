@@ -206,7 +206,8 @@
       text-decoration: underline;
     }
 
-    .photo-grid svg {
+    .photo-grid svg,
+    .prose img {
       background: var(--face);
       box-shadow: var(--raised);
     }

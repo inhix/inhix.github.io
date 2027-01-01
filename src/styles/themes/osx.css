@@ -218,7 +218,8 @@
       background: #f2f5f9;
     }
 
-    .photo-grid svg {
+    .photo-grid svg,
+    .prose img {
       padding: 0.25rem;
       box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
     }

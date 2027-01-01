@@ -20,7 +20,7 @@ import { wallpapers } from '../data/wallpapers';
       {wallpapers.map(({ id, name, image }) => (
         <li>
           <button type="button" data-wallpaper={id} data-src={image.src}>
-            <Image src={image} width={320} alt="" />
+            <Image src={image} width={320} layout="none" alt="" />
             <span>{name}</span>
           </button>
         </li>
