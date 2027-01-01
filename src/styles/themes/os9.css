@@ -144,6 +144,15 @@
       color: #fff;
     }
 
+    /* Taller than they were, for fingers */
+    @media (pointer: coarse) {
+      .brand,
+      .site-nav a,
+      .theme-switcher__button {
+        padding-block: 0.375rem;
+      }
+    }
+
     /* Too narrow for one row: the name and the theme menu, then the menu. */
     @media (max-width: 37.5rem) {
       .site-nav {
