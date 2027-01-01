@@ -1,0 +1,135 @@
+---
+/**
+ * The Wallpapers app on the home screen of iOS 6: a grid of Apple's originals,
+ * and the preview with Cancel and Set that the iPhone had.
+ */
+import { getImage } from 'astro:assets';
+import { wallpaperGroups } from '../data/wallpapers';
+
+const groups = await Promise.all(
+  wallpaperGroups.map(async ({ system, wallpapers }) => ({
+    system,
+    wallpapers: await Promise.all(
+      wallpapers.map(async ({ image, ...rest }) => ({
+        ...rest,
+        src: image.src,
+        thumbnail: await getImage({ src: image, width: 200, format: 'webp' }),
+      })),
+    ),
+  })),
+);
+---
+
+<button class="wallpaper-app" type="button" data-wallpaper-app aria-expanded="false" aria-controls="wallpapers">
+  Wallpapers
+</button>
+<section class="wallpapers" id="wallpapers" aria-label="Wallpapers" tabindex="-1" hidden>
+  <div class="wallpapers__bar">
+    <span>Wallpapers</span>
+    <button class="wallpapers__back" type="button" data-wallpapers-back>Home</button>
+  </div>
+  <div class="wallpapers__list">
+    {groups.map(({ system, wallpapers }) => (
+      <h2>{system}</h2>
+      <ul>
+        {wallpapers.map(({ id, name, src, thumbnail }) => (
+          <li>
+            <button type="button" data-wallpaper={id} data-src={src}>
+              <img src={thumbnail.src} width={thumbnail.attributes.width} height={thumbnail.attributes.height} alt="" loading="lazy" />
+              <span>{name}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+  <div class="wallpaper-preview" role="group" aria-label="Wallpaper Preview" data-wallpaper-preview hidden>
+    <p class="wallpaper-preview__title">Wallpaper Preview <span data-wallpaper-name></span></p>
+    <div class="wallpaper-preview__actions">
+      <button type="button" data-wallpaper-cancel>Cancel</button>
+      <button type="button" data-wallpaper-set>Set</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { defaultWallpaper, wallpaperStorageKey } from '../data/wallpapers';
+  import { zoom } from '../scripts/ios-apps';
+
+  const root = document.documentElement;
+  const find = <T extends HTMLElement>(name: string) => document.querySelector<T>(`[data-${name}]`)!;
+  const app = find('wallpaper-app');
+  const section = document.querySelector<HTMLElement>('#wallpapers')!;
+  const preview = find('wallpaper-preview');
+  const choices = [...section.querySelectorAll<HTMLButtonElement>('[data-wallpaper]')];
+  let chosen: HTMLButtonElement | undefined;
+
+  function showCurrent(id: string) {
+    for (const choice of choices) choice.setAttribute('aria-pressed', String(choice.dataset.wallpaper === id));
+  }
+
+  function saved() {
+    try {
+      return localStorage.getItem(wallpaperStorageKey) ?? defaultWallpaper;
+    } catch {
+      return defaultWallpaper;
+    }
+  }
+
+  function closePreview() {
+    preview.hidden = true;
+    chosen?.focus({ preventScroll: true });
+  }
+
+  function close() {
+    zoom('close-app', () => {
+      preview.hidden = true;
+      section.hidden = true;
+      app.setAttribute('aria-expanded', 'false');
+      app.focus({ preventScroll: true });
+    });
+  }
+
+  app.addEventListener('click', () =>
+    zoom('open-app', () => {
+      section.hidden = false;
+      app.setAttribute('aria-expanded', 'true');
+      section.focus({ preventScroll: true });
+    }),
+  );
+
+  for (const choice of choices) {
+    choice.addEventListener('click', () => {
+      chosen = choice;
+      preview.style.backgroundImage = `url("${choice.dataset.src}")`;
+      find('wallpaper-name').textContent = choice.textContent!.trim();
+      preview.hidden = false;
+      find('wallpaper-set').focus({ preventScroll: true });
+    });
+  }
+
+  find('wallpaper-cancel').addEventListener('click', closePreview);
+  find('wallpaper-set').addEventListener('click', () => {
+    const { wallpaper, src } = chosen!.dataset;
+    root.style.setProperty('--wallpaper', `url("${src}")`);
+    showCurrent(wallpaper!);
+    try {
+      localStorage.setItem(wallpaperStorageKey, wallpaper!);
+    } catch {
+      // Storage can be blocked; the wallpaper still applies for now.
+    }
+    close();
+  });
+
+  find('wallpapers-back').addEventListener('click', close);
+  document.querySelector('[data-home-button]')?.addEventListener('click', () => {
+    if (!section.hidden) close();
+  });
+  section.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    if (preview.hidden) close();
+    else closePreview();
+  });
+
+  showCurrent(saved());
+</script>

@@ -150,6 +150,8 @@ button {
 .intro__about,
 .intro__details,
 .theme-app,
+.wallpaper-app,
+.wallpapers,
 .theme-switcher__bar,
 .sidebar,
 .toolbar,
@@ -437,6 +439,8 @@ html:has(.viewer[open]) {
   .phone-keys,
   .social,
   .theme-app,
+  .wallpaper-app,
+  .wallpapers,
   .viewer.viewer,
   .preview {
     display: none;

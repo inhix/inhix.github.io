@@ -5,6 +5,7 @@ import Panel from '../components/Panel.astro';
 import AlbumGrid from '../components/AlbumGrid.astro';
 import PostList from '../components/PostList.astro';
 import SocialLinks from '../components/SocialLinks.astro';
+import Wallpapers from '../components/Wallpapers.astro';
 import { bio, details, experience } from '../data/about';
 ---
 
@@ -44,6 +45,7 @@ import { bio, details, experience } from '../data/about';
       aria-expanded="false"
       aria-controls="theme-list">Themes</button
     >
+    <Wallpapers />
   </Panel>
 
   <!-- Previews for themes with a busier home page. Modern hides them. -->
