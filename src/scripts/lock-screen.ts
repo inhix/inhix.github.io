@@ -5,7 +5,7 @@
  */
 const root = document.documentElement;
 /** When the slider has arrived and the lock screen starts to leave, in ms */
-const unlockAt = 1250;
+const unlockAt = 550;
 
 const parts = () =>
   document.getAnimations().filter((animation) => (animation as CSSAnimation).animationName?.startsWith('ios6-'));
