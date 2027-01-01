@@ -20,6 +20,7 @@ import PhoneKeys from '../components/PhoneKeys.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import ThemeSwitcher from '../components/ThemeSwitcher.astro';
 import { wallpapers, wallpaperStorageKey } from '../data/wallpapers';
+import { buildTime } from '../build';
 import { defaultTheme, themes, themeStorageKey, unlockKey } from '../themes';
 
 interface Props {
@@ -48,6 +49,28 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
+    <script is:inline define:vars={{ buildTime }}>
+      /*
+       * Browsers keep pages for ten minutes, so after an update the site would
+       * change back and forth between old and new pages. A page older than one
+       * seen before loads again, once, which fetches the new one.
+       */
+      function refreshOld() {
+        try {
+          const newest = Number(localStorage.getItem('build'));
+          if (buildTime >= newest) return localStorage.setItem('build', buildTime);
+          const tried = `${newest} ${location.pathname}`;
+          if (sessionStorage.getItem('refreshed') === tried) return;
+          sessionStorage.setItem('refreshed', tried);
+          location.reload();
+        } catch {
+          // Storage can be blocked; the page is then new within ten minutes.
+        }
+      }
+      refreshOld();
+      // The browser's Back can bring up a page without loading it.
+      addEventListener('pageshow', (event) => event.persisted && refreshOld());
+    </script>
     <script is:inline define:vars={{ themeIds, themeStorageKey, wallpaperUrls: home ? wallpaperUrls : {}, wallpaperStorageKey, unlockKey }}>
       // Runs before first paint, so a saved theme never flashes the default.
       try {
