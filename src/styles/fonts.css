@@ -201,7 +201,7 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  src: local('LucidaGrande'), local('Lucida Sans Unicode'), url('@fontsource/open-sans/files/open-sans-latin-400-normal.woff2') format('woff2');
+  src: local('LucidaGrande'), local('Lucida Sans Unicode'), url('../assets/fonts/go-400.woff2') format('woff2');
   unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212;
 }
 
@@ -210,7 +210,7 @@
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  src: local('LucidaGrande-Bold'), local('Lucida Grande Bold'), local('Lucida Sans Unicode'), url('@fontsource/open-sans/files/open-sans-latin-700-normal.woff2') format('woff2');
+  src: local('LucidaGrande-Bold'), local('Lucida Grande Bold'), local('Lucida Sans Unicode'), url('../assets/fonts/go-700.woff2') format('woff2');
   unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212;
 }
 
@@ -243,4 +243,64 @@
   descent-override: 31%;
   src: local('Noteworthy-Light'), local('MarkerFelt-Thin'), url('@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2') format('woff2');
   unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212;
+}
+
+/* Large titles and the Start button in Windows XP */
+@font-face {
+  font-family: 'Like Franklin';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: local('Franklin Gothic Medium'), url('@fontsource/libre-franklin/files/libre-franklin-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Like Franklin';
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+  src: local('Franklin Gothic Medium Italic'), url('@fontsource/libre-franklin/files/libre-franklin-latin-600-italic.woff2') format('woff2');
+}
+
+/* Letters made of dots; see src/assets/fonts/README.md */
+@font-face {
+  font-family: 'Like Tahoma 11';
+  font-weight: 400;
+  font-display: block;
+  src: url('../assets/fonts/pixel/like-tahoma-11-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Like Tahoma 11';
+  font-weight: 700;
+  font-display: block;
+  src: url('../assets/fonts/pixel/like-tahoma-11-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Like Geneva 12';
+  font-weight: 400;
+  font-display: block;
+  src: url('../assets/fonts/pixel/like-geneva-12-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Like Geneva 12';
+  font-weight: 700;
+  font-display: block;
+  src: url('../assets/fonts/pixel/like-geneva-12-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Like Geneva 9';
+  font-weight: 400;
+  font-display: block;
+  src: url('../assets/fonts/pixel/like-geneva-9-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Like Charcoal 12';
+  font-weight: 400;
+  font-display: block;
+  src: url('../assets/fonts/pixel/like-charcoal-12.woff2') format('woff2');
 }
