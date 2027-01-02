@@ -3,6 +3,8 @@
  * A theme that sets --slides: 1 shows the photos as a strip that follows the
  * swipe. In the other themes, a swipe changes the photo at its end.
  */
+import { trackpadSwipes } from './trackpad';
+
 interface Options {
   step: (offset: -1 | 1) => void;
   /** The strip has moved on to this photo. */
@@ -39,31 +41,6 @@ export function photoGestures(stage: HTMLElement, options: Options) {
   let animationFrame = 0;
   /** Where the strip is heading while it slides into place */
   let heading: number | undefined;
-
-  // The trackpad: two fingers sideways to swipe, or a pinch, sent as Ctrl + wheel.
-  // It doesn't say when fingers touch or leave, and keeps sending momentum for a
-  // second or two. So once a swipe has decided on a photo, it is done, and the
-  // rest is ignored until the fingers are clearly back.
-  const swipe = {
-    done: true,
-    /** The photo it started from; it can reach the ones next to it. */
-    from: 0,
-    position: 0,
-    startedAt: 0,
-    lastAt: 0,
-    direction: 0,
-    speed: 0,
-    size: 0,
-    peak: 0,
-    /** How many steps in a row were slower, or faster */
-    falling: 0,
-    rising: 0,
-    /** The slowest its momentum got, once it was done */
-    low: Infinity,
-    /** Movement since the last pause */
-    sincePause: Infinity,
-  };
-  let restTimer = 0;
 
   const slides = () => getComputedStyle(stage).getPropertyValue('--slides').trim() === '1';
   const frames = () => [...stage.querySelectorAll<HTMLElement>('.viewer__frame')];
@@ -123,9 +100,7 @@ export function photoGestures(stage: HTMLElement, options: Options) {
   /** Back to the whole photo, in its place. */
   function reset() {
     stopSliding();
-    clearTimeout(restTimer);
-    restTimer = 0;
-    swipe.done = true;
+    trackpad.reset();
     scale = 1;
     x = 0;
     y = 0;
@@ -172,6 +147,18 @@ export function photoGestures(stage: HTMLElement, options: Options) {
   }
 
   const swipeDistance = () => (slides() ? stage.clientWidth / 4 : 40);
+
+  const trackpad = trackpadSwipes({
+    places: () => frames().map((frame) => frame.offsetLeft),
+    current: () => heading ?? nearest(),
+    position: () => stage.scrollLeft,
+    width: () => stage.clientWidth,
+    moveTo,
+    slideTo,
+    stop: stopSliding,
+    distance: swipeDistance,
+  });
+  const { swipe } = trackpad;
 
   // Fingers and the mouse
   const pointers = new Map<number, Point>();
@@ -281,85 +268,6 @@ export function photoGestures(stage: HTMLElement, options: Options) {
   // Browsers would otherwise drag a copy of the picture.
   stage.addEventListener('dragstart', (event) => event.preventDefault());
 
-  /** Keeps track of the swipe, and tells whether this step starts a new one. */
-  function startsSwipe(dx: number, time: number) {
-    const wait = time - swipe.lastAt;
-    const size = Math.abs(dx);
-    // Per 16 ms, because a busy browser sends several steps as one.
-    const speed = (size * 16) / clamp(wait, 16, 400);
-    // After a stutter the momentum goes on about as before: with a step of the same
-    // size that came late, or with all the missed ones merged into a large one.
-    const isSameSize = swipe.size > 1 && size > swipe.size * 0.6 && size <= swipe.size + 1;
-    const isStutter = isSameSize || (swipe.speed > 3 && speed > swipe.speed / 2);
-    swipe.rising = speed > swipe.speed ? swipe.rising + 1 : 0;
-    swipe.falling = speed < swipe.speed ? swipe.falling + 1 : speed > swipe.speed * 1.1 ? 0 : swipe.falling;
-    swipe.speed = speed;
-    swipe.size = size;
-    swipe.lastAt = time;
-    swipe.peak = Math.max(swipe.peak, speed);
-    // By size, because a short hiccup makes the speed look lower than it is.
-    if (swipe.done && swipe.falling >= 6) swipe.low = Math.min(swipe.low, size);
-    swipe.sincePause = wait > 100 && !isStutter ? size : swipe.sincePause + size;
-    if (!swipe.done) return false;
-
-    // Momentum only fades, and ends in single pixels further and further apart.
-    // A push only counts after that, or fingers still speeding up would be one.
-    const age = time - swipe.startedAt;
-    const afterPause = swipe.sincePause < 200 && (size >= 3 || swipe.sincePause > 80);
-    const pushed = age > 200 && swipe.rising >= 2 && speed > swipe.low * 2 + 6 && size > swipe.low * 2 + 4;
-    const turned = age > 150 && speed > 4 && Math.sign(dx) !== swipe.direction;
-    const afterRest = wait > 1000 || (wait > 400 && size > 1);
-    return afterRest || afterPause || pushed || turned;
-  }
-
-  /** Follows the trackpad, one photo per swipe. */
-  function swipeStrip(dx: number, time: number) {
-    const all = frames();
-    if (startsSwipe(dx, time)) {
-      swipe.done = false;
-      swipe.from = heading ?? nearest();
-      swipe.position = stage.scrollLeft;
-      swipe.startedAt = time;
-      swipe.direction = Math.sign(dx);
-      swipe.peak = swipe.speed;
-      swipe.falling = 0;
-      stopSliding();
-    }
-    // The pause has been used up, so that the rest of this swipe isn't a new one.
-    if (!swipe.done) swipe.sincePause = Infinity;
-    if (swipe.done) return;
-
-    const finish = (index: number) => {
-      clearTimeout(restTimer);
-      restTimer = 0;
-      swipe.done = true;
-      swipe.low = Infinity;
-      swipe.falling = 0;
-      slideTo(clamp(index, 0, all.length - 1));
-    };
-    const home = all[swipe.from].offsetLeft;
-    const previous = all[swipe.from - 1]?.offsetLeft ?? home - stage.clientWidth / 2;
-    const next = all[swipe.from + 1]?.offsetLeft ?? home + stage.clientWidth / 2;
-    swipe.position = clamp(swipe.position + dx, previous, next);
-    moveTo(swipe.position);
-
-    const moved = swipe.position - home;
-    const side = Math.sign(moved);
-    const isFlick = swipe.peak > 15 && swipe.falling >= 3 && swipe.speed < swipe.peak * 0.85;
-    if (swipe.position === previous || swipe.position === next) {
-      finish(swipe.from + side);
-    } else if (isFlick) {
-      // The fingers have left. Goes on if it was heading there, or is far enough.
-      const isOnItsWay = Math.sign(dx) === side;
-      finish(swipe.from + (isOnItsWay ? side : 0));
-    } else if (swipe.speed > 0.6 || !restTimer) {
-      clearTimeout(restTimer);
-      restTimer = window.setTimeout(() => {
-        finish(swipe.from + (Math.abs(moved) > swipeDistance() ? side : 0));
-      }, 180);
-    }
-  }
-
   let wheelX = 0;
   let wheelTimer = 0;
 
@@ -386,16 +294,16 @@ export function photoGestures(stage: HTMLElement, options: Options) {
       }
       if (pointers.size || !dx || (Math.abs(dx) <= Math.abs(dy) && swipe.done && !wheelX)) return;
       if (slides()) {
-        swipeStrip(dx, event.timeStamp);
+        trackpad.follow(dx, event.timeStamp);
         return;
       }
 
-      if (startsSwipe(dx, event.timeStamp)) {
+      if (trackpad.startsSwipe(dx, event.timeStamp)) {
         swipe.done = false;
         swipe.startedAt = event.timeStamp;
         swipe.direction = Math.sign(dx);
         swipe.peak = swipe.speed;
-          wheelX = 0;
+        wheelX = 0;
       }
       if (swipe.done) return;
       swipe.sincePause = Infinity;

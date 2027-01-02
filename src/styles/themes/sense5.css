@@ -429,22 +429,16 @@
       grid-template-rows: minmax(0, 1fr);
       grid-auto-columns: 100%;
       grid-auto-flow: column;
-      overflow: auto hidden;
-      overscroll-behavior: contain;
-      scroll-snap-type: x mandatory;
-      scrollbar-width: none;
-
-      &[data-moving] {
-        scroll-snap-type: none;
-      }
+      /* sense.ts moves it, as the browser's own snapping doesn't feel like the phone. */
+      overflow: hidden;
+      touch-action: pan-y pinch-zoom;
     }
 
     .sense__screen {
       min-width: 0;
       overflow: hidden auto;
       overscroll-behavior-y: contain;
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
+      touch-action: pan-y pinch-zoom;
       scrollbar-width: none;
       /* Keeps what scrolls off the status bar */
       border-top: var(--status) solid transparent;
@@ -853,10 +847,6 @@
 
     [data-app='photos'] {
       --app: url('../../assets/sense5/gallery.webp');
-    }
-
-    [data-app='camera'] {
-      --app: url('../../assets/sense5/camera.webp');
     }
 
     [data-app='email'] {
