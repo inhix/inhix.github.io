@@ -475,16 +475,15 @@
       animation-play-state: paused;
     }
 
-    /* Round arrows, each in the strip beside the tiles or the apps */
     /* One arrow for both: it lies in the gap between them, and turns on the way. */
     .start__arrow {
       position: absolute;
       z-index: 1;
       top: calc(36 * var(--u));
-      left: calc(100% - 98 * var(--u));
+      left: calc(100% - 96 * var(--u));
       display: grid;
       place-items: center;
-      width: calc(98 * var(--u));
+      width: calc(96 * var(--u));
       height: max(2.75rem, calc(56 * var(--u)));
       padding: 0;
       border: 0;
@@ -506,7 +505,7 @@
 
     /* Shares the gap next to the tiles, which a finger there still scrolls. */
     .start__apps {
-      margin-left: calc(-98 * var(--u));
+      margin-left: calc(-96 * var(--u));
       padding: calc(36 * var(--u)) var(--edge) 2rem calc(98 * var(--u));
     }
 
