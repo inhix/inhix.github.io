@@ -81,12 +81,73 @@ input.comments__field {
   color: var(--comments-error, #b00020);
 }
 
-.comment {
+.comments__as {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+}
+
+.comments__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.comments__replying {
+  margin: 0;
+  font: inherit;
+  font-weight: 700;
+}
+
+.comments__list > .comment {
   padding-block: 0.75rem;
 }
 
-.comment + .comment {
+.comments__list > .comment + .comment {
   border-top: 1px solid var(--rule, currentColor);
+}
+
+/* A line down the side holds a thread together. */
+.comment__replies {
+  margin: 0.25rem 0 0;
+  padding: 0 0 0 0.875rem;
+  border-left: 2px solid var(--comments-line, var(--rule, currentColor));
+  list-style: none;
+}
+
+/* Its lists are in line with the one around them. */
+.comment:has(> .comment__replies > [data-deep]) > .comment__replies {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.comment__replies > .comment {
+  padding-top: 0.5rem;
+}
+
+.comment__main {
+  outline: 0;
+}
+
+/* What the author of the site wrote */
+[data-author] > .comment__main {
+  margin-inline: -0.5rem;
+  padding: 0.375rem 0.5rem;
+  background: var(--comments-tint, color-mix(in srgb, var(--comments-badge, #555) 12%, transparent));
+}
+
+[data-gone] > .comment__main > .comment__body,
+.comment__to {
+  opacity: 0.75;
+}
+
+[data-gone] > .comment__main > .comment__body {
+  font-style: italic;
+}
+
+.comment .comments__form {
+  margin-block: 0.75rem;
 }
 
 .comment__head {
@@ -110,21 +171,22 @@ input.comments__field {
 
 .comment__actions {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0 1rem;
   margin-top: 0.25rem;
+}
 
-  & button {
-    padding: 0.125rem 0;
-    border: 0;
-    background: none;
-    color: var(--link, inherit);
-    font: inherit;
-    text-decoration: underline;
-  }
+.comments__link {
+  padding: 0.125rem 0;
+  border: 0;
+  background: none;
+  color: var(--link, inherit);
+  font: inherit;
+  text-decoration: underline;
 }
 
 @media (pointer: coarse) {
-  .comment__actions button {
+  .comments__link {
     padding-block: 0.5rem;
   }
 }
@@ -170,6 +232,7 @@ input.comments__field {
     --link: var(--text);
     --rule: #e5e5e5;
     --comments-badge: var(--text);
+    --comments-tint: var(--fill);
 
     .comments__title {
       font-size: 1.5rem;
@@ -191,6 +254,10 @@ input.comments__field {
 
     .comments__button {
       border: 0;
+    }
+
+    [data-author] > .comment__main {
+      border-radius: 0.5rem;
     }
 
     .comment__name {
@@ -267,6 +334,7 @@ input.comments__field {
   [data-theme='winamp'] {
     --comments-error: #ff8a70;
     --comments-badge: #0000c6;
+    --comments-tint: rgb(0 0 198 / 0.3);
 
     .comments__field {
       border-color: #5b5b78;
@@ -296,9 +364,7 @@ input.comments__field {
       border: 2px inset #c0c0c0;
     }
 
-    .comment + .comment {
-      border-top: 1px solid #888;
-    }
+    --rule: #888;
 
     .comment__name {
       color: #0f0;

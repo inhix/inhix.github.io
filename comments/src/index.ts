@@ -4,10 +4,12 @@
  * Nobody registers. The browser makes up a key with the first comment and
  * sends it along from then on, which keeps the nickname theirs and lets them
  * change or delete what they wrote. A comment is public once it is approved on
- * the private page at /admin.
+ * the private page at /admin. Comments can answer others, to any depth.
  */
 import { admin } from './admin.ts';
+import { isAuthor } from './author.ts';
 import { hash } from './crypto.ts';
+import { deleteComment } from './delete.ts';
 import type { Env } from './env.ts';
 import { cleanBody, cleanName, isReserved, maxBody, maxName, nameKey } from './text.ts';
 
@@ -38,7 +40,7 @@ export default {
 
     if (request.method === 'OPTIONS') {
       headers.set('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE');
-      headers.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+      headers.set('Access-Control-Allow-Headers', 'Authorization, Author-Pass, Content-Type');
       headers.set('Access-Control-Max-Age', '86400');
       return new Response(null, { status: 204, headers });
     }
@@ -92,39 +94,69 @@ async function readJson(request: Request) {
   throw new Refusal(400, 'That could not be read.');
 }
 
-/** What is public, and the reader's own comments that still wait */
+/**
+ * What is public, and the reader's own comments that still wait. Above a
+ * public reply there can be one that is deleted, or waits again after a
+ * change; that comes as an empty place.
+ */
 async function list(request: Request, env: Env, url: URL) {
   const post = readPost(url.searchParams.get('post'));
-  const key = await keyHash(request);
-  const reader = key ? await findReader(env, key) : null;
+  const { author, reader } = await writer(request, env);
   const { results } = await env.DB.prepare(
-    `SELECT comments.id, readers.name, body, approved, created, edited, reader_id
-     FROM comments LEFT JOIN readers ON readers.id = reader_id
-     WHERE post = ?1 AND (approved = 1 OR reader_id = ?2)
-     ORDER BY created, comments.id LIMIT 500`,
+    `WITH RECURSIVE shown (id, parent_id) AS (
+       SELECT id, parent_id FROM comments WHERE post = ?1 AND deleted = 0 AND (approved = 1 OR reader_id = ?2)
+       UNION
+       SELECT above.id, above.parent_id FROM comments AS above JOIN shown ON above.id = shown.parent_id
+     )
+     SELECT comments.id, comments.parent_id AS parent, readers.name, body, approved, deleted, created, edited, reader_id
+     FROM shown JOIN comments ON comments.id = shown.id LEFT JOIN readers ON readers.id = reader_id
+     ORDER BY comments.id LIMIT 500`,
   ).bind(post, reader?.id ?? null).all<{
-    id: number; name: string | null; body: string; approved: number; created: number; edited: number | null; reader_id: number | null;
+    id: number; parent: number | null; name: string | null; body: string; approved: number; deleted: number;
+    created: number; edited: number | null; reader_id: number | null;
   }>();
   return {
-    name: reader?.name ?? null,
-    comments: results.map(({ reader_id, approved, name, ...comment }) => ({
-      ...comment,
-      name: name ?? env.AUTHOR,
-      author: reader_id === null,
-      mine: reader !== null && reader_id === reader.id,
-      waiting: !approved,
-    })),
+    name: author ? env.AUTHOR : (reader?.name ?? null),
+    author,
+    comments: results.map(({ id, parent, created, reader_id, approved, deleted, name, body, edited }) => {
+      const isReaders = reader !== null && reader_id === reader.id;
+      if (deleted || (!approved && !isReaders)) return { id, parent, created, gone: deleted ? 'deleted' : 'waiting' };
+      const byAuthor = reader_id === null;
+      return {
+        id, parent, created, edited, body,
+        name: name ?? env.AUTHOR,
+        author: byAuthor,
+        mine: byAuthor ? author : isReaders,
+        waiting: !approved,
+      };
+    }),
   };
 }
 
+/** The public comment that a new one answers, if any */
+async function readParent(value: unknown, post: string, env: Env) {
+  if (value === undefined || value === null) return null;
+  const parent = Number.isSafeInteger(value) &&
+    (await env.DB.prepare('SELECT id FROM comments WHERE id = ? AND post = ? AND approved = 1 AND deleted = 0').bind(value, post).first<{ id: number }>());
+  if (!parent) throw new Refusal(404, 'The comment you answer is gone.');
+  return parent.id;
+}
+
+const insert = (env: Env, post: string, parent: number | null, readerId: number | null, body: string, approved: number) =>
+  env.DB.prepare('INSERT INTO comments (post, parent_id, reader_id, body, approved, created) VALUES (?, ?, ?, ?, ?, ?) RETURNING id')
+    .bind(post, parent, readerId, body, approved, Date.now()).first<{ id: number }>();
+
 async function add(request: Request, env: Env) {
+  const isByAuthor = await isAuthor(request, env);
   const key = await keyHash(request);
-  if (!key) throw new Refusal(401, 'Your browser did not send its key.');
+  if (!isByAuthor && !key) throw new Refusal(401, 'Your browser did not send its key.');
   const data = await readJson(request);
   const post = readPost(data.post);
   const body = readBody(data.body);
-  let reader = await findReader(env, key);
+  const parent = await readParent(data.parent, post, env);
+  if (isByAuthor || !key) return { ...(await insert(env, post, parent, null, body, 1)), waiting: false };
 
+  let reader = await findReader(env, key);
   const name = reader?.name ?? cleanName(data.name);
   if (!name) throw new Refusal(400, `Please choose a nickname with 2 to ${maxName} letters or numbers.`);
   if (!reader && isReserved(name, env.AUTHOR)) throw new Refusal(409, 'That nickname is reserved. Please choose another.');
@@ -141,36 +173,38 @@ async function add(request: Request, env: Env) {
       .bind(key, name, nameKey(name)).first<Reader>();
     if (!reader) throw new Refusal(409, 'Somebody already uses that nickname. Please choose another.');
   }
-  await env.DB.prepare('INSERT INTO comments (post, reader_id, body, approved, created) VALUES (?, ?, ?, ?, ?)')
-    .bind(post, reader.id, body, reader.trusted, Date.now()).run();
-  return { waiting: !reader.trusted };
+  return { ...(await insert(env, post, parent, reader.id, body, reader.trusted)), waiting: !reader.trusted };
 }
 
 /** Changed comments are approved again, or a harmless one could turn into something else. */
 async function change(request: Request, env: Env, id: number) {
-  const reader = await owner(request, env);
+  const approved = await checkOwner(request, env, id);
   const body = readBody((await readJson(request)).body);
-  const { meta } = await env.DB.prepare('UPDATE comments SET body = ?, edited = ?, approved = ? WHERE id = ? AND reader_id = ?')
-    .bind(body, Date.now(), reader.trusted, id, reader.id).run();
-  if (!meta.changes) throw new Refusal(404, 'That comment is gone.');
-  return { waiting: !reader.trusted };
+  await env.DB.prepare('UPDATE comments SET body = ?, edited = ?, approved = ? WHERE id = ? AND deleted = 0')
+    .bind(body, Date.now(), approved, id).run();
+  return { waiting: !approved };
 }
 
-/** With the last comment goes everything known about the reader. */
 async function remove(request: Request, env: Env, id: number) {
-  const reader = await owner(request, env);
-  await env.DB.batch([
-    env.DB.prepare('DELETE FROM comments WHERE id = ? AND reader_id = ?').bind(id, reader.id),
-    env.DB.prepare('DELETE FROM readers WHERE id = ?1 AND NOT EXISTS (SELECT 1 FROM comments WHERE reader_id = ?1)').bind(reader.id),
-  ]);
+  await checkOwner(request, env, id);
+  await deleteComment(env, id);
   return {};
 }
 
-async function owner(request: Request, env: Env) {
+/** Who sent this; a browser can be the author's and a reader's */
+async function writer(request: Request, env: Env) {
   const key = await keyHash(request);
-  const reader = key && (await findReader(env, key));
-  if (!reader) throw new Refusal(403, 'This comment belongs to another browser.');
-  return reader;
+  return { author: await isAuthor(request, env), reader: key ? await findReader(env, key) : null };
+}
+
+/** Lets only the writer of a comment go on, and tells whether changes are public at once. */
+async function checkOwner(request: Request, env: Env, id: number) {
+  const { author, reader } = await writer(request, env);
+  if (!author && !reader) throw new Refusal(403, 'This comment belongs to another browser.');
+  const comment = await env.DB.prepare('SELECT reader_id FROM comments WHERE id = ? AND deleted = 0').bind(id).first<{ reader_id: number | null }>();
+  if (comment && comment.reader_id === null && author) return 1;
+  if (comment && reader && comment.reader_id === reader.id) return reader.trusted;
+  throw new Refusal(404, 'That comment is gone.');
 }
 
 /** Asks Cloudflare Turnstile whether a person sent this. */

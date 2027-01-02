@@ -1,6 +1,19 @@
 /** Shows, sends, changes and deletes comments; the service is in /comments. */
+import { forgetPass, readPass } from './author-pass';
+
+/** An empty place, kept for the replies below it */
+interface Gone {
+  id: number;
+  parent: number | null;
+  created: number;
+  gone: 'deleted' | 'waiting';
+}
+
 interface Comment {
   id: number;
+  /** The comment that this one answers */
+  parent: number | null;
+  gone?: undefined;
   name: string;
   body: string;
   created: number;
@@ -13,9 +26,12 @@ interface Comment {
 interface Turnstile {
   render(element: HTMLElement, options: Record<string, unknown>): string;
   reset(id: string): void;
+  remove(id: string): void;
 }
 
 const keyName = 'comments-key';
+/** Deeper replies stay in line, or they would get too narrow. */
+const maxIndent = 3;
 const section = document.querySelector<HTMLElement>('[data-comments]');
 if (section) start(section);
 
@@ -33,6 +49,10 @@ function start(section: HTMLElement) {
   const as = find('[data-as]');
   const error = find('[data-error]');
   const send = find<HTMLButtonElement>('[data-send]');
+  const replying = find('[data-replying]');
+  const cancel = find('[data-cancel]');
+  const stop = find('[data-stop]');
+  const home = form.parentElement!;
   const template = find<HTMLTemplateElement>('[data-comment]');
 
   /** Stands in for an account: whoever has it, wrote the comment. */
@@ -42,6 +62,9 @@ function start(section: HTMLElement) {
   } catch {
     // Storage can be blocked; comments can still be read and sent.
   }
+
+  /** Lets this browser write as the author of the site */
+  let pass = readPass();
 
   function makeKey() {
     const bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -59,7 +82,7 @@ function start(section: HTMLElement) {
   async function call<T>(method: string, path: string, data?: object): Promise<T> {
     const response = await fetch(url + path, {
       method,
-      headers: { ...(key && { Authorization: `Bearer ${key}` }), ...(data && { 'Content-Type': 'application/json' }) },
+      headers: { ...(key && { Authorization: `Bearer ${key}` }), ...(pass && { 'Author-Pass': pass }), ...(data && { 'Content-Type': 'application/json' }) },
       body: data && JSON.stringify(data),
       signal: AbortSignal.timeout(15_000),
     }).catch(() => {
@@ -76,13 +99,26 @@ function start(section: HTMLElement) {
     retry.hidden = true;
     if (!list.childElementCount) status.textContent = 'Loading comments…';
     try {
-      const { name, comments } = await call<{ name: string | null; comments: Comment[] }>('GET', `/comments?post=${post}`);
-      const count = comments.filter(({ waiting }) => !waiting).length;
+      const { name, author, comments } = await call<{ name: string | null; author: boolean; comments: (Comment | Gone)[] }>(
+        'GET',
+        `/comments?post=${post}`,
+      );
+      // It has run out, or was never good.
+      if (pass && !author) {
+        pass = null;
+        forgetPass();
+      }
+      const count = comments.filter((comment) => !comment.gone && !comment.waiting).length;
       title.textContent = count ? `Comments (${count})` : 'Comments';
       status.textContent = comments.length ? '' : 'No comments yet. Be the first.';
-      list.replaceChildren(...comments.map(show));
+      const target = replyTo;
+      place(null); // Or it would go with the old list.
+      list.replaceChildren(...showThreads(comments));
+      place(target);
       as.hidden = !name;
-      as.textContent = name && `You are ${name} here.`;
+      find('[data-as-name]').textContent = author ? `You are writing as ${name}, the author.` : `You are ${name} here.`;
+      stop.hidden = !author;
+      updateNote();
       nameLabel.hidden = Boolean(name);
       nameField.disabled = Boolean(name);
       form.hidden = false;
@@ -93,9 +129,57 @@ function start(section: HTMLElement) {
     }
   }
 
+  /** Threads that the reader has folded */
+  const folded = new Set<number>();
+
+  /** Every comment with its replies inside. The list comes oldest first, so what is answered is there already. */
+  function showThreads(comments: (Comment | Gone)[]) {
+    const shown = new Map<number | null, { item: HTMLElement; depth: number; name?: string }>();
+    const tops: HTMLElement[] = [];
+    for (const comment of comments) {
+      const above = shown.get(comment.parent);
+      const depth = above ? above.depth + 1 : 0;
+      const item = show(comment, depth > maxIndent ? above?.name : undefined);
+      item.toggleAttribute('data-deep', depth > maxIndent);
+      shown.set(comment.id, { item, depth, name: comment.gone ? undefined : comment.name });
+      if (above) above.item.querySelector('.comment__replies')!.append(item);
+      else tops.push(item);
+    }
+    for (const [id, { item }] of shown) prepareFold(item, id!);
+    return tops;
+  }
+
+  function prepareFold(item: HTMLElement, id: number) {
+    const replies = item.querySelector<HTMLElement>('.comment__replies')!;
+    const button = item.querySelector<HTMLElement>('[data-fold]')!;
+    const count = replies.querySelectorAll('.comment').length;
+    button.hidden = !count;
+    const update = () => {
+      const isFolded = folded.has(id);
+      replies.hidden = !count || isFolded;
+      button.ariaExpanded = String(!isFolded);
+      button.textContent = `${isFolded ? 'Show' : 'Hide'} ${count === 1 ? 'reply' : `${count} replies`}`;
+    };
+    button.addEventListener('click', () => {
+      if (!folded.delete(id)) folded.add(id);
+      // The form would be hidden with them.
+      if (folded.has(id) && replies.contains(form)) place(null);
+      update();
+    });
+    update();
+  }
+
   // Always as text, never as HTML: anybody can write these.
-  function show(comment: Comment) {
+  function show(comment: Comment | Gone, to?: string) {
     const item = (template.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
+    item.dataset.id = String(comment.id);
+    if (comment.gone) {
+      item.setAttribute('data-gone', '');
+      for (const unused of item.querySelectorAll('.comment__head, [data-reply], [data-edit], [data-delete]')) unused.remove();
+      item.querySelector('.comment__body')!.textContent =
+        comment.gone === 'deleted' ? 'This comment was deleted.' : 'This comment was changed and waits for approval.';
+      return item;
+    }
     const part = <E extends HTMLElement>(selector: string) => item.querySelector<E>(selector)!;
     const time = part<HTMLTimeElement>('time');
     const date = new Date(comment.created);
@@ -108,7 +192,14 @@ function start(section: HTMLElement) {
       ? 'Only you see this until it is approved.'
       : comment.edited ? 'Edited' : '';
     part('.comment__body').textContent = comment.body;
-    part('.comment__actions').hidden = !comment.mine;
+    part('.comment__to').hidden = !to;
+    part('.comment__to').textContent = to ? `to ${to}` : '';
+    part('[data-reply]').hidden = comment.waiting;
+    part('[data-reply]').addEventListener('click', () => {
+      place({ id: comment.id, name: comment.name });
+      (nameField.disabled ? bodyField : nameField).focus();
+    });
+    part('[data-edit]').hidden = part('[data-delete]').hidden = !comment.mine;
     part('[data-edit]').addEventListener('click', () => edit(item, comment));
     part('[data-delete]').addEventListener('click', async ({ currentTarget }) => {
       if (!confirm('Delete this comment for good?')) return;
@@ -118,20 +209,67 @@ function start(section: HTMLElement) {
     return item;
   }
 
+  /** Whoever answers with a nickname has read it. */
+  function updateNote() {
+    find('[data-note]').hidden = Boolean(pass) || (replyTo !== null && nameField.disabled);
+  }
+
+  let replyTo: { id: number; name: string } | null = null;
+  const drafts = new Map<number | undefined, string>();
+
+  /** Moves the form below the comment that it answers, or back to the end. */
+  function place(target: typeof replyTo) {
+    const item = target && list.querySelector(`[data-id="${target.id}"]:not([data-gone])`);
+    const next = item ? target : null;
+    if (next?.id !== replyTo?.id) {
+      drafts.set(replyTo?.id, bodyField.value);
+      bodyField.value = drafts.get(next?.id) ?? '';
+      error.textContent = '';
+    }
+    replyTo = next;
+    replying.hidden = cancel.hidden = !next;
+    replying.textContent = next ? `Reply to ${next.name}` : '';
+    updateNote();
+    const isThere = item ? form.previousElementSibling === item.querySelector('.comment__main') : form.parentElement === home;
+    if (isThere) return;
+    removeCheck(); // It doesn't survive the move.
+    if (item) item.querySelector('.comment__main')!.after(form);
+    else home.append(form);
+  }
+
+  cancel.addEventListener('click', () => {
+    const id = replyTo?.id;
+    bodyField.value = '';
+    place(null);
+    list.querySelector<HTMLElement>(`[data-id="${id}"] [data-reply]`)?.focus();
+  });
+
+  stop.addEventListener('click', () => {
+    pass = null;
+    forgetPass();
+    load();
+  });
+
   /** The comment turns into a field, with the same buttons below it. */
   function edit(item: HTMLElement, comment: Comment) {
     const field = bodyField.cloneNode() as HTMLTextAreaElement;
     field.removeAttribute('name');
     field.setAttribute('aria-label', 'Change your comment');
     field.value = comment.body;
-    const save = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Save' });
-    const cancel = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Cancel' });
-    item.querySelector('.comment__body')!.replaceWith(field);
-    item.querySelector('.comment__actions')!.replaceChildren(save, cancel);
+    const makeButton = (text: string) =>
+      Object.assign(document.createElement('button'), { type: 'button', className: 'comments__link', textContent: text });
+    const save = makeButton('Save');
+    const cancel = makeButton('Cancel');
+    const main = item.querySelector('.comment__main')!;
+    const body = main.querySelector('.comment__body')!;
+    const actions = main.querySelector('.comment__actions')!;
+    const buttons = [...actions.children];
+    body.replaceWith(field);
+    actions.replaceChildren(save, cancel);
     cancel.addEventListener('click', () => {
-      const shown = show(comment);
-      item.replaceWith(shown);
-      shown.querySelector<HTMLElement>('[data-edit]')!.focus();
+      field.replaceWith(body);
+      actions.replaceChildren(...buttons);
+      actions.querySelector<HTMLElement>('[data-edit]')!.focus();
     });
     save.addEventListener('click', async () => {
       if (!field.value.trim()) return field.focus();
@@ -158,27 +296,29 @@ function start(section: HTMLElement) {
   let widget: string | undefined;
   let token = '';
   let isLoading = false;
+  let isReady = false;
   let onToken: (() => void) | undefined;
   let onBlocked: (() => void) | undefined;
 
+  const turnstile = () => (window as unknown as { turnstile: Turnstile }).turnstile;
+
+  function removeCheck() {
+    if (widget) turnstile().remove(widget);
+    widget = undefined;
+    token = '';
+  }
+
   function prepareCheck() {
+    // The author has shown who they are.
+    if (pass) return;
+    if (isReady && !widget) showCheck();
     if (isLoading) return;
     isLoading = true;
     const script = document.createElement('script');
     script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
     script.onload = () => {
-      const { turnstile } = window as unknown as { turnstile: Turnstile };
-      widget = turnstile.render(find('[data-check]'), {
-        sitekey: siteKey,
-        appearance: 'interaction-only',
-        size: 'flexible',
-        theme: 'light',
-        callback: (value: string) => {
-          token = value;
-          onToken?.();
-        },
-        'expired-callback': () => (token = ''),
-      });
+      isReady = true;
+      showCheck();
     };
     script.onerror = () => {
       isLoading = false;
@@ -186,6 +326,20 @@ function start(section: HTMLElement) {
       onBlocked?.();
     };
     document.head.append(script);
+  }
+
+  function showCheck() {
+    widget = turnstile().render(find('[data-check]'), {
+      sitekey: siteKey,
+      appearance: 'interaction-only',
+      size: 'flexible',
+      theme: 'light',
+      callback: (value: string) => {
+        token = value;
+        onToken?.();
+      },
+      'expired-callback': () => (token = ''),
+    });
   }
 
   function getToken() {
@@ -214,19 +368,26 @@ function start(section: HTMLElement) {
     send.textContent = 'Sending…';
     error.textContent = '';
     try {
-      const proof = await getToken();
+      const proof = pass ? undefined : await getToken();
       // A token works once.
       token = '';
       onToken = undefined;
-      if (!key) makeKey();
+      if (!pass && !key) makeKey();
+      let id: number;
       try {
-        await call('POST', '/comments', { post, name: nameField.value, body: bodyField.value, token: proof });
+        const data = { post, parent: replyTo?.id, name: nameField.value, body: bodyField.value, token: proof };
+        ({ id } = await call<{ id: number }>('POST', '/comments', data));
       } finally {
-        (window as unknown as { turnstile: Turnstile }).turnstile.reset(widget!);
+        if (widget) turnstile().reset(widget);
       }
-      saveKey();
+      if (!pass) saveKey();
       bodyField.value = '';
+      if (replyTo) folded.delete(replyTo.id);
+      place(null);
       await load();
+      const sent = list.querySelector<HTMLElement>(`[data-id="${id}"] > .comment__main`);
+      sent?.focus({ preventScroll: true });
+      sent?.scrollIntoView({ block: 'nearest' });
     } catch (problem) {
       error.textContent = message(problem);
     }

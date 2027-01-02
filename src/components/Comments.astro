@@ -26,7 +26,11 @@ const { post } = Astro.props;
         <button class="button comments__button" type="button" data-retry hidden>Try again</button>
         <ol class="comments__list" data-list />
         <form class="comments__form" data-form hidden>
-          <p class="comments__as" data-as hidden />
+          <h3 class="comments__replying" data-replying hidden />
+          <p class="comments__as" data-as hidden>
+            <span data-as-name />
+            <button class="comments__link" type="button" data-stop hidden>Stop writing as the author</button>
+          </p>
           <label class="comments__label" data-name>
             Nickname
             <input class="comments__field" name="name" autocomplete="nickname" minlength="2" maxlength="30" required />
@@ -37,8 +41,11 @@ const { post } = Astro.props;
           </label>
           <div data-check />
           <p class="comments__error" role="alert" data-error />
-          <button class="button comments__button" data-send>Send</button>
-          <p class="comments__note">
+          <p class="comments__buttons">
+            <button class="button comments__button" data-send>Send</button>
+            <button class="button comments__button" type="button" data-cancel hidden>Cancel</button>
+          </p>
+          <p class="comments__note" data-note>
             Every comment is read before it appears. Your nickname, your comment and a key that stays in this browser are
             all that is kept, so you can change or delete it here later. Cloudflare stores them and checks for bots.
           </p>
@@ -46,17 +53,23 @@ const { post } = Astro.props;
       </div>
       <template data-comment>
         <li class="comment">
-          <p class="comment__head">
-            <b class="comment__name" />
-            <span class="comment__badge" hidden>Author</span>
-            <time />
-            <span class="comment__state" />
-          </p>
-          <p class="comment__body" />
-          <p class="comment__actions" hidden>
-            <button type="button" data-edit>Edit</button>
-            <button type="button" data-delete>Delete</button>
-          </p>
+          <div class="comment__main" tabindex="-1">
+            <p class="comment__head">
+              <b class="comment__name" />
+              <span class="comment__badge" hidden>Author</span>
+              <span class="comment__to" hidden />
+              <time />
+              <span class="comment__state" />
+            </p>
+            <p class="comment__body" />
+            <p class="comment__actions">
+              <button class="comments__link" type="button" data-reply>Reply</button>
+              <button class="comments__link" type="button" data-edit hidden>Edit</button>
+              <button class="comments__link" type="button" data-delete hidden>Delete</button>
+              <button class="comments__link" type="button" aria-expanded="true" data-fold hidden />
+            </p>
+          </div>
+          <ol class="comment__replies" hidden />
         </li>
       </template>
     </section>
