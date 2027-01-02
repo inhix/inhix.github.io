@@ -1,25 +1,29 @@
 ---
 /**
  * Comments below a post. They load once a reader gets near them. The themes
- * that are phones only say that there are none.
+ * that are phones have a link there instead, to the page with only these.
  */
 import '../styles/comments.css';
 import { comments } from '../comments';
 
 interface Props {
   post: string;
+  /** On a page of their own, whose title is above them */
+  page?: boolean;
 }
 
-const { post } = Astro.props;
+const { post, page = false } = Astro.props;
 ---
 
 {
   comments.url && (
-    <section class="comments" aria-labelledby="comments-title" data-comments={post} data-url={comments.url} data-site-key={comments.siteKey}>
-      <h2 class="comments__title" id="comments-title">Comments</h2>
-      <p class="comments__unavailable">
-        Comments aren’t available in phone themes. Pick another theme to read and write them.
-      </p>
+    <section class:list={['comments', { 'comments--page': page }]} aria-label="Comments" data-comments={post} data-url={comments.url} data-site-key={comments.siteKey}>
+      {!page && (
+        <>
+          <h2 class="comments__title" data-title>Comments</h2>
+          <a class="comments__open" href={`/blog/${post}/comments/`} data-open>Open comments</a>
+        </>
+      )}
       <div class="comments__main">
         <noscript><p>Comments need JavaScript.</p></noscript>
         <p class="comments__status" role="status" data-status />

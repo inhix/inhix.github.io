@@ -1,0 +1,29 @@
+---
+/** The comments on their own page, where the phone themes have them. */
+import Base from '../../../layouts/Base.astro';
+import Comments from '../../../components/Comments.astro';
+import Panel from '../../../components/Panel.astro';
+import { comments } from '../../../comments';
+import { site } from '../../../data/site';
+import { getPosts } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  if (!comments.url) return [];
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { title } = post.data;
+const href = `/blog/${post.id}/`;
+---
+
+<Base title={`Comments · ${title} · ${site.name}`} description={`Comments on “${title}” by ${site.name}.`}>
+  <Panel title="Comments" heading="h1" closeHref={href} class="category comments-page">
+    <div class="blog-main post__page">
+      <a class="back-link" href={href}>Back to the post</a>
+      <p class="comments-page__post">{title}</p>
+      <Comments post={post.id} page />
+    </div>
+  </Panel>
+</Base>

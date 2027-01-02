@@ -38,7 +38,10 @@ if (section) start(section);
 function start(section: HTMLElement) {
   const find = <E extends HTMLElement>(selector: string) => section.querySelector<E>(selector)!;
   const { comments: post, url, siteKey } = section.dataset;
-  const title = find('.comments__title');
+  // On their own page it is the page's title.
+  const title = section.querySelector('[data-title]') ?? section.closest('.panel')!.querySelector('.panel__title')!;
+  /** Leads to that page, in the phone themes */
+  const open = section.querySelector<HTMLElement>('[data-open]');
   const status = find('[data-status]');
   const retry = find('[data-retry]');
   const list = find('[data-list]');
@@ -110,10 +113,12 @@ function start(section: HTMLElement) {
       }
       const count = comments.filter((comment) => !comment.gone && !comment.waiting).length;
       title.textContent = count ? `Comments (${count})` : 'Comments';
+      if (open) open.textContent = `Open comments (${count})`;
       const waiting = author ? comments.filter((comment) => !comment.gone && comment.waiting).length : 0;
       status.textContent = waiting
         ? `${waiting === 1 ? '1 comment waits' : `${waiting} comments wait`} for your approval.`
         : comments.length ? '' : 'No comments yet. Be the first.';
+      if (open && waiting) open.textContent += `, ${waiting} to approve`;
       const target = replyTo;
       place(null); // Or it would go with the old list.
       list.replaceChildren(...showThreads(comments));
@@ -346,10 +351,12 @@ function start(section: HTMLElement) {
   }
 
   function showCheck() {
-    widget = turnstile().render(find('[data-check]'), {
+    const place = find('[data-check]');
+    widget = turnstile().render(place, {
       sitekey: siteKey,
       appearance: 'interaction-only',
-      size: 'flexible',
+      // The wide one needs 300 pixels.
+      size: place.clientWidth < 300 ? 'compact' : 'flexible',
       theme: 'light',
       callback: (value: string) => {
         token = value;
@@ -414,14 +421,21 @@ function start(section: HTMLElement) {
 
   retry.addEventListener('click', load);
 
-  // Hidden in the phone themes, so nothing loads there until the theme changes
+  // The phone themes show the link, the others the comments.
   const observer = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return;
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
       observer.disconnect();
       load();
     },
-    { rootMargin: '600px' },
+    // The second one is for the phones, where the screen scrolls and not the page.
+    { rootMargin: '600px', scrollMargin: '600px' } as IntersectionObserverInit,
   );
   observer.observe(find('.comments__main'));
+  if (open) observer.observe(open);
+
+  // Back from the comments, the browser can show the post as it was left.
+  addEventListener('pageshow', (event) => {
+    if (event.persisted && open?.getClientRects().length) load();
+  });
 }

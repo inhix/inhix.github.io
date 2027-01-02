@@ -11,7 +11,7 @@ if (keys && lcd) {
 
   /** In the order on the screen, where featured posts come first */
   const items = () => {
-    const all = [...lcd.querySelectorAll<HTMLElement>('a[href], button')].filter(
+    const all = [...lcd.querySelectorAll<HTMLElement>('a[href], button, .comments__field')].filter(
       (item) => item.getClientRects().length && !item.closest('dialog'),
     );
     const isPost = (item: HTMLElement) => item.matches('.post-list a');
@@ -29,8 +29,8 @@ if (keys && lcd) {
     item?.setAttribute('data-picked', '');
   }
 
-  /** The whole row, where the item is only its title. */
-  const row = (item: HTMLElement) => item.closest<HTMLElement>('li') ?? item;
+  /** The whole row, where the item is only its title. A comment has more to pick, and its replies inside. */
+  const row = (item: HTMLElement) => item.closest<HTMLElement>('li:not(.comment)') ?? item;
 
   function isOnScreen(item: HTMLElement) {
     const { top, bottom } = item.getBoundingClientRect();
@@ -99,7 +99,11 @@ if (keys && lcd) {
       pick(undefined);
       lcd.scrollTop = 0;
     },
-    select: () => (picked ?? first())?.click(),
+    select: () => {
+      const item = picked ?? first();
+      if (item?.matches('.comments__field')) item.focus();
+      else item?.click();
+    },
     // Every full page knows where its cross leads, even where it is hidden.
     back: () => document.querySelector<HTMLElement>('.panel--full .panel__control--close')?.click(),
   };
