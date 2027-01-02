@@ -294,6 +294,11 @@
       }
     }
 
+    /* Above the clock of the lock screen, and its arrows */
+    &[data-locked] .ringer-note {
+      bottom: calc(200 * var(--u));
+    }
+
     .ringer-note__title {
       font-weight: 700;
     }
