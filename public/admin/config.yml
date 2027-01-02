@@ -76,10 +76,20 @@ collections:
       - { name: name, label: Name }
       - { name: description, label: Description, widget: text, required: false }
       - name: rows
-        label: Photos in each row
+        label: Rows of photos
+        label_singular: row
+        widget: list
         required: false
-        pattern: ['^\s*(1s?|2)([\s,]+(1s?|2))*[\s,]*$', 'Please use only 1, 1s and 2, such as 1, 2, 2, 1s.']
-        hint: 'For the Modern theme, from the top, such as 1, 2, 2, 1s. 1 is a large photo in its own row, 1s a smaller one, and 2 are two side by side. If there are more photos, the rows start over. Empty means 1, 2, 1s, 2.'
+        hint: 'For the Modern theme, from the top. If there are more photos, the rows start over. Without any, you get a large photo, two photos, a small photo and two photos.'
+        field:
+          name: row
+          label: Row
+          widget: select
+          default: pair
+          options:
+            - { label: Large photo, value: large }
+            - { label: Small photo with space around it, value: small }
+            - { label: Two photos side by side, value: pair }
       - name: photos
         label: Photos
         widget: image

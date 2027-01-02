@@ -53,17 +53,17 @@ async function resized(src: ImageMetadata, longest: number) {
 }
 
 /**
- * Where each photo goes in Modern. The rows say how many photos each has: 1 for
- * a large one, 1s for a smaller one, 2 for a pair. They start over at the end.
- * A photo that is left without its partner gets a row to itself.
+ * Where each photo goes in Modern, from the rows of the project. They start
+ * over at the end. A photo without a partner gets a row to itself.
  */
-function arrange(count: number, rows: string) {
-  const pattern = rows.match(/1s|1|2/g) ?? ['1', '2', '1s', '2'];
+function arrange(count: number, rows: Size[]) {
+  const pattern: Size[] = rows.length ? rows : ['large', 'pair', 'small', 'pair'];
   const sizes: Size[] = [];
   for (let row = 0; sizes.length < count; row++) {
     const kind = pattern[row % pattern.length];
-    if (kind === '2' && count - sizes.length > 1) sizes.push('pair', 'pair');
-    else sizes.push(kind === '1' ? 'large' : 'small');
+    if (kind !== 'pair') sizes.push(kind);
+    else if (count - sizes.length > 1) sizes.push('pair', 'pair');
+    else sizes.push('small');
   }
   return sizes;
 }
@@ -84,7 +84,7 @@ export const albums: Album[] = await Promise.all(
         photos.map(async ({ src, title, description }, index) => ({
           name: title || `Photo ${index + 1}`,
           isUntitled: !title,
-          size: arrange(photos.length, String(rows ?? ''))[index],
+          size: arrange(photos.length, rows ?? [])[index],
           description,
           width: src.width,
           height: src.height,
