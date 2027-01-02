@@ -11,7 +11,8 @@ database. The site itself is only files and can't store anything.
 - Comments can answer others. A deleted one that has replies leaves an empty
   place, without its text or writer.
 - The author writes on the site too: a link on the private page puts a pass
-  into the browser. It lasts 180 days, and a new `ADMIN_KEY` ends it.
+  into the browser. With it, comments that wait show on their post, to approve
+  or delete there. It lasts 180 days, and a new `ADMIN_KEY` ends it.
 - Cloudflare Turnstile checks for bots when a comment is sent.
 
 Until `src/comments.ts` in the site has the address of the service, posts have

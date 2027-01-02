@@ -215,7 +215,7 @@ test('only the author can write as the author', async () => {
   const own = await write('GET', `/comments?post=${post}`);
   assert.deepEqual([own.author, own.name, ...own.comments.map(({ mine }) => mine)], [true, 'Arsenii Tkachenko', false, true, true]);
 
-  // The pass is good for the author's own comments only, and not for the private page.
+  // The pass can't touch public comments of others, or open the private page.
   assert.equal((await write('PATCH', `/comments/${answer.id}`, { body: 'Changed' })).waiting, false);
   assert.equal((await write('DELETE', `/comments/${question.id}`)).status, 404);
   assert.equal((await mira.call('DELETE', `/comments/${answer.id}`)).status, 404);
@@ -228,4 +228,35 @@ test('only the author can write as the author', async () => {
     assert.equal((await forge('DELETE', `/comments/${answer.id}`, undefined, wrong)).status, 403, wrong);
   }
   assert.equal((await write('DELETE', `/comments/${answer.id}`)).status, 200);
+});
+
+test('the author decides on the site', async () => {
+  const [kim, lee, guest, me] = [browser(), browser(), browser(), await signIn()];
+  const post = 'deciding';
+  const pass = /#author=([^"]+)"/.exec(await me.read())[1];
+  const author = (method, path, data) => guest.call(method, path, data, { 'Author-Pass': pass });
+  const seen = async (who) => (await who()).comments.map(({ body, waiting }) => [body, waiting]);
+
+  const first = await kim.say('First', 'Kim', post);
+  const spam = await lee.say('Spam', 'Lee', post);
+  assert.deepEqual(await seen(() => guest.list(post)), []);
+  assert.deepEqual(await seen(() => author('GET', `/comments?post=${post}`)), [['First', true], ['Spam', true]]);
+  for (const who of [kim, lee, guest]) assert.equal((await who.call('POST', `/comments/${first.id}/approve`, { edited: null, trust: true })).status, 403);
+  assert.equal((await guest.call('DELETE', `/comments/${spam.id}`)).status, 403);
+
+  // Changed after the author has read it
+  await kim.call('PATCH', `/comments/${first.id}`, { body: 'Something else' });
+  assert.equal((await author('POST', `/comments/${first.id}/approve`, { edited: null })).status, 409);
+  assert.deepEqual(await seen(() => guest.list(post)), []);
+
+  const [{ edited }] = (await author('GET', `/comments?post=${post}`)).comments;
+  assert.equal((await author('POST', `/comments/${first.id}/approve`, { edited })).status, 200);
+  assert.equal((await author('DELETE', `/comments/${spam.id}`)).status, 200);
+  assert.equal((await author('DELETE', `/comments/${first.id}`)).status, 404);
+  assert.deepEqual(await seen(() => guest.list(post)), [['Something else', false]]);
+
+  const second = await kim.say('Second', undefined, post);
+  assert.equal(second.waiting, true);
+  await author('POST', `/comments/${second.id}/approve`, { edited: null, trust: true });
+  assert.equal((await kim.say('Third', undefined, post)).waiting, false);
 });

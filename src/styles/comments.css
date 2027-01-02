@@ -137,6 +137,13 @@ input.comments__field {
   background: var(--comments-tint, color-mix(in srgb, var(--comments-badge, #555) 12%, transparent));
 }
 
+/* Only the author sees these, and decides. */
+[data-waiting] > .comment__main {
+  margin-inline: -0.5rem;
+  padding: 0.375rem calc(0.5rem - 1px);
+  border: 1px dashed;
+}
+
 [data-gone] > .comment__main > .comment__body,
 .comment__to {
   opacity: 0.75;

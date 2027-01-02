@@ -46,14 +46,18 @@ export default {
     }
 
     try {
-      const [, root, id, ...rest] = url.pathname.split('/');
-      if (root !== 'comments' || rest.length || (id !== undefined && !/^\d{1,15}$/.test(id))) throw new Refusal(404, 'Not found.');
+      const [, root, id, action, ...rest] = url.pathname.split('/');
+      if (root !== 'comments' || rest.length || (action !== undefined && action !== 'approve') || (id !== undefined && !/^\d{1,15}$/.test(id))) throw new Refusal(404, 'Not found.');
       if (request.method === 'GET' && !id) return Response.json(await list(request, env, url), { headers });
 
       if (!isAllowed) throw new Refusal(403, 'Comments can only be sent from the site.');
       const visitor = request.headers.get('CF-Connecting-IP') ?? 'unknown';
       if (!(await env.WRITES.limit({ key: visitor })).success) throw new Refusal(429, 'That was a lot at once. Please try again in a minute.');
 
+      if (action) {
+        if (request.method !== 'POST') throw new Refusal(405, 'Not possible.');
+        return Response.json(await approve(request, env, Number(id)), { headers });
+      }
       if (request.method === 'POST' && !id) return Response.json(await add(request, env), { status: 201, headers });
       if (request.method === 'PATCH' && id) return Response.json(await change(request, env, Number(id)), { headers });
       if (request.method === 'DELETE' && id) return Response.json(await remove(request, env, Number(id)), { headers });
@@ -95,7 +99,8 @@ async function readJson(request: Request) {
 }
 
 /**
- * What is public, and the reader's own comments that still wait. Above a
+ * What is public, and the reader's own comments that still wait; for the
+ * author, all that wait. Above a
  * public reply there can be one that is deleted, or waits again after a
  * change; that comes as an empty place.
  */
@@ -104,14 +109,14 @@ async function list(request: Request, env: Env, url: URL) {
   const { author, reader } = await writer(request, env);
   const { results } = await env.DB.prepare(
     `WITH RECURSIVE shown (id, parent_id) AS (
-       SELECT id, parent_id FROM comments WHERE post = ?1 AND deleted = 0 AND (approved = 1 OR reader_id = ?2)
+       SELECT id, parent_id FROM comments WHERE post = ?1 AND deleted = 0 AND (approved = 1 OR reader_id = ?2 OR ?3)
        UNION
        SELECT above.id, above.parent_id FROM comments AS above JOIN shown ON above.id = shown.parent_id
      )
      SELECT comments.id, comments.parent_id AS parent, readers.name, body, approved, deleted, created, edited, reader_id
      FROM shown JOIN comments ON comments.id = shown.id LEFT JOIN readers ON readers.id = reader_id
      ORDER BY comments.id LIMIT 500`,
-  ).bind(post, reader?.id ?? null).all<{
+  ).bind(post, reader?.id ?? null, Number(author)).all<{
     id: number; parent: number | null; name: string | null; body: string; approved: number; deleted: number;
     created: number; edited: number | null; reader_id: number | null;
   }>();
@@ -120,7 +125,7 @@ async function list(request: Request, env: Env, url: URL) {
     author,
     comments: results.map(({ id, parent, created, reader_id, approved, deleted, name, body, edited }) => {
       const isReaders = reader !== null && reader_id === reader.id;
-      if (deleted || (!approved && !isReaders)) return { id, parent, created, gone: deleted ? 'deleted' : 'waiting' };
+      if (deleted || (!approved && !isReaders && !author)) return { id, parent, created, gone: deleted ? 'deleted' : 'waiting' };
       const byAuthor = reader_id === null;
       return {
         id, parent, created, edited, body,
@@ -185,8 +190,25 @@ async function change(request: Request, env: Env, id: number) {
   return { waiting: !approved };
 }
 
+/** The author lets a comment through, and with "trust" all later ones of its writer. */
+async function approve(request: Request, env: Env, id: number) {
+  if (!(await isAuthor(request, env))) throw new Refusal(403, 'Only the author can approve comments.');
+  const { edited, trust } = await readJson(request);
+  // Only the text that the author has seen; it can have changed since.
+  const { meta } = await env.DB.prepare('UPDATE comments SET approved = 1 WHERE id = ? AND deleted = 0 AND edited IS ?')
+    .bind(id, typeof edited === 'number' ? edited : null).run();
+  if (!meta.changes) throw new Refusal(409, 'This comment was changed or deleted meanwhile. Please reload the page.');
+  if (trust === true) {
+    await env.DB.prepare('UPDATE readers SET trusted = 1 WHERE id = (SELECT reader_id FROM comments WHERE id = ?)').bind(id).run();
+  }
+  return {};
+}
+
+/** The author can also delete what waits for approval. */
 async function remove(request: Request, env: Env, id: number) {
-  await checkOwner(request, env, id);
+  const isRefused = (await isAuthor(request, env)) &&
+    (await env.DB.prepare('SELECT 1 FROM comments WHERE id = ? AND approved = 0').bind(id).first());
+  if (!isRefused) await checkOwner(request, env, id);
   await deleteComment(env, id);
   return {};
 }

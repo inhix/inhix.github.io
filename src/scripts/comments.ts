@@ -110,7 +110,10 @@ function start(section: HTMLElement) {
       }
       const count = comments.filter((comment) => !comment.gone && !comment.waiting).length;
       title.textContent = count ? `Comments (${count})` : 'Comments';
-      status.textContent = comments.length ? '' : 'No comments yet. Be the first.';
+      const waiting = author ? comments.filter((comment) => !comment.gone && comment.waiting).length : 0;
+      status.textContent = waiting
+        ? `${waiting === 1 ? '1 comment waits' : `${waiting} comments wait`} for your approval.`
+        : comments.length ? '' : 'No comments yet. Be the first.';
       const target = replyTo;
       place(null); // Or it would go with the old list.
       list.replaceChildren(...showThreads(comments));
@@ -189,7 +192,7 @@ function start(section: HTMLElement) {
     time.dateTime = date.toISOString();
     time.textContent = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     part('.comment__state').textContent = comment.waiting
-      ? 'Only you see this until it is approved.'
+      ? pass ? 'Waits for your approval' : 'Only you see this until it is approved.'
       : comment.edited ? 'Edited' : '';
     part('.comment__body').textContent = comment.body;
     part('.comment__to').hidden = !to;
@@ -199,7 +202,21 @@ function start(section: HTMLElement) {
       place({ id: comment.id, name: comment.name });
       (nameField.disabled ? bodyField : nameField).focus();
     });
-    part('[data-edit]').hidden = part('[data-delete]').hidden = !comment.mine;
+    // With a pass, the reader is the author of the site.
+    const canDecide = Boolean(pass) && comment.waiting;
+    item.toggleAttribute('data-waiting', canDecide);
+    part('[data-approve]').hidden = part('[data-trust]').hidden = !canDecide;
+    part('[data-trust]').textContent = `Approve, and always allow ${comment.name}`;
+    for (const button of item.querySelectorAll<HTMLButtonElement>('[data-approve], [data-trust]')) {
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        const trust = button.matches('[data-trust]');
+        await act(item, () => call('POST', `/comments/${comment.id}/approve`, { edited: comment.edited, trust }));
+        list.querySelector<HTMLElement>(`[data-id="${comment.id}"] > .comment__main`)?.focus();
+      });
+    }
+    part('[data-edit]').hidden = !comment.mine;
+    part('[data-delete]').hidden = !comment.mine && !canDecide;
     part('[data-edit]').addEventListener('click', () => edit(item, comment));
     part('[data-delete]').addEventListener('click', async ({ currentTarget }) => {
       if (!confirm('Delete this comment for good?')) return;

@@ -63,6 +63,8 @@ const { post } = Astro.props;
             </p>
             <p class="comment__body" />
             <p class="comment__actions">
+              <button class="comments__link" type="button" data-approve hidden>Approve</button>
+              <button class="comments__link" type="button" data-trust hidden />
               <button class="comments__link" type="button" data-reply>Reply</button>
               <button class="comments__link" type="button" data-edit hidden>Edit</button>
               <button class="comments__link" type="button" data-delete hidden>Delete</button>

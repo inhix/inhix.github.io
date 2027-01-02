@@ -1,7 +1,8 @@
 /**
  * Lets the author of the site write on it under their own name. The private
  * page hands out a pass, which the site keeps in the browser. It can write,
- * edit and delete the author's comments, and nothing else.
+ * edit and delete the author's comments, and approve or delete those that
+ * wait. It can't delete public ones of others, or open the private page.
  */
 import { isSame, sign } from './crypto.ts';
 import type { Env } from './env.ts';
