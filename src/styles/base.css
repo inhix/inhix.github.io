@@ -199,6 +199,13 @@ button {
   white-space: pre-line;
 }
 
+/* Long addresses break rather than stick out. */
+.cv dd,
+.intro__details dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .photo-grid svg,
 .album__cover svg {
   display: block;
