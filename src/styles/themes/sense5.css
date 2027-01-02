@@ -968,8 +968,11 @@
 
     /* The blog, with its two lists as tabs: the open one is in the middle */
     .panel:has(.view-switch) {
+      position: relative;
       min-height: 100%;
-      touch-action: pan-y;
+      touch-action: pan-y pinch-zoom;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     :is(.panel:has(.view-switch), .category) .panel__body {
@@ -1012,13 +1015,32 @@
     }
 
     .panel:has(.view-switch) :is(.blog-column__section--posts, .blog-column__title),
-    .panel:has(.view-switch [value='posts']:checked) .blog-column,
-    .panel:has(.view-switch [value='categories']:checked) .post-list {
+    .panel:not([data-moving]):has(.view-switch [value='posts']:checked) .blog-column,
+    .panel:not([data-moving]):has(.view-switch [value='categories']:checked) .post-list {
       display: none;
     }
 
-    .panel:has(.view-switch) .blog-column {
-      animation: sense5-from-right 0.25s cubic-bezier(0.2, 0.7, 0.3, 1);
+    /* While a finger moves them, both lists are there; see sense-blog.ts. */
+    .panel[data-moving]:has(.view-switch) {
+      .post-list,
+      .blog-column {
+        translate: calc((var(--place, 0) - var(--slide)) * 100%);
+      }
+
+      .blog-column {
+        --place: 1;
+      }
+
+      .view-switch__option {
+        color: color-mix(in srgb, #fff calc(var(--lit) * 100%), #a5a5a5);
+      }
+    }
+
+    /* The one that comes in lies next to the other. */
+    .panel[data-moving]:has(.view-switch [value='posts']:checked) .blog-column,
+    .panel[data-moving]:has(.view-switch [value='categories']:checked) .post-list {
+      position: absolute;
+      inset: var(--entering-top) 0 auto;
     }
 
     /* Rows that are links as a whole. Featured posts come first. */
@@ -1599,7 +1621,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     [data-theme='sense5'] {
-      :is(.theme-switcher__bar, .theme-switcher__list, .sense-apps, .blog-column),
+      :is(.theme-switcher__bar, .theme-switcher__list, .sense-apps),
       .sense-clock__digit::after,
       .sense-clock__digit i {
         animation-duration: 1ms !important;
@@ -1622,10 +1644,6 @@
 
   @keyframes sense5-wait {
     from, to { opacity: 1; }
-  }
-
-  @keyframes sense5-from-right {
-    from { transform: translateX(100%); }
   }
 
   @keyframes sense5-fall {

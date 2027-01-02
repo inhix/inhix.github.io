@@ -6,7 +6,7 @@ import { phoneButton } from './phone-buttons';
 
 const root = document.documentElement;
 const isOn = () => root.dataset.theme === 'wp7';
-/** The blog's two lists are side by side in HTC Sense too. */
+/** The arrow keys change the blog's list in HTC Sense too; sense-blog.ts has its swipes. */
 const hasPivot = () => isOn() || root.dataset.theme === 'sense5';
 const isHome = location.pathname === '/';
 
@@ -191,7 +191,7 @@ if (pivot.length) {
   let start: PointerEvent | undefined;
   const page = document.querySelector<HTMLElement>('.page')!;
   page.addEventListener('pointerdown', (event) => {
-    start = hasPivot() && event.pointerType === 'touch' ? event : undefined;
+    start = isOn() && event.pointerType === 'touch' ? event : undefined;
   });
   page.addEventListener('pointerup', (event) => {
     if (!start) return;
