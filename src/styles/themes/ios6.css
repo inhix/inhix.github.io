@@ -284,6 +284,19 @@
       content: '✓' / '';
     }
 
+    .theme-switcher__heading {
+      max-width: 42.75rem;
+      margin-inline: auto;
+      padding: 0 0.625rem 0.5rem;
+      color: #4c566c;
+      font-size: 1.0625rem;
+      text-shadow: 0 1px #fff;
+    }
+
+    .theme-switcher__group + .theme-switcher__group {
+      margin-top: 1.25rem;
+    }
+
     .theme-switcher__list li[data-active] {
       background: linear-gradient(#058cf5, #015fe6);
       color: #fff;

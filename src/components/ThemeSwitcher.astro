@@ -3,7 +3,7 @@
  * A custom dropdown instead of a <select>, because browsers draw a select's
  * list themselves and it can't be themed. Follows the ARIA listbox pattern.
  */
-import { defaultTheme, themes } from '../themes';
+import { defaultTheme, themeGroups, themes } from '../themes';
 
 const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
 ---
@@ -24,9 +24,18 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
     <span>Themes</span>
     <button class="theme-switcher__back" type="button" data-theme-back>Home</button>
   </div>
-  <ul class="theme-switcher__list" id="theme-list" role="listbox" aria-label="Theme" tabindex="-1" hidden>
-    {themes.map(({ id, label }) => <li id={`theme-${id}`} role="option" data-value={id}>{label}</li>)}
-  </ul>
+  <div class="theme-switcher__list" id="theme-list" role="listbox" aria-label="Theme" tabindex="-1" hidden>
+    {
+      themeGroups.map((group) => (
+        <div class="theme-switcher__group" role="group" aria-label={group.label}>
+          <p class="theme-switcher__heading" aria-hidden="true">{group.label}</p>
+          <ul role="none">
+            {group.themes.map(({ id, label }) => <li id={`theme-${id}`} role="option" data-value={id}>{label}</li>)}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
 </div>
 
 <script is:inline>
@@ -43,9 +52,10 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
   const switcher = document.querySelector<HTMLElement>('[data-theme-switcher]')!;
   const button = switcher.querySelector('button')!;
   const label = switcher.querySelector<HTMLElement>('[data-theme-label]')!;
-  const list = switcher.querySelector('ul')!;
-  /** The home page's second way to open the list, which only some themes show. */
-  const app = document.querySelector<HTMLButtonElement>('[data-theme-app]');
+  const list = switcher.querySelector<HTMLElement>('.theme-switcher__list')!;
+  /** The home page's other ways to open the list. Each theme shows its own, or none. */
+  const apps = [...document.querySelectorAll<HTMLButtonElement>('[data-theme-app]')];
+  let opener = button;
   const options = [...list.querySelectorAll('li')];
   let active = 0;
 
@@ -73,13 +83,14 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
     for (const name of ['Helvetica', 'Arial', 'Tahoma', 'Verdana', 'Times New Roman', 'Like MS Sans Serif', 'Like Tahoma 11', 'Like Verdana 16', 'Like Geneva 12', 'Like Trebuchet', 'Like Segoe', 'Like Lucida', 'Like Comic Sans']) {
       for (const weight of [400, 700]) document.fonts.load(`${weight} 1rem '${name}'`);
     }
+    for (const weight of [300, 600]) document.fonts.load(`${weight} 1rem 'Like Segoe'`);
   }
 
   function open() {
     loadFonts();
     list.hidden = false;
     button.setAttribute('aria-expanded', 'true');
-    app?.setAttribute('aria-expanded', 'true');
+    for (const app of apps) app.setAttribute('aria-expanded', 'true');
     setActive(options.findIndex((option) => option.dataset.value === root.dataset.theme));
     list.focus({ preventScroll: true });
     options[active].scrollIntoView({ block: 'nearest' });
@@ -89,9 +100,9 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
     if (list.hidden) return;
     list.hidden = true;
     button.setAttribute('aria-expanded', 'false');
-    app?.setAttribute('aria-expanded', 'false');
-    // A theme shows one or the other; the hidden one ignores this.
-    if (returnFocus) for (const opener of [button, app]) opener?.focus({ preventScroll: true });
+    for (const app of apps) app.setAttribute('aria-expanded', 'false');
+    // Hidden ones ignore this, so it ends at the last one that the theme shows.
+    if (returnFocus) for (const item of [...apps.toReversed(), button, opener]) item.focus({ preventScroll: true });
   }
 
   /** Where iOS 6 draws an iPhone in the window, instead of being one */
@@ -122,7 +133,7 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
 
   function choose(option: HTMLElement) {
     const theme = option.dataset.value!;
-    if (theme === 'ios6' && !app && !isDrawnPhone.matches && startPhone()) return;
+    if (theme === 'ios6' && !apps.length && !isDrawnPhone.matches && startPhone()) return;
     root.dataset.theme = theme;
     showCurrent();
     close({ returnFocus: true });
@@ -139,7 +150,12 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
   });
   button.addEventListener('click', () => (list.hidden ? open() : close({ returnFocus: true })));
 
-  app?.addEventListener('click', () => zoom('open-app', open));
+  for (const app of apps) {
+    app.addEventListener('click', () => {
+      opener = app;
+      zoom('open-app', open);
+    });
+  }
 
   // Keeps focus in the list until the click, which then returns it.
   const back = switcher.querySelector('[data-theme-back]')!;
@@ -148,10 +164,23 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
   back.addEventListener('click', () => zoom('close-app', () => close({ returnFocus: true })));
   homeButton?.addEventListener('mousedown', (event) => event.preventDefault());
   homeButton?.addEventListener('click', (event) => {
-    if (!app) return; // Inside a page it is a link to the home screen.
+    if (!apps.length) return; // Inside a page it is a link to the home screen.
     event.preventDefault();
     if (!list.hidden) zoom('close-app', () => close({ returnFocus: true }));
   });
+
+  // The Back button of Windows Phone closes the list before it leaves the page.
+  const phoneBack = document.querySelector('[data-phone-back]');
+  phoneBack?.addEventListener('mousedown', (event) => event.preventDefault());
+  phoneBack?.addEventListener(
+    'click',
+    (event) => {
+      if (list.hidden) return;
+      event.stopImmediatePropagation();
+      close({ returnFocus: true });
+    },
+    { capture: true },
+  );
 
   // While the list is open, a phone's keys work in it and not on the page.
   const phoneKeys = document.querySelector<HTMLElement>('[data-phone-keys]');
@@ -197,7 +226,7 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
 
   document.addEventListener('pointerdown', (event) => {
     const target = event.target as Node;
-    if (!switcher.contains(target) && !homeButton?.contains(target) && !phoneKeys?.contains(target)) close();
+    if (![switcher, homeButton, phoneBack, phoneKeys].some((part) => part?.contains(target))) close();
   });
   list.addEventListener('focusout', () => close());
 

@@ -5,6 +5,7 @@ import EntryList from '../components/EntryList.astro';
 import Panel from '../components/Panel.astro';
 import AlbumGrid from '../components/AlbumGrid.astro';
 import PostList from '../components/PostList.astro';
+import StartScreen from '../components/StartScreen.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import Wallpapers from '../components/Wallpapers.astro';
 import { bio, details, experience } from '../data/about';
@@ -58,4 +59,7 @@ import { bio, details, experience } from '../data/about';
   <Panel title="My Photography" href="/photography/" class="preview" behind>
     <AlbumGrid />
   </Panel>
+
+  <!-- The whole home page of Windows Phone 7, in place of the panels. -->
+  <StartScreen />
 </Base>

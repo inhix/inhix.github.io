@@ -97,6 +97,18 @@ button {
   display: none;
 }
 
+/* The name of a group of themes */
+.theme-switcher__heading {
+  padding: 0.5rem 0.5rem 0.125rem;
+  color: #666;
+  font-size: 0.875em;
+}
+
+/* Brings the group's name into view along with its first theme. */
+.theme-switcher__list li:first-child {
+  scroll-margin-top: 2.5rem;
+}
+
 /* Rows tall enough for a finger. */
 @media (pointer: coarse) {
   .theme-switcher__list li {
@@ -137,7 +149,7 @@ button {
   display: contents;
 }
 
-/* Only iOS 6 animates this; see Base.astro. */
+/* Only the iOS 6 and Windows Phone themes animate this; see Base.astro. */
 @view-transition {
   navigation: auto;
 }
@@ -155,6 +167,8 @@ button {
 .intro__about,
 .intro__details,
 .theme-app,
+.start,
+.wp-buttons,
 .wallpaper-app,
 .wallpapers,
 .theme-switcher__bar,

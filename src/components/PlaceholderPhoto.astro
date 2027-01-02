@@ -7,10 +7,12 @@ interface Props {
   near: string;
   /** Leave out when the photo is only decoration. */
   label?: string;
+  /** Sets its sky apart from the same scene elsewhere on the page, which a theme may hide. */
+  scope?: string;
 }
 
-const { sky, sun, far, near, label } = Astro.props;
-const gradientId = `sky-${sky.join('').replaceAll('#', '')}`;
+const { sky, sun, far, near, label, scope = 'sky' } = Astro.props;
+const gradientId = `${scope}-${sky.join('').replaceAll('#', '')}`;
 ---
 
 <svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>

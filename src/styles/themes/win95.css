@@ -237,6 +237,12 @@
       padding: 1px 0.3125rem;
     }
 
+    .theme-switcher__heading {
+      padding: 0.25rem 0.3125rem 1px;
+      color: #808080;
+      font-size: inherit;
+    }
+
     .theme-switcher__list li[data-active] {
       outline: 1px dotted #ff0;
       outline-offset: -1px;

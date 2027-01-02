@@ -1,0 +1,20 @@
+---
+/**
+ * Two of the three buttons below the screen of a Windows Phone. Start, between
+ * them, is the home button that iOS 6 has too. Search went to Bing, so it does
+ * here: it looks through this website.
+ */
+const site = Astro.site?.host ?? 'inhix.github.io';
+---
+
+<button class="wp-buttons wp-buttons--back" type="button" aria-label="Back" data-phone-back></button>
+<a
+  class="wp-buttons wp-buttons--search"
+  href={`https://www.bing.com/search?q=${encodeURIComponent(`site:${site}`)}`}
+  target="_blank"
+  rel="noopener"
+  aria-label="Search this website with Bing"></a>
+
+<script>
+  import '../scripts/windows-phone';
+</script>

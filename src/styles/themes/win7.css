@@ -250,6 +250,12 @@
       border-radius: 3px;
     }
 
+    .theme-switcher__heading {
+      padding: 0.375rem 0.5625rem 0.125rem;
+      color: #1e3287;
+      font-size: inherit;
+    }
+
     .theme-switcher__list li[data-active] {
       border-color: #a8d8eb;
       background: linear-gradient(#f0f8fd, #d5eefb);
