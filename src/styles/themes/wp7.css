@@ -2,7 +2,7 @@
  * Windows Phone 7: flat tiles, one colour on black, and thin type so large
  * that it runs off the screen. The home page is Start with the list of apps
  * beside it, the blog a pivot, About me a panorama and the photos the Pictures
- * hub. Where there is room, a plain black phone of the time is drawn around it.
+ * hub. Where there is room, a cyan Nokia Lumia 900 is drawn around it.
  *
  * --u is a pixel of the real screen, which was 480 wide and 800 tall.
  */
@@ -1060,65 +1060,62 @@
     }
   }
 
-  /* With room around it, a phone: 1000 of the screen's pixels tall, 536 wide */
-  @media (min-width: 48rem) and (min-height: 43rem) {
+  /*
+   * With room around it, a Nokia Lumia 900: the largest Lumia with Windows
+   * Phone 7, and the shape of the Lumia 800. Measured in pixels of its screen,
+   * the real one is 585 wide and 1091 tall.
+   */
+  @media (min-width: 48rem) and (min-height: 46rem) {
     [data-theme='wp7'] {
-      --u: calc(min(100dvh - 3rem, 56rem) / 1000);
+      --u: calc(min(100dvh - 2rem, 60rem) / 1091);
       --screen: calc(480 * var(--u));
       --panorama-title: calc(140 * var(--u));
 
       display: grid;
       place-content: center;
-      background: radial-gradient(circle at 50% 30%, #eceef1, #aeb5bf);
+      background: radial-gradient(circle at 50% 30%, #f1f3f5, #b9c0c9);
 
       body {
-        grid-template-rows: calc(32 * var(--u)) minmax(0, 1fr) auto calc(110 * var(--u));
-        width: calc(536 * var(--u));
-        height: calc(1000 * var(--u));
-        padding: calc(90 * var(--u)) calc(28 * var(--u)) 0;
-        border-radius: calc(52 * var(--u));
-        background: linear-gradient(115deg, #2b2c2f, #141416 32%, #0d0d0e 32.2%, #111113);
-        box-shadow:
-          inset 0 0 0 calc(2 * var(--u)) #000,
-          0 0 0 calc(5 * var(--u)) #3c3e43,
-          0 0 0 calc(6.5 * var(--u)) #77797f,
-          0 0.75rem 2rem calc(6 * var(--u)) rgb(20 25 35 / 0.45);
+        isolation: isolate;
+        grid-template-rows: calc(32 * var(--u)) minmax(0, 1fr) auto calc(108 * var(--u));
+        width: calc(585 * var(--u));
+        height: calc(1091 * var(--u));
+        padding: calc(140 * var(--u)) calc(52 * var(--u)) calc(43 * var(--u)) calc(53 * var(--u));
+        background: none;
       }
 
-      /* The earpiece */
+      /* The drawing is a little wider than the phone, for its buttons. */
       body::before {
         content: '';
         position: absolute;
-        top: calc(38 * var(--u));
-        left: 50%;
-        width: calc(96 * var(--u));
-        height: calc(9 * var(--u));
-        translate: -50%;
-        border-radius: 1rem;
-        background: repeating-linear-gradient(90deg, #000 0 2px, #2e2f33 2px 3px);
-        box-shadow: 0 1px rgb(255 255 255 / 0.15);
-      }
-
-      /* Volume, power and camera, on the right edge */
-      body::after {
-        content: '';
-        position: absolute;
-        top: calc(190 * var(--u));
-        right: calc(-11 * var(--u));
-        width: calc(5 * var(--u));
-        height: calc(110 * var(--u));
-        border-radius: 0 3px 3px 0;
-        background: #4a4c52;
-        box-shadow: 0 calc(210 * var(--u)) #4a4c52, 0 calc(480 * var(--u)) #4a4c52;
+        inset: 0 auto 0 0;
+        z-index: -1;
+        width: calc(592 * var(--u));
+        background: url('../../assets/wp7/lumia.svg') center / 100% 100% no-repeat;
+        filter: drop-shadow(0 0.75rem 1rem rgb(20 30 45 / 0.4));
       }
 
       .page {
         background: #000;
       }
 
+      /* Small, close to the screen, and the outer two near its edges */
+      :is(.home-button, .wp-buttons) {
+        place-items: start center;
+        padding: calc(32 * var(--u)) calc(26 * var(--u)) 0;
+      }
+
+      .wp-buttons--back {
+        justify-items: start;
+      }
+
+      .wp-buttons--search {
+        justify-items: end;
+      }
+
       :is(.home-button, .wp-buttons)::before {
-        width: calc(38 * var(--u));
-        height: calc(38 * var(--u));
+        width: calc(32 * var(--u));
+        height: calc(32 * var(--u));
       }
     }
   }

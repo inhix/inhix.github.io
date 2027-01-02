@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 592 1091">
+  <!-- Nokia Lumia 900, drawn for this site. One unit is a pixel of its screen: 480 by 800, at 53, 140. -->
+  <defs>
+    <linearGradient id="body" x2="0" y2="1">
+      <stop stop-color="#22b4e6"/>
+      <stop offset=".03" stop-color="#0aa0d8"/>
+      <stop offset=".95" stop-color="#0797ce"/>
+      <stop offset=".975" stop-color="#0a9dd5"/>
+      <stop offset="1" stop-color="#06719c"/>
+    </linearGradient>
+    <linearGradient id="sides">
+      <stop stop-color="#013a54" stop-opacity=".6"/>
+      <stop offset=".009" stop-color="#013a54" stop-opacity=".12"/>
+      <stop offset=".017" stop-color="#9be6ff" stop-opacity=".5"/>
+      <stop offset=".028" stop-color="#9be6ff" stop-opacity="0"/>
+      <stop offset=".972" stop-color="#013a54" stop-opacity="0"/>
+      <stop offset=".985" stop-color="#9be6ff" stop-opacity=".25"/>
+      <stop offset=".992" stop-color="#013a54" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#013a54" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".55" y2="1">
+      <stop stop-color="#2b2d30"/>
+      <stop offset=".22" stop-color="#1b1c1e"/>
+      <stop offset=".222" stop-color="#151618"/>
+      <stop offset="1" stop-color="#121315"/>
+    </linearGradient>
+    <linearGradient id="chrome">
+      <stop stop-color="#6f757b"/>
+      <stop offset=".6" stop-color="#eef1f3"/>
+      <stop offset="1" stop-color="#8d9399"/>
+    </linearGradient>
+    <radialGradient id="lens">
+      <stop offset=".15" stop-color="#4d6584"/>
+      <stop offset=".45" stop-color="#0b0f16"/>
+      <stop offset=".7" stop-color="#1b1f26"/>
+      <stop offset=".78" stop-color="#6c7177"/>
+      <stop offset="1" stop-color="#3a3d41"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Volume in two halves, power, camera -->
+  <g fill="url(#chrome)" stroke="#03506f" stroke-width="1">
+    <rect x="576" y="257" width="14.500" height="168" rx="5"/>
+    <rect x="576" y="470" width="14.500" height="88" rx="5"/>
+    <rect x="576" y="738" width="14.500" height="92" rx="5"/>
+  </g>
+  <path d="M577 341h13" stroke="#3d4348" stroke-width="2.500"/>
+
+  <!-- The body, in one piece -->
+  <rect width="585" height="1091" rx="19" fill="url(#body)"/>
+  <rect width="585" height="1091" rx="19" fill="url(#sides)"/>
+  <path d="M19 1.200h547" stroke="#a5e9ff" stroke-opacity=".7" stroke-width="1.600"/>
+
+  <!-- The glass, set into it -->
+  <rect x="13.500" y="26.500" width="558" height="1023" rx="36" fill="#02222f"/>
+  <path d="M30 1046q8 4.500 20 4.500h485q12 0 20-4.500" fill="none" stroke="#8fe2ff" stroke-opacity=".6" stroke-width="1.500"/>
+  <rect x="15.500" y="28.500" width="554" height="1019" rx="34" fill="url(#glass)"/>
+  <rect x="16.500" y="29.500" width="552" height="1017" rx="33" fill="none" stroke="#fff" stroke-opacity=".13"/>
+
+  <!-- Earpiece, in the edge of the glass -->
+  <path d="M213 27.500h159l-7 8.500H220z" fill="#000"/>
+  <path d="M224 31.500h137" stroke="#3a3d41" stroke-width="3" stroke-dasharray="1.500 1.500"/>
+
+  <!-- Camera, and the light sensors beside it -->
+  <circle cx="57" cy="70" r="11.500" fill="url(#lens)"/>
+  <circle cx="54" cy="67" r="1.800" fill="#dbe8f7" opacity=".8"/>
+  <g fill="#000" opacity=".55">
+    <circle cx="86" cy="70" r="4"/>
+    <circle cx="99" cy="70" r="4"/>
+  </g>
+
+  <rect x="53" y="140" width="480" height="800"/>
+</svg>
