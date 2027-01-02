@@ -26,13 +26,12 @@
     --h2: 400 var(--ui-size)/1.3 var(--font);
     --raised: inset 1px 1px #fff, inset -1px -1px #999;
 
-    /* A small woven desktop pattern */
-    background:
-      repeating-conic-gradient(rgb(255 255 255 / 0.1) 0 25%, transparent 0 50%) 0 0 / 4px 4px,
-      repeating-linear-gradient(45deg, rgb(0 0 60 / 0.08) 0 8px, transparent 8px 16px),
-      #7676ac;
+    /* The pattern called Mac OS Default: Apple's own, dot by dot */
+    background: #63639c url('../../assets/os9/mac-os-default.png') 0 0 / 128px;
+    image-rendering: pixelated;
 
     body {
+      image-rendering: auto;
       color: #000;
       font: var(--ui-size)/1.5 var(--text);
       /* Sharp dots on macOS; other systems ignore it. */
