@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import BlogColumn from '../../components/BlogColumn.astro';
+import Comments from '../../components/Comments.astro';
 import Panel from '../../components/Panel.astro';
 import { formatDate, getPosts, isoDate } from '../../lib/posts';
 
@@ -30,6 +31,7 @@ const { Content } = await render(post);
         )}
         <Content />
       </article>
+      <Comments post={post.id} />
     </div>
     <BlogColumn post={post.id} />
   </Panel>

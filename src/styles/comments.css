@@ -1,0 +1,332 @@
+/* Comments below a post: the structure, then what each theme changes. */
+.comments {
+  max-width: 42rem;
+  margin-top: 3rem;
+}
+
+.comments__unavailable {
+  display: none;
+}
+
+.comments__status:empty,
+.comments__error:empty,
+.comment__state:empty {
+  display: none;
+}
+
+.comments__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comments__form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.comments [hidden] {
+  display: none;
+}
+
+.comments__label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.comments__field {
+  width: 100%;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid #888;
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  word-spacing: inherit;
+  resize: vertical;
+}
+
+input.comments__field {
+  max-width: 18rem;
+}
+
+/* Smaller text makes an iPhone zoom in on the field. */
+@media (pointer: coarse) {
+  .comments__field.comments__field {
+    font-size: 1rem;
+  }
+}
+
+.comments__button.comments__button {
+  justify-self: start;
+  margin: 0;
+}
+
+.comments__status + .comments__button.comments__button {
+  margin-top: 0.75rem;
+}
+
+.comments__button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.comments__note,
+.comment :is(time, .comment__state) {
+  opacity: 0.75;
+}
+
+.comments__error {
+  color: var(--comments-error, #b00020);
+}
+
+.comment {
+  padding-block: 0.75rem;
+}
+
+.comment + .comment {
+  border-top: 1px solid var(--rule, currentColor);
+}
+
+.comment__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+}
+
+.comment__badge {
+  padding: 0 0.375rem;
+  background: var(--comments-badge, #555);
+  color: var(--comments-badge-text, #fff);
+}
+
+.comment__body {
+  margin-top: 0.25rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment__actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.25rem;
+
+  & button {
+    padding: 0.125rem 0;
+    border: 0;
+    background: none;
+    color: var(--link, inherit);
+    font: inherit;
+    text-decoration: underline;
+  }
+}
+
+@media (pointer: coarse) {
+  .comment__actions button {
+    padding-block: 0.5rem;
+  }
+}
+
+@media print {
+  .comments {
+    display: none;
+  }
+}
+
+@media screen {
+  :is([data-theme='ios6'], [data-theme='wp7'], [data-theme='nokia']) {
+    .comments__main {
+      display: none;
+    }
+
+    .comments__unavailable {
+      display: block;
+    }
+  }
+
+  :is([data-theme='win95'], [data-theme='xp'], [data-theme='win7'], [data-theme='os9'], [data-theme='osx'], [data-theme='winamp']) {
+    .comments {
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--rule);
+    }
+
+    .comments__title {
+      color: var(--heading);
+      font: var(--h2);
+    }
+
+    .comments__list {
+      margin-top: 0.5rem;
+    }
+
+    .comment__name {
+      color: var(--label);
+    }
+  }
+
+  [data-theme='modern'] {
+    --link: var(--text);
+    --rule: #e5e5e5;
+    --comments-badge: var(--text);
+
+    .comments__title {
+      font-size: 1.5rem;
+      font-weight: 200;
+    }
+
+    .comments__status,
+    .comments__list {
+      margin-top: 1rem;
+    }
+
+    .comments__field {
+      padding: 0.625rem 0.875rem;
+      border: 0;
+      border-radius: 0.75rem;
+      background: var(--fill);
+      color: inherit;
+    }
+
+    .comments__button {
+      border: 0;
+    }
+
+    .comment__name {
+      font-weight: 500;
+    }
+
+    .comment__badge {
+      border-radius: 99rem;
+      font-size: 0.8125rem;
+    }
+
+    .comments__note,
+    .comment :is(time, .comment__state, .comment__actions) {
+      color: var(--muted);
+      font-size: 0.875rem;
+      opacity: 1;
+    }
+  }
+
+  [data-theme='win95'] {
+    --comments-badge: #000080;
+
+    .comments__field {
+      border: 0;
+      box-shadow: inset 1px 1px #808080, inset -1px -1px #fff, inset 2px 2px #000, inset -2px -2px #dfdfdf;
+    }
+  }
+
+  [data-theme='xp'] {
+    --comments-badge: #316ac5;
+
+    .comments__field {
+      border-color: #7f9db9;
+    }
+  }
+
+  [data-theme='win7'] {
+    --comments-badge: #3399ff;
+    --comments-badge-text: #000;
+
+    .comments__field {
+      border-color: #abadb3 #dbdfe6 #e3e9ef #e2e3ea;
+    }
+
+    .comments__field:focus {
+      border-color: #3d7bad #a4c9e3 #b7d9ed #b5cfe7;
+      outline: 0;
+    }
+
+    /* Only the Enter button of a dialog glows, and only while it is in use. */
+    .comments__button {
+      animation: none;
+    }
+  }
+
+  [data-theme='os9'] {
+    --comments-badge: #333366;
+
+    .comments__field {
+      border-color: #000;
+      box-shadow: -1px -1px #aaa, 1px 1px #fff;
+    }
+  }
+
+  [data-theme='osx'] {
+    --comments-badge: #3b62a0;
+
+    .comments__field {
+      border-color: #8e8e8e #c0c0c0 #d6d6d6;
+      box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
+    }
+  }
+
+  [data-theme='winamp'] {
+    --comments-error: #ff8a70;
+    --comments-badge: #0000c6;
+
+    .comments__field {
+      border-color: #5b5b78;
+      background: #000;
+      color: var(--lcd);
+    }
+  }
+
+  /* A guestbook */
+  [data-theme='web99'] {
+    --link: #0ff;
+    --comments-error: #ff6;
+    --comments-badge: #f00;
+
+    .comments {
+      margin-inline: auto;
+      padding-top: 1.5rem;
+      border-top: 5px ridge #c0c0c0;
+    }
+
+    .comments__title {
+      color: #ff0;
+      font: 700 1.5rem/1.2 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', 'Like Comic Sans', cursive;
+    }
+
+    .comments__field {
+      border: 2px inset #c0c0c0;
+    }
+
+    .comment + .comment {
+      border-top: 1px solid #888;
+    }
+
+    .comment__name {
+      color: #0f0;
+    }
+  }
+
+  /* On the ruled lines of Notes */
+  [data-theme='ios6'] .comments {
+    margin-top: 24px;
+    padding-inline: 2rem 0.75rem;
+    color: var(--pen);
+    font: 1.125rem/24px var(--hand);
+  }
+
+  [data-theme='wp7'] .comments {
+    margin-top: 2.5rem;
+    color: var(--subtle);
+
+    .comments__title {
+      color: #fff;
+      font: 300 1.75rem/1.2 var(--font);
+      text-transform: lowercase;
+    }
+  }
+
+  [data-theme='nokia'] .comments {
+    margin-top: 1rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--ink);
+  }
+}
