@@ -70,6 +70,18 @@ document.querySelector('[data-phone-back]')?.addEventListener('click', () => {
   else location.assign('/');
 });
 
+/** On Start, its button goes back to the tiles, and to the first of them. */
+document.querySelector('[data-home-button]')?.addEventListener('click', (event) => {
+  const { button, altKey, ctrlKey, metaKey, shiftKey } = event as MouseEvent;
+  if (!isOn() || !isHome || !strip || button || altKey || ctrlKey || metaKey || shiftKey) return;
+  event.preventDefault();
+  const tiles = strip.firstElementChild!;
+  // Out of sight they can be at the top already; otherwise they scroll there.
+  const isAway = nearest() > 0;
+  tiles.scrollTo({ top: 0, behavior: isAway || isCalm.matches ? 'instant' : 'smooth' });
+  slideTo(0);
+});
+
 for (const button of document.querySelectorAll<HTMLElement>('[data-start-step]')) {
   button.addEventListener('click', () => step(Number(button.dataset.startStep) as -1 | 1));
 }

@@ -1,8 +1,9 @@
 ---
 /**
- * The lock screen of iOS 6. When the theme starts it unlocks by itself, and is
- * only decoration. After the power button, it waits for the slider. Scripts
- * show it by setting data-locked on <html>.
+ * The lock screens of iOS 6 and Windows Phone 7. When the theme starts it
+ * unlocks by itself, and is only decoration. After the power button, it waits
+ * for the slider, or in Windows Phone to be pushed up. Scripts show it by
+ * setting data-locked on <html>.
  */
 ---
 
@@ -17,7 +18,26 @@
       <button class="lock__knob" type="button" tabindex="-1" aria-label="Slide to unlock"></button>
     </div>
   </div>
+  <button class="lock__sheet" type="button" tabindex="-1" aria-label="Swipe up to unlock">
+    <span data-clock>9:41</span>
+    <span data-weekday>Thursday</span>
+    <span data-date>October 21</span>
+  </button>
 </div>
+
+<script is:inline>
+  // The sheet of Windows Phone shows the real time, already at first paint.
+  (() => {
+    const now = new Date();
+    const show = (name, options) => {
+      document.querySelector(`.lock__sheet [data-${name}]`).textContent = now.toLocaleString('en-US', options);
+    };
+    show('weekday', { weekday: 'long' });
+    show('date', { month: 'long', day: 'numeric' });
+    document.querySelector('.lock__sheet [data-clock]').textContent =
+      `${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')}`;
+  })();
+</script>
 
 <script>
   import '../scripts/lock-screen';

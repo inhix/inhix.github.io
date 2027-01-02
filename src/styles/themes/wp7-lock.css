@@ -1,0 +1,367 @@
+/*
+ * Windows Phone 7: the lock screen, the volume bar and the buttons on the
+ * phone's edge. Sizes are from a screenshot of a Lumia 800; --u is a pixel of
+ * its screen. The picture is drawn after the one that the phone came with.
+ */
+@media screen {
+  [data-theme='wp7'] {
+    /* On top of everything on the screen, but not on the buttons below it */
+    .lock,
+    .screen-off,
+    .ringer-layer {
+      position: relative;
+      z-index: 20;
+      grid-area: 1 / 1 / 4 / -1;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    /* An open photo is above the page, so then they are in its dialog. */
+    .viewer > :is(.lock, .screen-off, .ringer-layer) {
+      position: fixed;
+      top: calc(var(--page-top) - 32 * var(--u));
+      left: var(--page-left);
+      /* The script rounds the width down. */
+      width: calc(var(--page-width) + 1px);
+      height: calc(var(--page-height) + var(--bar) + 32 * var(--u));
+    }
+
+    .viewer > .status-bar {
+      position: fixed;
+      top: calc(var(--page-top) - 32 * var(--u));
+      left: var(--page-left);
+      box-sizing: border-box;
+      width: var(--page-width);
+      height: calc(32 * var(--u));
+    }
+
+    /* The picture lifts as one piece, and what was open is right behind it. */
+    &[data-locked] .lock {
+      --unlock: 0.55s;
+      display: block;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .lock__clock,
+    .lock__bar {
+      display: none;
+    }
+
+    .lock__sheet {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      box-sizing: border-box;
+      width: 100%;
+      padding: 0 calc(22 * var(--u)) calc(106 * var(--u));
+      border: 0;
+      border-radius: 0;
+      background: url('../../assets/wp7/bokeh.webp') center / cover no-repeat #1d4f5a;
+      color: #fff;
+      cursor: default;
+      font: 300 calc(71 * var(--u)) / calc(75 * var(--u)) var(--font);
+      letter-spacing: -0.015em;
+      text-align: left;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      translate: 0 var(--lifted, 0);
+      animation: wp7lock-leave 0.42s var(--unlock) cubic-bezier(0.55, 0, 0.9, 0.5) both;
+    }
+
+    .lock__sheet span {
+      display: block;
+      white-space: nowrap;
+    }
+
+    .lock__sheet:focus-visible {
+      outline-offset: -6px;
+    }
+
+    &:is([data-locked='held'], [data-locked='open']) .lock__sheet {
+      --unlock: 0s;
+    }
+
+    &[data-locked='held'] {
+      .lock {
+        pointer-events: auto;
+      }
+
+      .lock__sheet {
+        animation: none;
+        cursor: grab;
+      }
+
+      .lock__sheet:active {
+        cursor: grabbing;
+      }
+    }
+
+    /* It already moves when it is let go, so it only speeds up a little. */
+    &[data-locked='open'] .lock__sheet {
+      animation-duration: 0.3s;
+      animation-timing-function: cubic-bezier(0.35, 0.25, 0.8, 0.8);
+    }
+
+    /* Its own signal and battery, which leave with it */
+    .lock__sheet::before {
+      content: '';
+      position: absolute;
+      inset: 0 var(--edge) auto;
+      height: calc(32 * var(--u));
+      background:
+        var(--signal) left / calc(66 * var(--u)) calc(18 * var(--u)) no-repeat,
+        var(--battery) right / calc(34 * var(--u)) calc(18 * var(--u)) no-repeat;
+    }
+
+    /* The tiles of Start turn in around the left edge, one after the other. */
+    &[data-locked=''] .tiles > li {
+      transform-origin: calc(-1 * var(--edge)) 50%;
+      animation: wp7lock-tile 0.45s calc(var(--unlock, 0.55s) + 0.22s + var(--turn, 0s)) cubic-bezier(0.15, 0.75, 0.25, 1) both;
+
+      &:nth-child(2) {
+        --turn: 0.05s;
+      }
+
+      &:nth-child(3) {
+        --turn: 0.1s;
+      }
+
+      &:nth-child(4) {
+        --turn: 0.15s;
+      }
+
+      &:nth-child(5) {
+        --turn: 0.2s;
+      }
+
+      &:nth-child(n + 6) {
+        --turn: 0.25s;
+      }
+    }
+
+    .screen-off {
+      z-index: 23;
+      display: block;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s linear;
+    }
+
+    &[data-asleep] .screen-off {
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity 0.13s ease-in;
+    }
+
+    /* The volume drops down from the top edge. */
+    .ringer-layer {
+      z-index: 22;
+      display: block;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .ringer {
+      display: none;
+    }
+
+    .volume-bar {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      box-sizing: border-box;
+      height: calc(65 * var(--u));
+      padding: 0 calc(10 * var(--u)) calc(11 * var(--u));
+      background: #171c18;
+      pointer-events: auto;
+      animation: wp7-volume 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+
+      &[hidden] {
+        display: none;
+      }
+
+      &[data-leaving] {
+        translate: 0 -100%;
+        transition: translate 0.2s cubic-bezier(0.7, 0, 1, 0.5);
+      }
+    }
+
+    .volume-bar__level {
+      color: #8d918e;
+      font: 400 calc(21 * var(--u)) / 1 var(--font);
+
+      b {
+        color: var(--accent);
+        font-size: calc(45 * var(--u));
+        font-weight: 300;
+        line-height: 0.85;
+      }
+    }
+
+    .volume-bar__mode {
+      position: relative;
+      align-self: stretch;
+      display: flex;
+      align-items: flex-end;
+      margin-bottom: calc(-11 * var(--u));
+      padding: 0 calc(54 * var(--u)) calc(14 * var(--u)) calc(12 * var(--u));
+      border: 0;
+      background: none;
+      color: #fff;
+      font: 600 calc(20 * var(--u)) / 1 var(--font);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .volume-bar__mode::before {
+      content: '';
+      position: absolute;
+      top: calc(12 * var(--u));
+      right: 0;
+      box-sizing: border-box;
+      width: calc(42 * var(--u));
+      height: calc(42 * var(--u));
+      border: calc(2.5 * var(--u)) solid #fff;
+      border-radius: 50%;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M12 2.500c-3.700 0-5.200 2.800-5.400 6.500-.2 4-1 6-3.100 8.500h17c-2.100-2.500-2.900-4.500-3.100-8.500-.2-3.700-1.700-6.500-5.400-6.500zM9.800 19h4.400a2.200 2.200 0 0 1-4.400 0z'/%3E%3C/svg%3E") center / 68% no-repeat;
+    }
+
+    .volume-bar__mode[data-muted]::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M8 4h8v16H8zm1.500 2v10h5V6z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.800' d='M5 8v8M2 10v4M19 8v8M22 10v4'/%3E%3C/svg%3E");
+    }
+
+    .volume-bar__mode:is([data-pressed], :active)::before {
+      background-color: var(--accent);
+    }
+
+    /* The note that it isn't real comes as a toast, in the phone's colour. */
+    .ringer-note {
+      position: absolute;
+      inset: calc(65 * var(--u)) 0 auto;
+      display: flex;
+      gap: 0.5em;
+      align-items: center;
+      box-sizing: border-box;
+      min-height: calc(60 * var(--u));
+      padding: calc(8 * var(--u)) var(--edge);
+      background: var(--accent);
+      color: #fff;
+      font: 400 max(0.8125rem, calc(20 * var(--u))) / 1.25 var(--font);
+      transform-origin: top;
+      animation: wp7-toast 4.5s both;
+
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    .ringer-note__title {
+      flex: none;
+      font-weight: 700;
+    }
+  }
+
+  /* Where the phone is drawn: volume in two halves and power, which go in when pressed */
+  @media (min-width: 48rem) and (min-height: 46rem) {
+    [data-theme='wp7'] {
+      .phone-button {
+        position: absolute;
+        left: calc(585 * var(--u));
+        display: block;
+        width: calc(6 * var(--u));
+        padding: 0;
+        border: 0;
+        background: none;
+      }
+
+      .phone-button::before {
+        content: '';
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: calc(5.5 * var(--u));
+        box-sizing: border-box;
+        border: 1px solid #03506f;
+        border-left: 0;
+        border-radius: 0 calc(4 * var(--u)) calc(4 * var(--u)) 0;
+        background: linear-gradient(90deg, #cdd2d6, #eef1f3 40%, #8d9399);
+        transition: width 0.06s;
+      }
+
+      /* Easier to hit than what sticks out */
+      .phone-button::after {
+        content: '';
+        position: absolute;
+        inset: 0 calc(-18 * var(--u)) 0 calc(-14 * var(--u));
+      }
+
+      .phone-button:is([data-pressed], :active)::before {
+        width: calc(2.5 * var(--u));
+      }
+
+      .phone-button--mute {
+        display: none;
+      }
+
+      .phone-button--up {
+        top: calc(257 * var(--u));
+        height: calc(84 * var(--u));
+      }
+
+      .phone-button--up::before {
+        border-bottom-right-radius: 0;
+      }
+
+      .phone-button--down {
+        top: calc(341 * var(--u));
+        height: calc(84 * var(--u));
+      }
+
+      .phone-button--down::before {
+        border-top-right-radius: 0;
+      }
+
+      .phone-button--power {
+        top: calc(470 * var(--u));
+        height: calc(88 * var(--u));
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-theme='wp7'] :is(.lock__sheet, .tiles > li, .volume-bar) {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  @keyframes wp7lock-leave {
+    from { translate: 0 var(--lifted, 0); }
+    to { translate: 0 -100%; }
+  }
+
+  @keyframes wp7lock-tile {
+    from { transform: perspective(50rem) rotateY(-85deg); opacity: 0; }
+    40% { opacity: 1; }
+    to { transform: perspective(50rem); }
+  }
+
+  @keyframes wp7-volume {
+    from { translate: 0 -100%; }
+  }
+
+  @keyframes wp7-toast {
+    0% { transform: perspective(40rem) rotateX(-90deg); animation-timing-function: cubic-bezier(0.1, 0.8, 0.2, 1); }
+    8%, 93% { transform: none; }
+    93% { opacity: 1; animation-timing-function: ease-in; }
+    100% { transform: translateX(100%); opacity: 1; }
+  }
+}

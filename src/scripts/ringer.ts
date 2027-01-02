@@ -1,6 +1,8 @@
 /**
- * The volume buttons and the mute switch of the iPhone in iOS 6. They only
- * change what the phone shows; a banner says so at the first press of a visit.
+ * The volume buttons of the drawn iPhone and Windows Phone, the mute switch of
+ * the one, and the button that stands for it in the volume bar of the other.
+ * They only change what the phone shows; a banner says so at the first press of
+ * a visit.
  */
 import { phoneButton } from './phone-buttons';
 
@@ -12,10 +14,15 @@ const text = find('ringer-text');
 const note = find('ringer-note');
 const muteSwitch = find('mute-switch');
 const bars = [...ringer.querySelectorAll('i')];
+const volumeBar = find('volume-bar');
+const volumeLevel = find('volume-level');
+const modeButton = find('volume-mode');
 const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]');
 const storageKey = 'ringer';
 
-const state = { level: 8, muted: false, told: false };
+const loudest = { iPhone: bars.length, windowsPhone: 30 };
+const state = { level: 8, windowsLevel: 20, muted: false, told: false };
+const isWindowsPhone = () => root.dataset.theme === 'wp7';
 try {
   Object.assign(state, JSON.parse(sessionStorage.getItem(storageKey) ?? '{}'));
 } catch {
@@ -28,6 +35,9 @@ function update() {
   bars.forEach((bar, index) => bar.toggleAttribute('data-on', index < state.level));
   ringer.toggleAttribute('data-muted', state.muted);
   muteSwitch.ariaPressed = String(state.muted);
+  volumeLevel.textContent = String(state.windowsLevel).padStart(2, '0');
+  modeButton.textContent = state.muted ? 'vibrate' : 'ring';
+  modeButton.toggleAttribute('data-muted', state.muted);
   try {
     sessionStorage.setItem(storageKey, JSON.stringify(state));
   } catch {
@@ -44,14 +54,15 @@ function bringToFront() {
 function showRinger() {
   bringToFront();
   clearTimeout(hideTimer);
-  ringer.hidden = false;
-  ringer.removeAttribute('data-leaving');
+  const shown = isWindowsPhone() ? volumeBar : ringer;
+  shown.hidden = false;
+  shown.removeAttribute('data-leaving');
   const level = `${state.level} of ${bars.length}`;
   text.textContent = ringer.hasAttribute('data-switch') ? (state.muted ? 'Silent' : 'On') : level;
   hideTimer = window.setTimeout(() => {
-    ringer.setAttribute('data-leaving', '');
-    hideTimer = window.setTimeout(() => (ringer.hidden = true), 400);
-  }, 1000);
+    shown.setAttribute('data-leaving', '');
+    hideTimer = window.setTimeout(() => (shown.hidden = true), 400);
+  }, isWindowsPhone() ? 2500 : 1000);
 }
 
 function showNote() {
@@ -79,9 +90,14 @@ for (const button of document.querySelectorAll<HTMLElement>('[data-volume]')) {
   const step = Number(button.dataset.volume);
   phoneButton(button, {
     repeats: true,
-    press: () => change(() => (state.level = Math.max(0, Math.min(state.level + step, bars.length)))),
+    press: () =>
+      change(() => {
+        if (isWindowsPhone()) state.windowsLevel = Math.max(0, Math.min(state.windowsLevel + step, loudest.windowsPhone));
+        else state.level = Math.max(0, Math.min(state.level + step, loudest.iPhone));
+      }),
   });
 }
 phoneButton(muteSwitch, { press: () => change(() => (state.muted = !state.muted), true) });
+phoneButton(modeButton, { press: () => change(() => (state.muted = !state.muted)) });
 
 update();

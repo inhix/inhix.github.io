@@ -38,13 +38,10 @@
     </radialGradient>
   </defs>
 
-  <!-- Volume in two halves, power, camera -->
+  <!-- Camera; volume and power are real buttons, see wp7-lock.css -->
   <g fill="url(#chrome)" stroke="#03506f" stroke-width="1">
-    <rect x="576" y="257" width="14.500" height="168" rx="5"/>
-    <rect x="576" y="470" width="14.500" height="88" rx="5"/>
     <rect x="576" y="738" width="14.500" height="92" rx="5"/>
   </g>
-  <path d="M577 341h13" stroke="#3d4348" stroke-width="2.500"/>
 
   <!-- The body, in one piece -->
   <rect width="585" height="1091" rx="19" fill="url(#body)"/>

@@ -1,7 +1,8 @@
 /**
- * The power button of the iPhone in iOS 6. It turns the screen off and locks
- * the phone. It or the home button turns the screen on again, and sliding the
- * lock open brings back the page as it was: nothing is closed or loaded.
+ * The power button of the drawn iPhone and Windows Phone. It turns the screen
+ * off and locks the phone. It or the home button turns the screen on again, and
+ * opening the lock brings back the page as it was: nothing is closed or loaded.
+ * The iPhone has a slider for that; on Windows Phone the picture is pushed up.
  *
  * On <html>, data-asleep means the screen is off. data-locked is 'held' while
  * the slider waits and 'open' while the lock screen leaves.
@@ -20,6 +21,12 @@ const ringerLayer = find('[data-ringer-layer]');
 const track = find('.lock__track');
 const text = find('.lock__text');
 const knob = find('.lock__knob');
+const sheet = find('.lock__sheet');
+const backButton = find('[data-phone-back]');
+const searchButton = find('.wp-buttons--search');
+const isWindowsPhone = () => root.dataset.theme === 'wp7';
+/** What opens the lock */
+const handle = () => (isWindowsPhone() ? sheet : knob);
 const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]');
 
 /** How long the screen takes to go dark, in ms; ios6.css has it too */
@@ -62,16 +69,17 @@ function sleep() {
 function holdLock() {
   clearTimeout(lockTimer);
   lockTimer = 0;
-  if (root.dataset.locked === 'held') return slideTo(0);
+  if (root.dataset.locked === 'held') return settle();
   // Without these for a moment, so that the icons fly in again.
   delete root.dataset.returned;
   delete root.dataset.locked;
   if (!moved.some(({ part }) => part === lock)) moveToViewer(statusBar, lock);
   void root.offsetWidth;
+  showTime();
   root.dataset.locked = 'held';
-  slideTo(0);
+  settle();
   lock.ariaHidden = null;
-  knob.tabIndex = 0;
+  handle().tabIndex = 0;
   if (!covered.length) {
     const page = viewer?.open ? [...viewer.children] : document.querySelectorAll('.site-header, #main');
     covered = ([...page] as HTMLElement[]).filter((part) => ![darkness, statusBar, lock, ringerLayer].includes(part));
@@ -82,15 +90,15 @@ function holdLock() {
 function wake(byKeyboard = false) {
   if (lockTimer) holdLock();
   delete root.dataset.asleep;
-  if (byKeyboard) knob.focus({ preventScroll: true });
+  if (byKeyboard) handle().focus({ preventScroll: true });
 }
 
 async function open() {
   root.dataset.locked = 'open';
   if (!(await finishUnlock())) return; // The power button came in between.
-  slideTo(0);
+  settle();
   lock.ariaHidden = 'true';
-  knob.tabIndex = -1;
+  knob.tabIndex = sheet.tabIndex = -1;
   for (const part of covered) part.inert = false;
   covered = [];
   for (const { part, place } of moved) place.replaceWith(part);
@@ -99,7 +107,13 @@ async function open() {
   isBusy = false;
 }
 
-// The slider
+/** Everything back in its place */
+function settle() {
+  slideTo(0);
+  lift(0);
+}
+
+// The slider of the iPhone
 
 const room = () => track.clientWidth - knob.offsetWidth - 2 * knob.offsetLeft;
 
@@ -148,6 +162,91 @@ knob.addEventListener('keydown', ({ key }) => {
   if (key === 'ArrowRight') slideOpen();
 });
 
+// The picture of Windows Phone: it follows the finger up, and falls back if let go too early.
+
+const isCalm = matchMedia('(prefers-reduced-motion: reduce)');
+let falling: Animation | undefined;
+let lifted = 0;
+let pushedAt: number | undefined;
+/** Where the finger was last, when, and how fast it moved up, in pixels per ms */
+let last = { y: 0, time: 0, speed: 0 };
+
+function lift(distance: number) {
+  falling?.cancel();
+  lifted = distance;
+  lock.style.setProperty('--lifted', `${-distance}px`);
+}
+
+/** Drops from where it is, and bounces. */
+function fall(from: number, rise: Keyframe[] = []) {
+  lift(0);
+  if (isCalm.matches) return;
+  const bounce = Math.min(from * 0.22, sheet.offsetHeight * 0.05);
+  const up = 'cubic-bezier(0.2, 0.6, 0.5, 1)';
+  const down = 'cubic-bezier(0.5, 0, 0.8, 0.4)';
+  falling = sheet.animate(
+    [
+      ...rise,
+      { translate: `0 ${-from}px`, easing: down, offset: rise.length ? 0.3 : 0 },
+      { translate: '0 0', easing: up, offset: 0.58 },
+      { translate: `0 ${-bounce}px`, easing: down, offset: 0.74 },
+      { translate: '0 0', easing: up, offset: 0.88 },
+      { translate: `0 ${-bounce / 4}px`, easing: down, offset: 0.94 },
+      { translate: '0 0', offset: 1 },
+    ],
+    { duration: rise.length ? 800 : 620 },
+  );
+}
+
+/** What a tap does: the picture hops, to show which way it opens. */
+const hop = () => fall(sheet.offsetHeight * 0.12, [{ translate: '0 0', easing: 'cubic-bezier(0.1, 0.7, 0.4, 1)', offset: 0 }]);
+
+const canPush = () => root.dataset.locked === 'held' && !('asleep' in root.dataset);
+
+sheet.addEventListener('pointerdown', (event) => {
+  if (!canPush() || event.button !== 0) return;
+  sheet.setPointerCapture(event.pointerId);
+  lift(0);
+  pushedAt = event.clientY;
+  last = { y: event.clientY, time: event.timeStamp, speed: 0 };
+});
+sheet.addEventListener('pointermove', (event) => {
+  if (pushedAt === undefined) return;
+  const time = event.timeStamp - last.time;
+  if (time > 0) last = { y: event.clientY, time: event.timeStamp, speed: (last.y - event.clientY) / time };
+  lift(Math.max(0, Math.min(pushedAt - event.clientY, sheet.offsetHeight)));
+});
+sheet.addEventListener('pointerup', (event) => {
+  if (pushedAt === undefined) return;
+  pushedAt = undefined;
+  const isFlick = last.speed > 0.4 && event.timeStamp - last.time < 80 && lifted > 20;
+  if (!canPush()) lift(0);
+  else if (isFlick || lifted > sheet.offsetHeight * 0.35) void open();
+  else if (lifted < 6) hop();
+  else fall(lifted);
+});
+sheet.addEventListener('pointercancel', () => {
+  if (pushedAt === undefined) return;
+  pushedAt = undefined;
+  fall(lifted);
+});
+// The same without pushing, for keyboards and screen readers
+sheet.addEventListener('click', ({ detail }) => {
+  if (detail === 0 && canPush()) void open();
+});
+sheet.addEventListener('keydown', ({ key }) => {
+  if (key === 'ArrowUp' && canPush()) void open();
+});
+
+function showTime() {
+  const now = new Date();
+  const show = (name: string, text: string) => (sheet.querySelector(`[data-${name}]`)!.textContent = text);
+  show('clock', `${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')}`);
+  show('weekday', now.toLocaleString('en-US', { weekday: 'long' }));
+  show('date', now.toLocaleString('en-US', { month: 'long', day: 'numeric' }));
+}
+setInterval(() => root.dataset.locked === 'held' && showTime(), 5000);
+
 // The buttons
 
 phoneButton(button, { press: (byKeyboard) => ('asleep' in root.dataset ? wake(byKeyboard) : sleep()) });
@@ -156,10 +255,11 @@ addEventListener(
   'click',
   (event) => {
     if (!isBusy) return;
-    if (isOn(homeButton, event)) {
+    if ([homeButton, backButton, searchButton].some((other) => isOn(other, event))) {
       event.preventDefault();
       event.stopPropagation();
       if ('asleep' in root.dataset) wake(event.detail === 0);
+      else if (isWindowsPhone() && canPush()) hop();
     } else if (event.target === viewer) {
       event.stopPropagation(); // Would close the photo.
     }

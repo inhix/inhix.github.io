@@ -1,7 +1,7 @@
 ---
 /**
- * The buttons on the edges of the drawn iPhone, and what they show on its
- * screen: darkness, the volume, and a note that the volume isn't real.
+ * The buttons on the edges of the drawn iPhone and Windows Phone, and what they
+ * show on the screen: darkness, the volume, and a note that it isn't real.
  */
 ---
 
@@ -11,6 +11,10 @@
     <span class="ringer__bell" aria-hidden="true"></span>
     <span class="ringer__bar" aria-hidden="true">{Array.from({ length: 16 }, () => <i />)}</span>
     <span class="ringer__text" data-ringer-text></span>
+  </div>
+  <div class="volume-bar" data-volume-bar hidden>
+    <span class="volume-bar__level" role="status"><b data-volume-level></b>/30</span>
+    <button class="volume-bar__mode" type="button" data-volume-mode></button>
   </div>
   <div class="ringer-note" role="status" data-ringer-note hidden>
     <p class="ringer-note__title">Just for show</p>

@@ -1,6 +1,6 @@
 /**
- * Plays the unlock animation of iOS 6. The page's head locks the screen when
- * the site opens on the home page; this does it when the theme is picked, lets
+ * Plays the unlock animation of iOS 6 and Windows Phone 7. The page's head locks
+ * the screen when the site opens on the home page; this does it when the theme is picked, lets
  * a click or a key skip ahead, and cleans up at the end.
  */
 const root = document.documentElement;
@@ -8,7 +8,7 @@ const root = document.documentElement;
 const unlockAt = 550;
 
 const parts = () =>
-  document.getAnimations().filter((animation) => (animation as CSSAnimation).animationName?.startsWith('ios6-'));
+  document.getAnimations().filter((animation) => (animation as CSSAnimation).animationName?.match(/^(ios6-|wp7lock-)/));
 
 /** Waits until the lock screen has left. False if the phone was locked again. */
 export async function finishUnlock() {
@@ -31,7 +31,8 @@ addEventListener('pointerdown', skip);
 addEventListener('keydown', skip);
 
 new MutationObserver(([{ oldValue }]) => {
-  const isPicked = root.dataset.theme === 'ios6' && oldValue !== 'ios6';
+  const { theme = '' } = root.dataset;
+  const isPicked = ['ios6', 'wp7'].includes(theme) && oldValue !== theme;
   if (isPicked) root.dataset.greeting = '';
   if (!isPicked || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   delete root.dataset.returned;

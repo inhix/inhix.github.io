@@ -13,6 +13,7 @@ import '../styles/themes/os9.css';
 import '../styles/themes/osx.css';
 import '../styles/themes/ios6.css';
 import '../styles/themes/wp7.css';
+import '../styles/themes/wp7-lock.css';
 import '../styles/themes/nokia.css';
 import '../styles/themes/winamp.css';
 import '../styles/themes/web99.css';
@@ -111,7 +112,7 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
       const isStart = isPicked || type === 'reload' || (type === 'navigate' && !from.startsWith(location.origin));
       const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
       // Opening the site unlocks the phone first; coming back from an app doesn't.
-      if (isHome && isStart && !isStill && root.dataset.theme === 'ios6') root.dataset.locked = '';
+      if (isHome && isStart && !isStill && ['ios6', 'wp7'].includes(root.dataset.theme)) root.dataset.locked = '';
       else if (isHome && !isPicked && !fromHome && from.startsWith(location.origin)) root.dataset.returned = '';
       // The greeting comes as a notification, but not every time one comes back.
       if (!('returned' in root.dataset)) root.dataset.greeting = '';
