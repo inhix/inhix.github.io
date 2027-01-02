@@ -1,0 +1,121 @@
+---
+/**
+ * The home page of Windows Phone 7: tiles, and beside them the list of apps.
+ * Some tiles are live and turn over to show what is new.
+ */
+import { albums } from '../data/photos';
+import { social } from '../data/social';
+import { getPosts } from '../lib/posts';
+import PlaceholderPhoto from './PlaceholderPhoto.astro';
+import SocialIcon from './SocialIcon.astro';
+
+const posts = await getPosts();
+const covers = albums.slice(0, 3).map(({ photos: [{ name: _, description: __, ...cover }] }) => cover);
+
+const icons = {
+  about: 'M24 6a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 42c0-9 6-15 16-15s16 6 16 15z',
+  blog: 'M9 5h30v38H9zm6 8v3h18v-3zm0 8v3h18v-3zm0 8v3h11v-3z',
+  photos: 'M4 9h40v30H4zm4 4v18l10-10 8 8 5-5 9 9V13zm24 3a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7z',
+  themes:
+    'M24 5C13 5 4 13 4 24s9 19 19 19c3 0 4-2 4-4s-2-3-2-5 2-4 4-4h6c5 0 9-3 9-9C44 11 35 5 24 5zM13 21a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm5-9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm11-1a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm7 7a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
+};
+const pages = [
+  { icon: icons.about, label: 'About me', href: '/about/' },
+  { icon: icons.blog, label: 'Blog', href: '/blog/' },
+  { icon: icons.photos, label: 'My Photography', href: '/photography/' },
+];
+---
+
+<div class="start" data-start>
+  <h1 class="visually-hidden">Arsenii Tkachenko</h1>
+  <section class="start__page start__tiles" aria-label="Start">
+    <ul class="tiles">
+      <li>
+        <a class="tile tile--live" href="/about/" aria-label="About me">
+          <span class="tile__faces">
+            <span class="tile__face">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d={icons.about} /></svg>
+              <span class="tile__name">About me</span>
+            </span>
+            <span class="tile__face tile__face--back">
+              <span class="tile__text">Hi, I'm Arsenii.</span>
+              <span class="tile__name">About me</span>
+            </span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="tile tile--live tile--later" href="/blog/" aria-label={`Blog, ${posts.length} posts`}>
+          <span class="tile__faces">
+            <span class="tile__face">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d={icons.blog} /></svg>
+              <span class="tile__count">{posts.length}</span>
+              <span class="tile__name">Blog</span>
+            </span>
+            <span class="tile__face tile__face--back">
+              <span class="tile__text">{posts[0]?.data.title}</span>
+              <span class="tile__name">Blog</span>
+            </span>
+          </span>
+        </a>
+      </li>
+      <li class="tiles__wide">
+        <a class="tile tile--photos" href="/photography/" aria-label="My Photography">
+          <span class="tile__photos">
+            {/* The first again at the end, so it starts over without a jump. */}
+            {[...covers, covers[0]].map((cover) => <PlaceholderPhoto {...cover} scope="tile" />)}
+          </span>
+          <span class="tile__name">My Photography</span>
+        </a>
+      </li>
+      <li>
+        <button class="tile" type="button" data-theme-app aria-haspopup="listbox" aria-expanded="false" aria-controls="theme-list">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d={icons.themes} /></svg>
+          <span class="tile__name">Themes</span>
+        </button>
+      </li>
+      {
+        social.map(({ id, label, href }) => (
+          <li>
+            <a class="tile" href={href} target="_blank" rel="me noopener">
+              <SocialIcon id={id} />
+              <span class="tile__name">{label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <button class="start__arrow" type="button" aria-label="All apps" data-start-step="1"></button>
+  </section>
+  <section class="start__page start__apps" aria-label="All apps">
+    <button class="start__arrow start__arrow--back" type="button" aria-label="Start" data-start-step="-1"></button>
+    <ul class="app-list">
+      {
+        pages.map(({ icon, label, href }) => (
+          <li>
+            <a href={href}>
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d={icon} /></svg>
+              {label}
+            </a>
+          </li>
+        ))
+      }
+      {
+        social.map(({ id, label, href }) => (
+          <li>
+            <a href={href} target="_blank" rel="me noopener">
+              <SocialIcon id={id} />
+              {label}
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <button type="button" data-theme-app aria-haspopup="listbox" aria-expanded="false" aria-controls="theme-list">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d={icons.themes} /></svg>
+          Themes
+        </button>
+      </li>
+    </ul>
+  </section>
+</div>

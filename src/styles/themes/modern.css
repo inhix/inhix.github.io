@@ -98,6 +98,12 @@
       border-top: 1px solid rgb(0 0 0 / 0.08);
     }
 
+    .theme-switcher__heading {
+      padding: 0.75rem 1rem 0.25rem;
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+
     .theme-switcher__list li[data-active] {
       background: rgb(0 0 0 / 0.06);
     }
@@ -578,7 +584,7 @@
         padding-block: 0.75rem 1rem;
       }
 
-      /* All ten themes fit at 320 by 480. */
+      /* As many themes as possible fit at 320 by 480. */
       .theme-switcher__list {
         max-height: calc(100dvh - 3.5rem);
       }

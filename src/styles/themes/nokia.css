@@ -402,6 +402,18 @@
       content: '\a0•' / '';
     }
 
+    .theme-switcher__heading {
+      margin: 0.5rem 0.5rem 0.25rem;
+      padding: 0;
+      border-bottom: 2px solid;
+      color: inherit;
+      font-size: 1.25rem;
+    }
+
+    .theme-switcher__group:first-child .theme-switcher__heading {
+      margin-top: 0;
+    }
+
     .theme-switcher__list li[data-active] {
       background: var(--ink);
       color: var(--lcd);

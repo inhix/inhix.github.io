@@ -12,6 +12,7 @@ import '../styles/themes/win7.css';
 import '../styles/themes/os9.css';
 import '../styles/themes/osx.css';
 import '../styles/themes/ios6.css';
+import '../styles/themes/wp7.css';
 import '../styles/themes/nokia.css';
 import '../styles/themes/winamp.css';
 import '../styles/themes/web99.css';
@@ -20,6 +21,7 @@ import PhoneButtons from '../components/PhoneButtons.astro';
 import PhoneKeys from '../components/PhoneKeys.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import ThemeSwitcher from '../components/ThemeSwitcher.astro';
+import WindowsPhoneButtons from '../components/WindowsPhoneButtons.astro';
 import { wallpapers, wallpaperStorageKey } from '../data/wallpapers';
 import { buildTime } from '../build';
 import { defaultTheme, themes, themeStorageKey, unlockKey } from '../themes';
@@ -84,8 +86,9 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
       }
 
       /*
-       * iOS 6 zooms apps open from the home screen and back into it. Other
-       * themes, and steps inside an app, change pages without a transition.
+       * iOS 6 zooms apps open from the home screen and back into it, and
+       * Windows Phone turns every page. Other themes, and steps inside an app
+       * of iOS 6, change pages without a transition.
        */
       const root = document.documentElement;
       const isHome = location.pathname === '/';
@@ -112,6 +115,7 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
         const isIos = root.dataset.theme === 'ios6';
         const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (isIos && !isCalm && !isPicked && isHome !== fromHome) viewTransition.types?.add(isHome ? 'close-app' : 'open-app');
+        else if (root.dataset.theme === 'wp7' && !isCalm) viewTransition.types?.add('turn-page');
         else viewTransition.skipTransition();
       });
     </script>
@@ -171,6 +175,7 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
     <a class="home-button" href="/" aria-label="Home" data-home-button></a>
     <PhoneButtons />
     <PhoneKeys />
+    <WindowsPhoneButtons />
     <footer class="site-footer">
       <p>© {new Date().getFullYear()} Arsenii Tkachenko</p>
       <SocialLinks />
