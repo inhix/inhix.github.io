@@ -1,0 +1,27 @@
+---
+/** An app with its icon and name on a screen of HTC Sense 5. Themes opens the list of themes. */
+import SocialIcon from './SocialIcon.astro';
+
+interface Props {
+  app: string;
+  label: string;
+  href?: string;
+}
+
+const { app, label, href } = Astro.props;
+const isProfile = ['github', 'linkedin', 'instagram'].includes(app);
+---
+
+{
+  href ? (
+    <a href={href} data-app={app} {...(isProfile && { target: '_blank', rel: 'me noopener' })}>
+      <span class="sense-icon">{app === 'github' && <SocialIcon id="github" />}</span>
+      {label}
+    </a>
+  ) : (
+    <button type="button" data-app={app} data-theme-app aria-haspopup="listbox" aria-expanded="false" aria-controls="theme-list">
+      <span class="sense-icon" />
+      {label}
+    </button>
+  )
+}

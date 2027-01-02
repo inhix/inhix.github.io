@@ -166,7 +166,7 @@
       visibility: hidden;
     }
 
-    &:is([data-locked=''], [data-locked='open']) .sense :is(.blinkfeed__tiles > li, .sense-apps) {
+    &:is([data-locked=''], [data-locked='open']) .sense :is(.blinkfeed__tiles > li, .sense-apps, .calendar-widget, .sense-shortcuts) {
       animation: sense5lock-arrive 0.4s calc(var(--unlock, 0s) + var(--wait, 0.05s)) cubic-bezier(0.1, 0.7, 0.2, 1) both;
 
       &:nth-child(2) {
@@ -395,7 +395,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    [data-theme='sense5'] :is(.lock__sense, .sense-clock, .lock__dock, .lock__arrows, .blinkfeed__tiles > li, .sense-apps, .ringer),
+    [data-theme='sense5'] :is(.lock__sense, .sense-clock, .lock__dock, .lock__arrows, .blinkfeed__tiles > li, .sense-apps, .calendar-widget, .sense-shortcuts, .ringer),
     [data-theme='sense5'] .lock__sense::before {
       animation: none !important;
       transition: none;
