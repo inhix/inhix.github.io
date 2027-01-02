@@ -122,6 +122,19 @@ const shortcuts = apps.filter(({ app }) => ['github', 'linkedin', 'instagram', '
   </nav>
 </div>
 
+<script is:inline>
+  // In the page, so Back leads to the right screen at first paint. The rest is in sense.ts.
+  (() => {
+    if (document.documentElement.dataset.theme !== 'sense5') return;
+    const home = document.querySelector('[data-sense]');
+    const pages = home.querySelector('[data-sense-pages]');
+    if (location.hash === '#apps') home.setAttribute('data-apps', '');
+    if (location.hash !== '#widgets') return;
+    home.setAttribute('data-at-widgets', '');
+    pages.scrollLeft = pages.clientWidth;
+  })();
+</script>
+
 <script>
   import '../scripts/sense';
 </script>

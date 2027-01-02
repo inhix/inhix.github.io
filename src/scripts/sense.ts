@@ -65,11 +65,16 @@ function slideTo(isWidgets: boolean, { speed = 0, isInstant = isCalm.matches } =
 /** One of Android's own pixels, of which the HTC One was 360 wide */
 const unit = () => pages.clientWidth / 360;
 
+function nameButtons() {
+  button.ariaLabel = hasApps() ? 'Home screen' : 'All apps';
+  turn.ariaLabel = hasWidgets() ? 'BlinkFeed' : 'Widgets';
+}
+
 function showApps(isOpen: boolean) {
   if (isOpen === hasApps()) return;
   stopSliding();
   home.toggleAttribute('data-apps', isOpen);
-  button.ariaLabel = isOpen ? 'Home screen' : 'All apps';
+  nameButtons();
   screen.scrollTop = 0;
   // The apps take the place of both screens.
   if (!isOpen) slideTo(hasWidgets(), { isInstant: true });
@@ -78,7 +83,7 @@ function showApps(isOpen: boolean) {
 
 function atWidgets(isThere: boolean) {
   home.toggleAttribute('data-at-widgets', isThere);
-  turn.ariaLabel = isThere ? 'BlinkFeed' : 'Widgets';
+  nameButtons();
 }
 
 let settled = 0;
@@ -96,11 +101,8 @@ pages.addEventListener(
 button.addEventListener('click', () => showApps(!hasApps()));
 turn.addEventListener('click', () => slideTo(!hasWidgets()));
 
-if (isOn() && location.hash === '#apps') showApps(true);
-if (isOn() && location.hash === '#widgets') {
-  atWidgets(true);
-  slideTo(true, { isInstant: true });
-}
+// The page itself already opened the one in the address.
+nameButtons();
 
 // Another width, as when a phone is turned, would leave it between the two.
 new ResizeObserver(() => {
