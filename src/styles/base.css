@@ -149,11 +149,6 @@ button {
   display: contents;
 }
 
-/* Only the iOS 6 and Windows Phone themes animate this; see Base.astro. */
-@view-transition {
-  navigation: auto;
-}
-
 /* Extras that a theme has to opt in to. */
 .status-bar,
 .analyser,
@@ -177,6 +172,7 @@ button {
 .view-switch,
 .contact,
 .profiles,
+.profiles .social__icon,
 .phone-keys {
   display: none;
 }

@@ -74,6 +74,12 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
       // The browser's Back can bring up a page without loading it.
       addEventListener('pageshow', (event) => event.persisted && refreshOld());
     </script>
+    <!-- In the page, as Chrome can skip the transition when this is late. Only iOS 6 and Windows Phone animate it. -->
+    <style is:inline>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
     <script is:inline define:vars={{ themeIds, themeStorageKey, wallpaperUrls, wallpaperStorageKey, unlockKey }}>
       // Runs before first paint, so a saved theme never flashes the default.
       try {

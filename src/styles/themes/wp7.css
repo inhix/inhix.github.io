@@ -17,6 +17,8 @@
     --chrome: #1f1f1f;
     --u: calc(min(100vw, 30rem) / 480);
     --edge: calc(24 * var(--u));
+    --screen: min(100vw, 40rem);
+    --panorama-title: calc(140 * var(--u));
     --bar: max(3.75rem, calc(72 * var(--u)));
     --small: 600 max(0.8125rem, calc(20 * var(--u))) / 1.3 var(--font);
 
@@ -479,9 +481,12 @@
       background: var(--accent);
     }
 
-    /* While the mouse drags it */
-    [data-dragging] {
+    /* While the script moves it, or the mouse */
+    [data-moving] {
       scroll-snap-type: none;
+    }
+
+    [data-dragging] {
       cursor: grabbing;
       user-select: none;
       -webkit-user-select: none;
@@ -587,7 +592,7 @@
 
     .post-list,
     .panel:has(.view-switch) .blog-column {
-      animation: wp7-slide 0.35s cubic-bezier(0.1, 0.9, 0.2, 1);
+      animation: wp7-slide 0.65s cubic-bezier(0.2, 0.75, 0.2, 1);
     }
 
     .post-list li + li {
@@ -676,30 +681,57 @@
       background: var(--chrome);
     }
 
-    /* About me is a panorama: the title moves slower than what is below it. */
-    .page:has(> .cv) {
+    /*
+     * About me and the photos are panoramas: they go on to the right, and the
+     * title and the picture behind them move slower than what is in front.
+     */
+    .page:has(> :is(.cv, .photos)) {
       overflow: hidden;
       grid-template-rows: minmax(0, 1fr);
       align-content: stretch;
+      align-items: stretch;
     }
 
-    .page > .cv {
+    .page > :is(.cv, .photos) {
+      position: relative;
+      isolation: isolate;
       display: flex;
       flex-direction: column;
       min-height: 0;
+      overflow: hidden;
       timeline-scope: --panorama;
     }
 
-    .page > .cv .panel__bar {
+    .page > :is(.cv, .photos) .panel__bar {
       flex: none;
-      padding-bottom: calc(6 * var(--u));
     }
 
-    .page > .cv .panel__title {
-      width: max-content;
-      font-size: calc(140 * var(--u));
-      line-height: 1.15;
-      letter-spacing: -0.03em;
+    .page > :is(.cv, .photos:not(.photos--album)) {
+      --subtle: #d6d6d6;
+
+      .panel__bar {
+        padding-bottom: calc(6 * var(--u));
+      }
+
+      .panel__title {
+        width: max-content;
+        font-size: var(--panorama-title);
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+      }
+
+      /* The photo from the home page of Modern, dark enough to read on */
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0 auto 0 0;
+        z-index: -1;
+        min-width: 125%;
+        aspect-ratio: 3 / 2;
+        background:
+          linear-gradient(rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.58)),
+          url('../../assets/modern/welcome.webp') center / cover;
+      }
     }
 
     .page > .cv .panel__body {
@@ -717,7 +749,7 @@
       scrollbar-width: none;
     }
 
-    .page > .cv .panel__body[data-dragging] {
+    .page > .cv .panel__body[data-moving] {
       scroll-snap-type: none;
     }
 
@@ -768,26 +800,115 @@
       font: 300 1.5rem/1.25 var(--font);
     }
 
-    .cv dd a {
-      color: var(--accent);
+    /* Each profile like an app in the list, in the colour it goes by */
+    .profiles dl div {
+      --app: #c13584;
+      position: relative;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 0.875rem;
+      align-items: center;
+    }
+
+    .profiles .social__link--github {
+      --app: #6e40c9;
+    }
+
+    .profiles .social__link--linkedin {
+      --app: #0a66c2;
+    }
+
+    .profiles dt {
+      display: contents;
+      color: #fff;
+      font: 300 1.5rem/1.2 var(--font);
+    }
+
+    .profiles .social__icon {
+      display: block;
+      grid-row: 1 / 3;
+      box-sizing: border-box;
+      width: 3.25rem;
+      height: 3.25rem;
+      padding: 0.625rem;
+      background: var(--app);
+    }
+
+    .profiles dd {
+      grid-column: 2;
+      font: 400 0.9375rem/1.3 var(--font);
+    }
+
+    .profiles dd a {
+      color: var(--subtle);
       text-decoration: none;
     }
 
+    /* The whole row opens it. */
+    .profiles dd a::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    .profiles div:has(a:active) {
+      opacity: 0.6;
+    }
+
     @supports (timeline-scope: --panorama) {
-      .page > .cv .panel__title {
+      .page > :is(.cv, .photos:not(.photos--album)) .panel__title,
+      .page > :is(.cv, .photos:not(.photos--album))::before {
         animation: wp7-panorama linear both;
         animation-timeline: --panorama;
       }
+
+      .page > :is(.cv, .photos)::before {
+        animation-name: wp7-backdrop;
+      }
     }
 
-    /* The Pictures hub */
+    /*
+     * The photos: first the text, then two rows that go on to the right. Their
+     * squares are as large as the height allows.
+     */
+    .page > .photos .panel__body {
+      flex: 1;
+      min-height: 0;
+      padding: 0;
+      container-type: size;
+    }
+
+    .folder {
+      --gap: calc(12 * var(--u));
+      --cell: calc((100cqh - var(--edge) - var(--gap)) / 2);
+      position: relative;
+      display: flex;
+      gap: var(--edge);
+      height: 100%;
+      padding: 0 0 var(--edge) var(--edge);
+      overflow: auto hidden;
+      overscroll-behavior: contain;
+      scroll-timeline: --panorama x;
+      scrollbar-width: none;
+    }
+
     .photos-text {
-      color: var(--subtle);
+      flex: 0 0 46cqw;
+      margin: 0;
+      overflow: hidden auto;
+      font: 300 1.25rem/1.35 var(--font);
+      scrollbar-width: none;
     }
 
-    .album-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: calc(12 * var(--u));
+    .album-grid,
+    .photo-grid {
+      flex: none;
+      grid-template: repeat(2, var(--cell)) / none;
+      grid-auto-columns: var(--cell);
+      grid-auto-flow: column;
+      gap: var(--gap);
+      /* Padding, because a scroller leaves out the margin at its end. */
+      padding-right: var(--edge);
     }
 
     .album {
@@ -821,11 +942,6 @@
     .album__count {
       bottom: 0.375rem;
       font-size: 0.8125rem;
-    }
-
-    .photo-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: calc(8 * var(--u));
     }
 
     .photo-grid figcaption {
@@ -936,11 +1052,11 @@
     }
 
     &::view-transition-old(wp-page) {
-      animation: wp7-turn-out 0.18s ease-in both;
+      animation: wp7-turn-out 0.32s cubic-bezier(0.5, 0, 0.9, 0.5) both;
     }
 
     &::view-transition-new(wp-page) {
-      animation: wp7-turn-in 0.32s 0.18s cubic-bezier(0.1, 0.9, 0.2, 1) both;
+      animation: wp7-turn-in 0.6s 0.3s cubic-bezier(0.2, 0.75, 0.2, 1) both;
     }
   }
 
@@ -948,6 +1064,8 @@
   @media (min-width: 48rem) and (min-height: 43rem) {
     [data-theme='wp7'] {
       --u: calc(min(100dvh - 3rem, 56rem) / 1000);
+      --screen: calc(480 * var(--u));
+      --panorama-title: calc(140 * var(--u));
 
       display: grid;
       place-content: center;
@@ -1005,7 +1123,44 @@
     }
   }
 
+  /* A phone held sideways: smaller titles, and one row of photos */
+  @media (max-height: 30rem) {
+    [data-theme='wp7'] {
+      --panorama-title: calc(56 * var(--u));
+
+      /* The title alone, for more room below it */
+      .page > :is(.cv, .photos) .panel__bar::before,
+      .album__count {
+        display: none;
+      }
+
+      .album__name {
+        bottom: 0.375rem;
+        max-width: calc(100% - 1rem);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .photos--album .panel__title {
+        font-size: calc(56 * var(--u));
+      }
+
+      .folder {
+        --cell: calc(100cqh - var(--edge));
+      }
+
+      :is(.album-grid, .photo-grid) {
+        grid-template-rows: var(--cell);
+      }
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    [data-theme='wp7'] .page > .panel::before {
+      animation: none;
+    }
+
     [data-theme='wp7'] :is(.tile, .tile__faces, .tile__photos, .post-list, .blog-column, .panel__title) {
       animation: none;
       transition: none;
@@ -1031,6 +1186,10 @@
 
   @keyframes wp7-panorama {
     to { transform: translateX(-38%); }
+  }
+
+  @keyframes wp7-backdrop {
+    to { transform: translateX(calc(var(--screen) - 100%)); }
   }
 
   @keyframes wp7-turn-out {

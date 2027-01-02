@@ -1,30 +1,56 @@
 /**
  * How Windows Phone 7 moves: the Back button, screens that slide sideways
- * (Start and About me), the pivot of the blog, and tiles that tilt when pressed.
+ * (Start, About me and the photos), the pivot of the blog, and tiles that tilt when pressed.
  */
 const root = document.documentElement;
 const isOn = () => root.dataset.theme === 'wp7';
 const isHome = location.pathname === '/';
 
 /** The part that slides sideways, where the page has one */
-const strip = document.querySelector<HTMLElement>('[data-start], .cv:not(.intro__about) > .panel__body');
+const strip = document.querySelector<HTMLElement>('[data-start], .cv:not(.intro__about) > .panel__body, .photos .folder');
+/** Photos stop at any column. The other strips go one screen at a time. */
+const hasColumns = strip?.matches('.folder') ?? false;
 const pivot = [...document.querySelectorAll<HTMLInputElement>('[data-view-switch] input')];
+const isCalm = matchMedia('(prefers-reduced-motion: reduce)');
 
-const screens = () =>
-  [...strip!.children].filter((child): child is HTMLElement => child instanceof HTMLElement && child.offsetWidth > 1);
-/** How far the strip is scrolled when this screen is at its start */
-const placeOf = (screen: HTMLElement) => screen.offsetLeft - screens()[0].offsetLeft;
+/** How far the strip is scrolled at each place where it can stop */
+function stops() {
+  const parts = strip!.querySelectorAll<HTMLElement>(hasColumns ? '.photos-text, li' : ':scope > *');
+  const lefts = [...parts].filter((part) => part.offsetWidth > 1).map((part) => part.offsetLeft);
+  const end = strip!.scrollWidth - strip!.clientWidth;
+  return [...new Set(lefts.map((left) => Math.min(left - lefts[0], end)))];
+}
 
 function nearest() {
-  const distances = screens().map((screen) => Math.abs(placeOf(screen) - strip!.scrollLeft));
+  const distances = stops().map((stop) => Math.abs(stop - strip!.scrollLeft));
   return distances.indexOf(Math.min(...distances));
 }
 
+let frame = 0;
+
+function stopSliding() {
+  cancelAnimationFrame(frame);
+  strip?.removeAttribute('data-moving');
+}
+
+/** Slides there as the phone did: off quickly, and a long time settling. */
 function slideTo(index: number) {
-  const all = screens();
-  const screen = all[Math.max(0, Math.min(index, all.length - 1))];
-  const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  strip!.scrollTo({ left: placeOf(screen), behavior: isCalm ? 'instant' : 'smooth' });
+  const all = stops();
+  const to = all[Math.max(0, Math.min(index, all.length - 1))];
+  const from = strip!.scrollLeft;
+  stopSliding();
+  if (isCalm.matches || Math.abs(to - from) < 1) return void (strip!.scrollLeft = to);
+
+  const duration = 750;
+  const start = performance.now();
+  strip!.setAttribute('data-moving', ''); // Snapping would fight it.
+  const move = (now: number) => {
+    const progress = Math.max(0, Math.min((now - start) / duration, 1));
+    strip!.scrollLeft = to - (to - from) * (1 - progress) ** 3.5;
+    if (progress < 1) frame = requestAnimationFrame(move);
+    else stopSliding();
+  };
+  frame = requestAnimationFrame(move);
 }
 
 /** Goes to the next or previous screen, or the other list of the pivot. */
@@ -57,9 +83,29 @@ document.addEventListener('keydown', (event) => {
   step(event.key === 'ArrowRight' ? 1 : -1);
 });
 
+// Nothing moves on its own once someone takes hold of it.
+strip?.addEventListener('wheel', stopSliding, { passive: true });
+strip?.addEventListener('touchstart', stopSliding, { passive: true });
+
+// The photos only go sideways, so an ordinary mouse wheel moves them too.
+if (hasColumns) {
+  strip!.addEventListener(
+    'wheel',
+    (event) => {
+      if (!isOn() || event.ctrlKey || event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      const text = (event.target as Element).closest('.photos-text');
+      if (text && text.scrollHeight > text.clientHeight + 1) return; // A long text scrolls itself.
+      event.preventDefault();
+      strip!.scrollLeft += event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 30 : 1);
+    },
+    { passive: false },
+  );
+}
+
 // The mouse drags the strip, as a finger does by itself.
 strip?.addEventListener('pointerdown', (start) => {
   if (!isOn() || start.pointerType !== 'mouse' || start.button !== 0) return;
+  stopSliding();
   const from = strip.scrollLeft;
   const index = nearest();
   let moved = 0;
@@ -69,6 +115,7 @@ strip?.addEventListener('pointerdown', (start) => {
     if (!strip.hasAttribute('data-dragging')) {
       if (Math.abs(moved) < 8) return;
       strip.setAttribute('data-dragging', '');
+      strip.setAttribute('data-moving', '');
       strip.setPointerCapture(start.pointerId);
       getSelection()?.removeAllRanges();
     }
@@ -86,9 +133,9 @@ strip?.addEventListener('pointerdown', (start) => {
     };
     addEventListener('click', ignore, { capture: true, once: true });
     setTimeout(() => removeEventListener('click', ignore, { capture: true }));
-    slideTo(Math.abs(moved) > 40 ? index + Math.sign(moved) : index);
-    // Snapping stays off until it has arrived, or it would jump there.
-    setTimeout(() => strip.removeAttribute('data-dragging'), 500);
+    strip.removeAttribute('data-dragging');
+    if (hasColumns) slideTo(nearest());
+    else slideTo(Math.abs(moved) > 40 ? index + Math.sign(moved) : index);
   };
   addEventListener('pointermove', drag);
   addEventListener('pointerup', drop);
