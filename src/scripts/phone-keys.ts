@@ -1,7 +1,7 @@
 /**
  * The keys of the Nokia: Up and Down move through what can be opened on the
  * screen and scroll past text, Select opens it, C goes back,
- * and # returns to the top.
+ * and # returns to the top. The mouse and the Tab key pick from the same rows.
  */
 const keys = document.querySelector<HTMLElement>('[data-phone-keys]');
 const lcd = document.querySelector<HTMLElement>('.page');
@@ -74,6 +74,23 @@ if (keys && lcd) {
     pick(step > 0 ? all[0] : all.at(-1));
     lcd!.scrollTop = step > 0 ? 0 : lcd!.scrollHeight;
   }
+
+  /** The mouse and the Tab key move the same highlight, which stays where they leave it. */
+  function pickFrom(target: EventTarget | null) {
+    // The keys are only there on the Nokia.
+    if (!(target instanceof Element) || getComputedStyle(keys!).display === 'none') return;
+    const all = items();
+    const inRow = target.closest('li');
+    const item = all.find((each) => each.contains(target)) ?? all.find((each) => inRow && row(each) === inRow);
+    if (item && item !== picked) pick(item);
+  }
+  // Not pointerover, which also fires when the keys scroll the rows under a still mouse.
+  lcd.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'mouse') pickFrom(event.target);
+  });
+  lcd.addEventListener('focusin', (event) => {
+    if ((event.target as Element).matches(':focus-visible')) pickFrom(event.target);
+  });
 
   const actions: Record<string, () => void> = {
     up: () => move(-1),
