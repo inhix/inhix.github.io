@@ -41,13 +41,14 @@ const tiles = news.map((item, place) => ({
   size: place < news.length - (news.length % 3) ? sizes[place % sizes.length] : 'across',
 }));
 
+/** In the same order as the list of apps in Windows Phone */
 const apps = [
   { app: 'about', label: 'About me', href: '/about/' },
   { app: 'blog', label: 'Blog', href: '/blog/' },
   { app: 'photos', label: 'My Photography', href: '/photography/' },
-  { app: 'themes', label: 'Themes' },
   ...contacts.map(({ id, label, href }) => ({ app: id, label, href })),
-].sort((a, b) => a.label.localeCompare(b.label));
+  { app: 'themes', label: 'Themes', href: undefined },
+];
 const email = contacts.find(({ id }) => id === 'email');
 const isProfile = (app: string) => ['github', 'linkedin', 'instagram'].includes(app);
 ---
