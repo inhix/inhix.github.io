@@ -4,6 +4,7 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  "preview_urls": false,
   "vars": {
     // Pages that may read and send comments, separated by spaces
     "SITE": "https://inhix.github.io",
@@ -15,7 +16,7 @@
       "binding": "DB",
       "database_name": "comments",
       // From "npx wrangler d1 create comments"
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "ebd8e220-9d13-407d-bf60-c600a7e8e51f"
     }
   ],
   // Counted by Cloudflare per visitor; nothing about them is stored here.
