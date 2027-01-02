@@ -495,6 +495,21 @@
       text-decoration: none;
     }
 
+    /* Featured posts come first, also for the Tab key where the browser can. */
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      reading-flow: flex-visual;
+    }
+
+    .post-list li[data-featured] {
+      order: -1;
+    }
+
+    .post-list li[data-featured] time::before {
+      content: 'Featured, ';
+    }
+
     .post-list a {
       color: inherit;
       text-decoration: none;
@@ -509,7 +524,8 @@
     .button:is(:hover, :focus-visible),
     .page:not(:has([data-picked])) .intro:not(:has(.button:is(:hover, :focus-visible), .social__link:is(:hover, :focus-visible))) .actions .button:first-child,
     .post-list li:is(:hover, :focus-within),
-    .page:not(:has([data-picked])) .post-list:not(:hover, :focus-within) li:first-child,
+    .page:not(:has([data-picked])) .post-list:not(:hover, :focus-within, :has([data-featured])) li:first-child,
+    .page:not(:has([data-picked])) .post-list:not(:hover, :focus-within) li[data-featured]:not([data-featured] ~ li),
     .post-list li:has([data-picked]),
     .blog-column__list li:is(:hover, :focus-within, :has([data-picked])),
     [data-picked]:not(.photo) {

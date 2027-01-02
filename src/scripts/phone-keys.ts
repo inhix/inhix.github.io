@@ -9,10 +9,16 @@ const lcd = document.querySelector<HTMLElement>('.page');
 if (keys && lcd) {
   let picked: HTMLElement | undefined;
 
-  const items = () =>
-    [...lcd.querySelectorAll<HTMLElement>('a[href], button')].filter(
+  /** In the order on the screen, where featured posts come first */
+  const items = () => {
+    const all = [...lcd.querySelectorAll<HTMLElement>('a[href], button')].filter(
       (item) => item.getClientRects().length && !item.closest('dialog'),
     );
+    const isPost = (item: HTMLElement) => item.matches('.post-list a');
+    const top = (item: HTMLElement) => item.getBoundingClientRect().top;
+    const posts = all.filter(isPost).sort((a, b) => top(a) - top(b));
+    return all.map((item) => (isPost(item) ? posts.shift()! : item));
+  };
 
   /** The row that stands out before any key is pressed */
   const first = () => items().find((item) => item.matches('.actions a, .post-list a, .album'));
