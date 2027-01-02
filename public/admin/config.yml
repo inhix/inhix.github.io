@@ -93,3 +93,46 @@ singletons:
     file: /src/data/photography.json
     fields:
       - { name: intro, label: Text above the projects, widget: text, required: false }
+
+  - name: about
+    label: About me (resume)
+    icon: badge
+    file: /src/data/about.json
+    fields:
+      - { name: tagline, label: Sentence under the greeting, hint: On the home page. }
+      - { name: bio, label: Short bio, widget: text }
+      - name: experience
+        label: Experience
+        label_singular: job
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{label}}: {{what}}'
+        hint: Newest first. Some themes show the first two on the home page.
+        fields:
+          - { name: label, label: Years, hint: Such as 2024 – now }
+          - { name: what, label: Role and company, hint: 'Such as Designer, Example Ltd' }
+          - { name: detail, label: Description, widget: text, required: false, hint: What you did there and what came of it. You can use several lines. }
+      - name: education
+        label: Education
+        label_singular: school
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{label}}: {{what}}'
+        hint: Newest first.
+        fields:
+          - { name: label, label: Years, hint: Such as 2018 – 2022 }
+          - { name: what, label: Degree and school, hint: 'Such as BA Design, Example University' }
+          - { name: detail, label: Description, widget: text, required: false, hint: What you did there and what came of it. You can use several lines. }
+      - name: details
+        label: Details
+        label_singular: detail
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{label}}: {{what}}'
+        hint: Everyone can see this. Think twice before adding a phone number or home address.
+        fields:
+          - { name: label, label: Name, hint: 'Such as Skills, Languages or Contact' }
+          - { name: what, label: Text, hint: 'Such as English, German' }

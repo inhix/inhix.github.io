@@ -8,7 +8,7 @@ import PostList from '../components/PostList.astro';
 import StartScreen from '../components/StartScreen.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import Wallpapers from '../components/Wallpapers.astro';
-import { bio, details, experience } from '../data/about';
+import { bio, details, experience, tagline } from '../data/about';
 ---
 
 <Base title="Arsenii Tkachenko" description="Blog, photography and background of Arsenii Tkachenko." home>
@@ -16,7 +16,7 @@ import { bio, details, experience } from '../data/about';
     <div class="intro__text">
       <div class="greeting">
         <h1>Hi, I'm Arsenii.</h1>
-        <p class="lede">Placeholder: one sentence about who you are and what you do.</p>
+        <p class="lede">{tagline}</p>
       </div>
       <nav class="actions" aria-label="Sections">
         <a class="button" href="/about/">About me</a>
@@ -26,17 +26,23 @@ import { bio, details, experience } from '../data/about';
       <!-- For themes with a busier home page, in place of the sentence above. -->
       <div class="intro__about cv">
         <p>{bio}</p>
-        <section class="cv__section">
-          <h2>Experience</h2>
-          <EntryList entries={experience.slice(0, 2)} />
-        </section>
+        {experience.length > 0 && (
+          <section class="cv__section">
+            <h2>Experience</h2>
+            <EntryList entries={experience.slice(0, 2)} />
+          </section>
+        )}
         <a class="button" href="/about/">More about me</a>
       </div>
     </div>
     <aside class="intro__details">
       <Analyser />
-      <h2>Details</h2>
-      <EntryList entries={details} />
+      {details.length > 0 && (
+        <>
+          <h2>Details</h2>
+          <EntryList entries={details} />
+        </>
+      )}
     </aside>
     <SocialLinks />
     <!-- Opens the theme list, in themes that show the switcher as an app. -->

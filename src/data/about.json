@@ -1,0 +1,40 @@
+{
+  "tagline": "Placeholder: one sentence about who you are and what you do.",
+  "bio": "Placeholder: a short bio. Who you are, what you do, and the kind of work you're looking for.",
+  "experience": [
+    {
+      "label": "Year – now",
+      "what": "Role, company",
+      "detail": "What you did there and what came of it."
+    },
+    {
+      "label": "Year – year",
+      "what": "Role, company",
+      "detail": "What you did there and what came of it."
+    }
+  ],
+  "education": [
+    {
+      "label": "Year – year",
+      "what": "Degree, school"
+    }
+  ],
+  "details": [
+    {
+      "label": "Based in",
+      "what": "City"
+    },
+    {
+      "label": "Skills",
+      "what": "Skill, skill, skill"
+    },
+    {
+      "label": "Languages",
+      "what": "Language, language"
+    },
+    {
+      "label": "Contact",
+      "what": "Email address"
+    }
+  ]
+}
