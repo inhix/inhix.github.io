@@ -141,18 +141,25 @@ strip?.addEventListener('pointerdown', (start) => {
   stopSliding();
   const from = strip.scrollLeft;
   const index = nearest();
+  /** Start also goes up and down. */
+  const list = (start.target as Element).closest<HTMLElement>('.start__page');
+  const fromTop = list?.scrollTop ?? 0;
+  let isVertical = false;
   let moved = 0;
 
   const drag = (event: PointerEvent) => {
     moved = start.clientX - event.clientX;
     if (!strip.hasAttribute('data-dragging')) {
-      if (Math.abs(moved) < 8) return;
+      const up = Math.abs(start.clientY - event.clientY);
+      if (Math.max(Math.abs(moved), up) < 8) return;
+      isVertical = list !== null && up > Math.abs(moved);
       strip.setAttribute('data-dragging', '');
       strip.setAttribute('data-moving', '');
       strip.setPointerCapture(start.pointerId);
       getSelection()?.removeAllRanges();
     }
-    strip.scrollLeft = from + moved;
+    if (isVertical) list!.scrollTop = fromTop + start.clientY - event.clientY;
+    else strip.scrollLeft = from + moved;
   };
   const drop = () => {
     removeEventListener('pointermove', drag);
@@ -167,7 +174,8 @@ strip?.addEventListener('pointerdown', (start) => {
     addEventListener('click', ignore, { capture: true, once: true });
     setTimeout(() => removeEventListener('click', ignore, { capture: true }));
     strip.removeAttribute('data-dragging');
-    if (hasColumns) slideTo(nearest());
+    if (isVertical) strip.removeAttribute('data-moving');
+    else if (hasColumns) slideTo(nearest());
     else slideTo(Math.abs(moved) > 40 ? index + Math.sign(moved) : index);
   };
   addEventListener('pointermove', drag);

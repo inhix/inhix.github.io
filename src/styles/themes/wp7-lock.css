@@ -275,7 +275,9 @@
   }
 
   /* Where the phone is drawn: volume in two halves, power and camera, which go in when pressed */
-  @media (min-width: 48rem) and (min-height: 46rem) {
+  @media
+    (min-width: 48rem) and (min-height: 43rem),
+    (min-width: 22.5rem) and (max-width: 47.99rem) and (min-height: 39rem) and (orientation: portrait) {
     [data-theme='wp7'] {
       .phone-button {
         position: absolute;
@@ -285,6 +287,9 @@
         padding: 0;
         border: 0;
         background: none;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+        touch-action: manipulation;
       }
 
       .phone-button::before {

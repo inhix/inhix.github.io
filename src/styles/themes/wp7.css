@@ -2,7 +2,7 @@
  * Windows Phone 7: flat tiles, one colour on black, and thin type so large
  * that it runs off the screen. The home page is Start with the list of apps
  * beside it, the blog a pivot, About me a panorama and the photos the Pictures
- * hub. Where there is room, a cyan Nokia Lumia 900 is drawn around it.
+ * hub. Where there is room, a green Nokia Lumia 900 is drawn around it.
  *
  * --u is a pixel of the real screen, which was 480 wide and 800 tall.
  */
@@ -325,7 +325,9 @@
 
     .start {
       position: relative;
+      align-self: stretch; /* No taller than the screen, so each page scrolls */
       display: flex;
+      min-height: 0;
       overflow: auto hidden;
       overscroll-behavior: contain;
       scroll-snap-type: x mandatory;
@@ -1132,7 +1134,9 @@
    * Phone 7, and the shape of the Lumia 800. Measured in pixels of its screen,
    * the real one is 585 wide and 1091 tall.
    */
-  @media (min-width: 48rem) and (min-height: 46rem) {
+  @media
+    (min-width: 48rem) and (min-height: 43rem),
+    (min-width: 22.5rem) and (max-width: 47.99rem) and (min-height: 39rem) and (orientation: portrait) {
     [data-theme='wp7'] {
       /* Leaves a line below the phone for the links. */
       --u: calc(min(100dvh - 4rem, 60rem) / 1091);
@@ -1209,6 +1213,37 @@
       :is(.home-button, .wp-buttons)::before {
         width: calc(32 * var(--u));
         height: calc(32 * var(--u));
+      }
+    }
+  }
+
+  /*
+   * On a large phone it fills the width, or the height between the browser's
+   * bars, and leaves a row below it for the links.
+   */
+  @media (min-width: 22.5rem) and (max-width: 47.99rem) and (min-height: 39rem) and (orientation: portrait) {
+    [data-theme='wp7'] {
+      --row: 2.25rem;
+      --u: min((100vw - 0.5rem) / 599, (100svh - 0.5rem - var(--row)) / 1091);
+      box-sizing: border-box;
+      /* Sized for when the browser's bars show, so it stays the same without them */
+      height: 100svh;
+      padding-bottom: var(--row);
+
+      .site-footer {
+        /* As wide as the phone, not as its screen */
+        inset: calc(100% + 2px) calc(-52 * var(--u)) auto;
+        gap: 0.5rem;
+      }
+
+      .site-footer .social {
+        flex-wrap: nowrap;
+      }
+
+      /* Large enough for a finger, in one row */
+      .site-footer .social__link {
+        width: 2.75rem;
+        height: var(--row);
       }
     }
   }

@@ -1675,11 +1675,11 @@
         --from: -60% -140%;
       }
 
-      .social__link--instagram {
+      .mail-app {
         --from: 60% -140%;
       }
 
-      .mail-app {
+      .social__link--instagram {
         --from: 150% -90%;
       }
 

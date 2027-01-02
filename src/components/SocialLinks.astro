@@ -1,16 +1,30 @@
 ---
 /** Icons and names of the profiles. Themes decide how much of each to show. */
-import { social } from '../data/social';
+import { contacts, social } from '../data/social';
 import SocialIcon from './SocialIcon.astro';
+
+interface Props {
+  /** Adds the email address, which is an app in the phone themes. */
+  withEmail?: boolean;
+}
+
+const { withEmail = false } = Astro.props;
 ---
 
 <nav class="social" aria-label="Social profiles">
   {
-    social.map(({ id, label, href }) => (
-      <a class={`social__link social__link--${id}`} href={href} target="_blank" rel="me noopener">
-        <SocialIcon id={id} />
-        <span class="social__name">{label}</span>
-      </a>
-    ))
+    (withEmail ? contacts : social).map(({ id, label, href }) =>
+      id === 'email' ? (
+        <a class="mail-app" href={href}>
+          <SocialIcon id={id} />
+          {label}
+        </a>
+      ) : (
+        <a class={`social__link social__link--${id}`} href={href} target="_blank" rel="me noopener">
+          <SocialIcon id={id} />
+          <span class="social__name">{label}</span>
+        </a>
+      ),
+    )
   }
 </nav>

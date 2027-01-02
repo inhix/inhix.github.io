@@ -6,7 +6,6 @@ import Panel from '../components/Panel.astro';
 import AlbumGrid from '../components/AlbumGrid.astro';
 import PostList from '../components/PostList.astro';
 import StartScreen from '../components/StartScreen.astro';
-import SocialIcon from '../components/SocialIcon.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import Wallpapers from '../components/Wallpapers.astro';
 import { bio, details, experience, tagline } from '../data/about';
@@ -46,14 +45,7 @@ import { site } from '../data/site';
         </>
       )}
     </aside>
-    <SocialLinks />
-    <!-- An app in the phone themes -->
-    {site.email && (
-      <a class="mail-app" href={`mailto:${site.email}`}>
-        <SocialIcon id="email" />
-        Email me
-      </a>
-    )}
+    <SocialLinks withEmail />
     <!-- Opens the theme list, in themes that show the switcher as an app. -->
     <button
       class="theme-app"

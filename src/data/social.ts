@@ -15,3 +15,9 @@ export const social = networks.flatMap(({ id, label, url }) => {
   const name = userName(site[id]);
   return name ? [{ id, label, name, href: url.replace('*', encodeURI(decodeURI(name))) }] : [];
 });
+
+const email = site.email ? [{ id: 'email' as const, label: 'Email me', href: `mailto:${site.email}` }] : [];
+const isLast = ({ id }: { id: string }) => id === 'instagram';
+
+/** The same with the email address before Instagram, for the home page of the phone themes */
+export const contacts = [...social.filter((link) => !isLast(link)), ...email, ...social.filter(isLast)];

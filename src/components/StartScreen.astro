@@ -5,7 +5,7 @@
  */
 import { albums } from '../data/photos';
 import { site } from '../data/site';
-import { social } from '../data/social';
+import { contacts } from '../data/social';
 import { getPosts } from '../lib/posts';
 import Photo from './Photo.astro';
 import SocialIcon from './SocialIcon.astro';
@@ -76,23 +76,15 @@ const pages = [
         </button>
       </li>
       {
-        social.map(({ id, label, href }) => (
+        contacts.map(({ id, label, href }) => (
           <li>
-            <a class="tile" href={href} target="_blank" rel="me noopener">
+            <a class="tile" href={href} {...(id !== 'email' && { target: '_blank', rel: 'me noopener' })}>
               <SocialIcon id={id} />
               <span class="tile__name">{label}</span>
             </a>
           </li>
         ))
       }
-      {site.email && (
-        <li>
-          <a class="tile" href={`mailto:${site.email}`}>
-            <SocialIcon id="email" />
-            <span class="tile__name">Email me</span>
-          </a>
-        </li>
-      )}
     </ul>
   </section>
   <button class="start__arrow" type="button" aria-label="All apps" data-start-arrow></button>
@@ -109,23 +101,15 @@ const pages = [
         ))
       }
       {
-        social.map(({ id, label, href }) => (
+        contacts.map(({ id, label, href }) => (
           <li>
-            <a href={href} target="_blank" rel="me noopener">
+            <a href={href} {...(id !== 'email' && { target: '_blank', rel: 'me noopener' })}>
               <SocialIcon id={id} />
               {label}
             </a>
           </li>
         ))
       }
-      {site.email && (
-        <li>
-          <a href={`mailto:${site.email}`}>
-            <SocialIcon id="email" />
-            Email me
-          </a>
-        </li>
-      )}
       <li>
         <button type="button" data-theme-app aria-haspopup="listbox" aria-expanded="false" aria-controls="theme-list">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d={icons.themes} /></svg>
