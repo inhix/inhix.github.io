@@ -521,13 +521,16 @@
       inset: 0;
     }
 
-    .button:is(:hover, :focus-visible),
-    .page:not(:has([data-picked])) .intro:not(:has(.button:is(:hover, :focus-visible), :is(.social__link, .mail-app):is(:hover, :focus-visible))) .actions .button:first-child,
-    .post-list li:is(:hover, :focus-within),
-    .page:not(:has([data-picked])) .post-list:not(:hover, :focus-within, :has([data-featured])) li:first-child,
-    .page:not(:has([data-picked])) .post-list:not(:hover, :focus-within) li[data-featured]:not([data-featured] ~ li),
+    /*
+     * One row is dark at a time: the first, until the keys, the mouse or the
+     * Tab key pick another. The script of the keys marks that one.
+     */
+    .page:not(:has([data-picked])) .actions .button:first-child,
+    .page:not(:has([data-picked])) .post-list:not(:has([data-featured])) li:first-child,
+    .page:not(:has([data-picked])) .post-list li[data-featured]:not([data-featured] ~ li),
+    .page:not(:has([data-picked])) .album-grid li:first-child .album,
     .post-list li:has([data-picked]),
-    .blog-column__list li:is(:hover, :focus-within, :has([data-picked])),
+    .blog-column__list li:has([data-picked]),
     [data-picked]:not(.photo) {
       outline: 0;
       background: var(--ink);
@@ -703,13 +706,6 @@
 
     .album__count {
       font-size: 1.1875rem;
-    }
-
-    .album:is(:hover, :focus-visible),
-    .page:not(:has([data-picked])) .album-grid:not(:hover, :focus-within) li:first-child .album {
-      outline: 0;
-      background: var(--ink);
-      color: var(--lcd);
     }
 
     /* The photo viewer fills the phone's screen, which the script measures. */
@@ -890,12 +886,6 @@
     .intro :is(.social__link, .mail-app) {
       gap: 0.625rem;
       padding: 0.5rem;
-    }
-
-    .intro :is(.social__link, .mail-app):is(:hover, :focus-visible) {
-      outline: 0;
-      background: var(--ink);
-      color: var(--lcd);
     }
 
     .intro .social__icon {
