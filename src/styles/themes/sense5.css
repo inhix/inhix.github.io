@@ -967,9 +967,14 @@
     }
 
     /* The blog, with its two lists as tabs: the open one is in the middle */
+    /* Also a short list fills the page, so it can be swiped anywhere. */
+    .page:has(.view-switch) {
+      place-items: stretch;
+      align-content: stretch;
+    }
+
     .panel:has(.view-switch) {
       position: relative;
-      min-height: 100%;
       touch-action: pan-y pinch-zoom;
       user-select: none;
       -webkit-user-select: none;
