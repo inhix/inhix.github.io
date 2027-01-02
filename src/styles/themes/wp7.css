@@ -654,8 +654,16 @@
       animation: wp7-slide 0.65s cubic-bezier(0.2, 0.75, 0.2, 1);
     }
 
-    .post-list li + li {
-      margin-top: 1.5rem;
+    /* Featured posts come first, also for the Tab key where the browser can. */
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      reading-flow: flex-visual;
+    }
+
+    .post-list li[data-featured] {
+      order: -1;
     }
 
     .post-list__title,
