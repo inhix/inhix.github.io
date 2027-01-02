@@ -476,10 +476,12 @@
     }
 
     /* Round arrows, each in the strip beside the tiles or the apps */
+    /* One arrow for both: it lies in the gap between them, and turns on the way. */
     .start__arrow {
       position: absolute;
+      z-index: 1;
       top: calc(36 * var(--u));
-      right: 0;
+      left: calc(100% - 98 * var(--u));
       display: grid;
       place-items: center;
       width: calc(98 * var(--u));
@@ -495,20 +497,21 @@
       width: calc(46 * var(--u));
       height: calc(46 * var(--u));
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46' fill='none' stroke='%23fff' stroke-width='3'%3E%3Ccircle cx='23' cy='23' r='21'/%3E%3Cpath d='M11 23h23M24 13l10 10-10 10'/%3E%3C/svg%3E") center / contain no-repeat;
-    }
-
-    .start__arrow--back {
-      right: auto;
-      left: 0;
-      rotate: 180deg;
+      rotate: calc(var(--turn, 0) * -180deg);
     }
 
     .start__arrow:active::before {
       opacity: 0.5;
     }
 
+    /* Shares the gap next to the tiles, which a finger there still scrolls. */
     .start__apps {
+      margin-left: calc(-98 * var(--u));
       padding: calc(36 * var(--u)) var(--edge) 2rem calc(98 * var(--u));
+    }
+
+    .start:not([data-at-apps]) .start__apps {
+      pointer-events: none;
     }
 
     .app-list li + li {

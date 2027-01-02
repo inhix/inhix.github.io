@@ -85,10 +85,9 @@ const pages = [
         ))
       }
     </ul>
-    <button class="start__arrow" type="button" aria-label="All apps" data-start-step="1"></button>
   </section>
+  <button class="start__arrow" type="button" aria-label="All apps" data-start-arrow></button>
   <section class="start__page start__apps" aria-label="All apps">
-    <button class="start__arrow start__arrow--back" type="button" aria-label="Start" data-start-step="-1"></button>
     <ul class="app-list">
       {
         pages.map(({ icon, label, href }) => (

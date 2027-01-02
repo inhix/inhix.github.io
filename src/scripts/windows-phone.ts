@@ -17,7 +17,7 @@ const isCalm = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** How far the strip is scrolled at each place where it can stop */
 function stops() {
-  const parts = strip!.querySelectorAll<HTMLElement>(hasColumns ? '.photos-text, li' : ':scope > *');
+  const parts = strip!.querySelectorAll<HTMLElement>(hasColumns ? '.photos-text, li' : ':scope > :not(button)');
   const lefts = [...parts].filter((part) => part.offsetWidth > 1).map((part) => part.offsetLeft);
   const end = strip!.scrollWidth - strip!.clientWidth;
   return [...new Set(lefts.map((left) => Math.min(left - lefts[0], end)))];
@@ -91,8 +91,20 @@ document.querySelector('[data-home-button]')?.addEventListener('click', (event) 
   slideTo(0);
 });
 
-for (const button of document.querySelectorAll<HTMLElement>('[data-start-step]')) {
-  button.addEventListener('click', () => step(Number(button.dataset.startStep) as -1 | 1));
+/** The arrow between the tiles and the apps points to the one that is out of sight. */
+const arrow = document.querySelector<HTMLElement>('[data-start-arrow]');
+if (arrow && strip) {
+  const turn = () => {
+    const way = strip.scrollWidth - strip.clientWidth;
+    const progress = way > 0 ? Math.max(0, Math.min(strip.scrollLeft / way, 1)) : 0;
+    const atApps = progress > 0.5;
+    arrow.style.setProperty('--turn', String(progress));
+    arrow.ariaLabel = atApps ? 'Start' : 'All apps';
+    strip.toggleAttribute('data-at-apps', atApps);
+  };
+  strip.addEventListener('scroll', turn, { passive: true });
+  arrow.addEventListener('click', () => step(strip.hasAttribute('data-at-apps') ? -1 : 1));
+  turn();
 }
 
 document.addEventListener('keydown', (event) => {
