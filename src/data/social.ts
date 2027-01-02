@@ -1,9 +1,10 @@
 import { site } from './site';
 
+/** In the order that every theme shows them */
 const networks = [
-  { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/*/' },
   { id: 'github', label: 'GitHub', url: 'https://github.com/*' },
   { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/*/' },
+  { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/*/' },
 ] as const;
 
 /** From "name", "@name" or the whole address of the profile */

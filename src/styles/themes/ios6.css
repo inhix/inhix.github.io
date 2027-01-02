@@ -1659,15 +1659,15 @@
         animation: ios6-fly 0.38s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
       }
 
-      .social__link--instagram {
+      .social__link--github {
         --from: -150% -90%;
       }
 
-      .social__link--github {
+      .social__link--linkedin {
         --from: -60% -140%;
       }
 
-      .social__link--linkedin {
+      .social__link--instagram {
         --from: 60% -140%;
       }
 
