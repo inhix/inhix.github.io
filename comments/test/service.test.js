@@ -54,7 +54,7 @@ function browser() {
   return {
     call,
     list: (post = 'first-post') => call('GET', `/comments?post=${post}`),
-    say: (body, name, post = 'first-post') => call('POST', '/comments', { post, name, body, token: 'test' }),
+    say: (body, name, post = 'first-post', parent) => call('POST', '/comments', { post, name, body, parent, token: 'test' }),
   };
 }
 
@@ -157,4 +157,75 @@ test('the private page stays private', async () => {
   for (let i = 0; i < 7; i++) tries.push((await form('/admin/login', { key: 'guess' }, { 'CF-Connecting-IP': '198.51.100.2' })).status);
   assert.equal(tries[0], 403);
   assert.equal(tries.at(-1), 429);
+});
+
+/** Each comment with its replies, as text */
+const tree = (comments, parent = null) =>
+  comments.filter((comment) => comment.parent === parent).map(({ id, body, gone }) => [gone ?? body, ...tree(comments, id)]);
+
+test('replies keep their thread, whatever happens above them', async () => {
+  const [ada, ben, guest, me] = [browser(), browser(), browser(), await signIn()];
+  const post = 'threads';
+  const top = await ada.say('Top', 'Ada', post);
+  assert.equal((await ben.say('Too early', 'Ben', post, top.id)).status, 404);
+  await me.act('trust', { id: top.id });
+  assert.equal((await ben.say('Elsewhere', 'Ben', 'another-post', top.id)).status, 404);
+  assert.equal((await ben.say('Nowhere', 'Ben', post, '1 OR 1')).status, 404);
+
+  const reply = await ben.say('Reply', 'Ben', post, top.id);
+  assert.deepEqual(tree((await guest.list(post)).comments), [['Top']]);
+  assert.deepEqual(tree((await ben.list(post)).comments), [['Top', ['Reply']]]);
+  assert.match(await me.read(), /<blockquote>Ada: Top<\/blockquote>/);
+  await me.act('trust', { id: reply.id });
+  const deep = await ada.say('Deep', undefined, post, reply.id);
+  assert.deepEqual(tree((await guest.list(post)).comments), [['Top', ['Reply', ['Deep']]]]);
+
+  // Changed and waiting again
+  await me.act('distrust', { id: reply.id });
+  await ben.call('PATCH', `/comments/${reply.id}`, { body: 'Changed' });
+  assert.deepEqual(tree((await guest.list(post)).comments), [['Top', ['waiting', ['Deep']]]]);
+  assert.ok(!JSON.stringify(await guest.list(post)).includes('Changed'));
+
+  // Deleted ones leave an empty place, until the last reply goes.
+  await ben.call('DELETE', `/comments/${reply.id}`);
+  await ada.call('DELETE', `/comments/${top.id}`);
+  const left = (await guest.list(post)).comments;
+  assert.deepEqual(tree(left), [['deleted', ['deleted', ['Deep']]]]);
+  assert.ok(!('name' in left[0]) && !('body' in left[0]));
+  assert.equal((await ben.list(post)).name, null);
+  assert.equal((await ada.call('PATCH', `/comments/${top.id}`, { body: 'Back' })).status, 404);
+  assert.equal((await guest.say('Hi', 'Cleo', post, top.id)).status, 404);
+  await ada.call('DELETE', `/comments/${deep.id}`);
+  assert.deepEqual((await guest.list(post)).comments, []);
+});
+
+test('only the author can write as the author', async () => {
+  const [mira, guest, me] = [browser(), browser(), await signIn()];
+  const post = 'as-author';
+  const pass = /#author=(\d+\.[0-9a-f]{64})"/.exec(await me.read())[1];
+  const write = (method, path, data) => guest.call(method, path, data, { 'Author-Pass': pass });
+
+  const question = await mira.say('A question', 'Mira Q', post);
+  await me.act('answer', { id: question.id, body: 'From the private page' });
+  const answer = await write('POST', '/comments', { post, body: 'From the site', parent: question.id });
+  assert.deepEqual([answer.status, answer.waiting], [201, false]);
+  const { comments } = await mira.list(post);
+  assert.deepEqual(tree(comments), [['A question', ['From the private page'], ['From the site']]]);
+  assert.deepEqual(comments.map(({ author, mine }) => [author, mine]), [[false, true], [true, false], [true, false]]);
+  const own = await write('GET', `/comments?post=${post}`);
+  assert.deepEqual([own.author, own.name, ...own.comments.map(({ mine }) => mine)], [true, 'Arsenii Tkachenko', false, true, true]);
+
+  // The pass is good for the author's own comments only, and not for the private page.
+  assert.equal((await write('PATCH', `/comments/${answer.id}`, { body: 'Changed' })).waiting, false);
+  assert.equal((await write('DELETE', `/comments/${question.id}`)).status, 404);
+  assert.equal((await mira.call('DELETE', `/comments/${answer.id}`)).status, 404);
+  const [until, signature] = pass.split('.');
+  assert.ok(!(await fetch(`${base}/admin`, { headers: { Cookie: `__Host-admin=${pass}` } }).then((r) => r.text())).includes('A question'));
+  const forger = browser();
+  const forge = (method, path, data, value) => forger.call(method, path, data, { 'Author-Pass': value });
+  for (const wrong of [`${until}.${'0'.repeat(64)}`, `${Number(until) + 1}.${signature}`, `1.${signature}`, 'x']) {
+    assert.equal((await forge('POST', '/comments', { post, body: 'Fake' }, wrong)).status, 400, wrong);
+    assert.equal((await forge('DELETE', `/comments/${answer.id}`, undefined, wrong)).status, 403, wrong);
+  }
+  assert.equal((await write('DELETE', `/comments/${answer.id}`)).status, 200);
 });

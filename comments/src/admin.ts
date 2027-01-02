@@ -1,5 +1,7 @@
 /** The private page where comments are approved, answered and deleted. */
+import { makePass } from './author.ts';
 import { isSame, sign } from './crypto.ts';
+import { deleteComment } from './delete.ts';
 import type { Env } from './env.ts';
 import { cleanBody, maxBody } from './text.ts';
 
@@ -29,6 +31,9 @@ interface Row {
   edited: number | null;
   name: string | null;
   trusted: number | null;
+  /** What it answers */
+  above: string | null;
+  above_name: string | null;
 }
 
 export async function admin(request: Request, env: Env) {
@@ -72,24 +77,29 @@ async function act(path: string, form: FormData, env: Env) {
     await env.DB.prepare('UPDATE readers SET trusted = 0 WHERE id = (SELECT reader_id FROM comments WHERE id = ?)').bind(id).run();
   }
   if (path === '/admin/delete') {
-    await env.DB.batch([
-      env.DB.prepare('DELETE FROM comments WHERE id = ?').bind(id),
-      env.DB.prepare('DELETE FROM readers WHERE id NOT IN (SELECT reader_id FROM comments WHERE reader_id IS NOT NULL)'),
-    ]);
+    await deleteComment(env, id);
   }
   const body = path === '/admin/answer' && cleanBody(form.get('body'));
   if (body) {
-    await env.DB.prepare('INSERT INTO comments (post, body, approved, created) SELECT post, ?, 1, ? FROM comments WHERE id = ?')
-      .bind(body, Date.now(), id).run();
+    // Nobody could tell what the answer is about while the comment still waits.
+    await env.DB.batch([
+      env.DB.prepare('UPDATE comments SET approved = 1 WHERE id = ?').bind(id),
+      env.DB.prepare('INSERT INTO comments (post, parent_id, body, approved, created) SELECT post, id, ?, 1, ? FROM comments WHERE id = ? AND deleted = 0')
+        .bind(body, Date.now(), id),
+    ]);
   }
 }
 
 async function overview(env: Env) {
-  const select = `SELECT comments.id, post, body, approved, created, edited, name, trusted
-    FROM comments LEFT JOIN readers ON readers.id = reader_id`;
+  const select = `SELECT comments.id, comments.post, comments.body, comments.approved, comments.created, comments.edited,
+      readers.name, readers.trusted, above.body AS above, above_readers.name AS above_name
+    FROM comments LEFT JOIN readers ON readers.id = comments.reader_id
+    LEFT JOIN comments AS above ON above.id = comments.parent_id AND above.deleted = 0
+    LEFT JOIN readers AS above_readers ON above_readers.id = above.reader_id
+    WHERE comments.deleted = 0`;
   const [waiting, public_] = await env.DB.batch<Row>([
-    env.DB.prepare(`${select} WHERE approved = 0 ORDER BY created LIMIT 200`),
-    env.DB.prepare(`${select} WHERE approved = 1 ORDER BY created DESC LIMIT 200`),
+    env.DB.prepare(`${select} AND comments.approved = 0 ORDER BY comments.created LIMIT 200`),
+    env.DB.prepare(`${select} AND comments.approved = 1 ORDER BY comments.created DESC LIMIT 200`),
   ]);
   const site = env.SITE.split(' ')[0];
   const show = (row: Row) => html`<article>
@@ -98,6 +108,7 @@ async function overview(env: Env) {
       · <a href="${site}/blog/${row.post}/">${row.post}</a>
       · ${new Date(row.created).toISOString().slice(0, 16).replace('T', ' ')} UTC${row.edited && ', edited'}
     </header>
+    ${row.above !== null && html`<blockquote>${row.above_name ?? env.AUTHOR}: ${row.above.slice(0, 200)}${row.above.length > 200 && '…'}</blockquote>`}
     <p>${row.body}</p>
     <form method="post">
       <input type="hidden" name="id" value="${row.id}">
@@ -107,7 +118,7 @@ async function overview(env: Env) {
       <button formaction="/admin/delete">Delete</button>
     </form>
     <details>
-      <summary>Answer as ${env.AUTHOR}</summary>
+      <summary>${!row.approved && 'Approve and '}${row.approved ? 'Answer' : 'answer'} as ${env.AUTHOR}</summary>
       <form method="post" action="/admin/answer">
         <input type="hidden" name="id" value="${row.id}">
         <textarea name="body" aria-label="Answer" rows="3" maxlength="${maxBody}" required></textarea>
@@ -119,6 +130,7 @@ async function overview(env: Env) {
   return page('Comments', html`
     <form class="out" method="post" action="/admin/logout"><button>Sign out</button></form>
     <h1>Comments</h1>
+    <p><a href="${site}/blog/#author=${await makePass(env)}">Write on the site as ${env.AUTHOR}</a>: opens the blog, where this browser can then write and answer as you.</p>
     <h2>Waiting for you</h2>${rows(waiting)}
     <h2>Public</h2>${rows(public_)}`);
 }
@@ -144,6 +156,7 @@ const page = (title: string, content: Html, status = 200) => new Response(html`<
   body { max-width: 42rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; color-scheme: light dark; }
   h2 { margin-top: 2.5rem; }
   article { padding: 1rem 0; border-top: 1px solid #8886; }
+  blockquote { margin: 0.5rem 0; padding-left: 0.75rem; border-left: 3px solid #8886; opacity: 0.75; overflow-wrap: anywhere; }
   article p { white-space: pre-wrap; overflow-wrap: anywhere; }
   button, input, textarea { padding: 0.5rem 0.75rem; font: inherit; }
   textarea { display: block; box-sizing: border-box; width: 100%; margin: 0.5rem 0; }

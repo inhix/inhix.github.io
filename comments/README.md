@@ -8,6 +8,10 @@ database. The site itself is only files and can't store anything.
   hash of it.
 - Comments are public once approved at `/admin`. Edited ones wait again, unless
   the reader is always allowed.
+- Comments can answer others. A deleted one that has replies leaves an empty
+  place, without its text or writer.
+- The author writes on the site too: a link on the private page puts a pass
+  into the browser. It lasts 180 days, and a new `ADMIN_KEY` ends it.
 - Cloudflare Turnstile checks for bots when a comment is sent.
 
 Until `src/comments.ts` in the site has the address of the service, posts have
@@ -37,5 +41,7 @@ tests, `npm run check` checks the types.
 7. `npx wrangler secret put ADMIN_KEY`, with a long random password
 8. Put the address of the service and the widget's site key into
    `src/comments.ts` in the site, and publish it.
+
+For a later version, run step 3 and then step 5, before the site is published.
 
 Secrets never belong in this repository; it is public.
