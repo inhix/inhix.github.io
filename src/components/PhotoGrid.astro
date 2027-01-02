@@ -11,15 +11,19 @@ const { photos } = Astro.props;
 
 <ul class="photo-grid">
   {
-    photos.map(({ name, description, ...picture }) => (
-      <li>
+    photos.map(({ name, isUntitled, size, description, ...picture }) => (
+      <li data-size={size} style={`--ratio: ${picture.width / picture.height}`}>
         <figure>
           <button class="photo" type="button" data-photo={name} data-description={description}>
             <Photo {...picture} label={name} />
           </button>
-          <figcaption>{name}</figcaption>
+          <figcaption data-untitled={isUntitled || undefined}>{name}</figcaption>
         </figure>
       </li>
     ))
   }
 </ul>
+
+<script>
+  import '../scripts/sharp-photos';
+</script>

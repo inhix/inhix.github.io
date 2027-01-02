@@ -11,7 +11,7 @@ import Photo from './Photo.astro';
 import SocialIcon from './SocialIcon.astro';
 
 const posts = await getPosts();
-const covers = albums.slice(0, 3).map(({ photos: [{ name: _, description: __, ...cover }] }) => cover);
+const covers = albums.slice(0, 3).map(({ photos: [{ thumbnail, full, width, height }] }) => ({ thumbnail, full, width, height }));
 
 const icons = {
   about: 'M24 6a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 42c0-9 6-15 16-15s16 6 16 15z',

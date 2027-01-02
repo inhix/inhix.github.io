@@ -28,6 +28,8 @@ const projects = defineCollection({
     description: z.string().optional(),
     /** Lowest first. */
     order: z.number().default(0),
+    /** How many photos each row has in Modern; see arrange in data/photos.ts. */
+    rows: z.union([z.string(), z.number()]).nullish(),
     /** The first photo is the cover. */
     photos: z
       .array(z.object({ src: image(), title: z.string().optional(), description: z.string().optional() }))

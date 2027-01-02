@@ -7,11 +7,11 @@ import Photo from './Photo.astro';
 <ul class="album-grid">
   {
     albums.map(({ id, name, photos }) => {
-      const { name: _, description: __, ...cover } = photos[0];
+      const { thumbnail, full, width, height } = photos[0];
       return (
         <li>
           <a class="album" href={`/photography/${id}/`}>
-            <span class="album__cover"><Photo {...cover} /></span>
+            <span class="album__cover"><Photo {...{ thumbnail, full, width, height }} /></span>
             <span class="album__name">{name}</span>
             <span class="album__count">{photos.length} {photos.length === 1 ? 'photo' : 'photos'}</span>
           </a>
