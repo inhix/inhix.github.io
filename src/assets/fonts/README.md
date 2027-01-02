@@ -35,8 +35,8 @@ into the fonts.
   letters added. License: MIT, in `LICENSE-clio.txt`.
 - Like Charcoal 12: Clio Sans '97 from clio.css, unchanged, so it has no text
   file here. Same license.
-- Like Winamp 8: drawn for this site after the lettering on the display of
-  Winamp's first skin, with accented letters added.
+- Like Winamp 8 and Like Winamp Title 8: drawn for this site after the lettering
+  on the display and in the title bars of Winamp's first skin, with accented letters added.
 - Like Fixedsys 15 and Like Courier 13: Wine's Fixedsys and Courier, the fonts
   of Notepad in Windows 95 and of code on web pages in Windows XP. Same license
   as Like Tahoma.

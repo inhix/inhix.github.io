@@ -314,6 +314,13 @@
   src: url('../assets/fonts/pixel/like-winamp-8.woff2') format('woff2');
 }
 
+@font-face {
+  font-family: 'Like Winamp Title 8';
+  font-weight: 700;
+  font-display: block;
+  src: url('../assets/fonts/pixel/like-winamp-title-8.woff2') format('woff2');
+}
+
 /* Code */
 @font-face {
   font-family: 'Geist Mono';

@@ -1,8 +1,9 @@
 /* Winamp, around 1998: dark metal, green display, pixel lettering. */
 @media screen {
   [data-theme='winamp'] {
-    --code: 'Like Monaco 12', monospace;
-    --code-size: 13px;
+    /* From Notepad: Winamp itself never showed code. */
+    --code: 'Like Fixedsys 15', monospace;
+    --code-size: 15px;
     --metal: linear-gradient(100deg, #3b3b58, #25253a 45%, #33334e);
     --bevel: inset 1px 1px #74748f, inset -1px -1px #0c0c16;
     --sunken: inset 1px 1px #05050a, inset -1px -1px #5b5b78;
@@ -199,9 +200,8 @@
     .panel__bar .panel__title {
       overflow: hidden;
       color: #fff;
-      /* Title bars had wide, bold capitals. */
-      font: 700 0.75rem/1.3 Arial, Helvetica, sans-serif;
-      letter-spacing: 0.04em;
+      /* Title bars had wide, bold capitals, with dots as large as the display's. */
+      font: 700 1rem/1.25 'Like Winamp Title 8', Arial, Helvetica, sans-serif;
       text-transform: uppercase;
       text-overflow: ellipsis;
       white-space: nowrap;
