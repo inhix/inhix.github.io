@@ -382,6 +382,13 @@
     }
   }
 
+  /* On a phone there is no room beside it, so the volume is easier to hit inwards. */
+  @media (min-width: 22.5rem) and (max-width: 47.99rem) and (min-height: 39rem) and (orientation: portrait) {
+    [data-theme='sense5'] :is(.phone-button--up, .phone-button--down)::after {
+      inset: 0 -4px 0 calc(-20 * var(--u));
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     [data-theme='sense5'] :is(.lock__sense, .sense-clock, .lock__dock, .lock__arrows, .blinkfeed__tiles > li, .sense-apps, .ringer),
     [data-theme='sense5'] .lock__sense::before {
