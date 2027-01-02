@@ -1,4 +1,7 @@
-/* XP: blue title bars, beige surfaces, green hills. All artwork is our own. */
+/*
+ * XP: blue title bars, beige surfaces, green hills. The hills are the original,
+ * Bliss by Charles O'Rear, which belongs to Microsoft. The rest is our own.
+ */
 @media screen {
   [data-theme='xp'] {
     --code: 'Like Courier 13', monospace;
@@ -14,7 +17,7 @@
     --label: #1b4cac;
     --rule: #d8d4c4;
     --selection: #316ac5;
-    --wallpaper: url('../../assets/xp/hills.svg');
+    --wallpaper: url('../../assets/xp/bliss.webp');
     /*
      * Tahoma at 8 points, as XP drew it: without smoothing. It is 11 dots high,
      * and even only when each dot is a whole number of the screen's own pixels.

@@ -1,4 +1,7 @@
-/* Windows 7: glass window frames over a glowing blue desktop. All artwork is our own. */
+/*
+ * Windows 7: glass window frames over a glowing blue desktop. The wallpaper is
+ * the original and belongs to Microsoft. The rest is our own.
+ */
 @media screen {
   [data-theme='win7'] {
     --code: 'Like Consolas', monospace;
@@ -13,13 +16,13 @@
     --label: #1e395b;
     --rule: #dbe4ee;
     --selection: #3c7fb1;
-    --wallpaper: url('../../assets/win7/glow.svg');
+    --wallpaper: url('../../assets/win7/harmony.webp');
     /* Segoe UI at 9 points, as Windows 7 had it nearly everywhere */
     --font: 'Segoe UI', 'Like Segoe', Arial, sans-serif;
     --h1: 400 clamp(1.625rem, 5vw, 2.25rem)/1.2 var(--font);
     --h2: 400 1.125rem/1.3 var(--font);
 
-    background: #2486c8;
+    background: #0b7fdc;
 
     body {
       color: #1a1a1a;

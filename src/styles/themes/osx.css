@@ -1,6 +1,7 @@
 /*
  * Mac OS X 10.7 to 10.9, the last before Yosemite went flat: silver title
- * bars, glass buttons, deep shadows. All artwork is our own.
+ * bars, glass buttons, deep shadows. The wallpaper is the Andromeda
+ * galaxy from 10.7 and belongs to Apple. The rest is our own.
  */
 @media screen {
   [data-theme='osx'] {
@@ -14,12 +15,12 @@
     --label: #4a5a6c;
     --rule: #d9d9d9;
     --selection: linear-gradient(#6a9be6, #2a62c9);
-    --wallpaper: url('../../assets/osx/aurora.svg');
+    --wallpaper: url('../../assets/osx/andromeda.webp');
     --ui: 'Lucida Grande', 'Like Lucida', sans-serif;
     --h1: 400 clamp(1.625rem, 5vw, 2.125rem)/1.2 var(--ui);
     --h2: 700 0.9375rem/1.3 var(--ui);
 
-    background: #2a1a55;
+    background: #0d2140;
 
     body {
       color: #222;
