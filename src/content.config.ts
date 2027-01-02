@@ -35,4 +35,27 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { blog, projects };
+/** A single file: settings for the whole site. */
+const site = defineCollection({
+  loader: glob({ pattern: '*.yml', base: './src/content/site' }),
+  schema: ({ image }) => z.object({
+    name: z.string(),
+    greeting: z.string(),
+    /** User names. Without one, its link is left out. */
+    instagram: z.string().optional(),
+    github: z.string().optional(),
+    linkedin: z.string().optional(),
+    /** Behind the home page of Modern, and About me in Windows Phone */
+    background: image(),
+    /** The same, upright */
+    backgroundPhone: image().optional(),
+    /** For the contact card in iOS 6 */
+    portrait: image().optional(),
+    /** For search engines */
+    description: z.string(),
+    blogDescription: z.string(),
+    aboutDescription: z.string(),
+  }),
+});
+
+export const collections = { blog, projects, site };

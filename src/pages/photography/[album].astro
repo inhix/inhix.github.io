@@ -6,6 +6,7 @@ import FolderToolbar from '../../components/FolderToolbar.astro';
 import PhotoViewer from '../../components/PhotoViewer.astro';
 import ProjectSidebar from '../../components/ProjectSidebar.astro';
 import { albums } from '../../data/photos';
+import { site } from '../../data/site';
 
 export function getStaticPaths() {
   return albums.map((album) => ({ params: { album: album.id }, props: { album } }));
@@ -14,7 +15,7 @@ export function getStaticPaths() {
 const { album } = Astro.props;
 ---
 
-<Base title={`${album.name} · Arsenii Tkachenko`} description={album.description ?? `${album.name}, photography by Arsenii Tkachenko.`}>
+<Base title={`${album.name} · ${site.name}`} description={album.description ?? `${album.name}, photography by ${site.name}.`}>
   <Panel title={album.name} heading="h1" closeHref="/photography/" class="photos photos--album">
     <FolderToolbar slot="toolbar" current={album.name} />
     <ProjectSidebar current={album.id} />

@@ -9,13 +9,14 @@ import StartScreen from '../components/StartScreen.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import Wallpapers from '../components/Wallpapers.astro';
 import { bio, details, experience, tagline } from '../data/about';
+import { site } from '../data/site';
 ---
 
-<Base title="Arsenii Tkachenko" description="Blog, photography and background of Arsenii Tkachenko." home>
+<Base title={site.name} description={site.description} home>
   <Panel title="About me" href="/about/" class="intro">
     <div class="intro__text">
       <div class="greeting">
-        <h1>Hi, I'm Arsenii.</h1>
+        <h1>{site.greeting}</h1>
         <p class="lede">{tagline}</p>
       </div>
       <nav class="actions" aria-label="Sections">

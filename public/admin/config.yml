@@ -136,3 +136,22 @@ singletons:
         fields:
           - { name: label, label: Name, hint: 'Such as Skills, Languages or Contact' }
           - { name: what, label: Text, hint: 'Such as English, German' }
+
+  - name: settings
+    label: Site settings
+    icon: settings
+    file: /src/content/site/settings.yml
+    media_folder: /src/assets/site
+    public_folder: ../../assets/site
+    fields:
+      - { name: name, label: Your name, hint: At the top and bottom of every page. A much longer name may not fit beside the theme menu on small phones. }
+      - { name: greeting, label: Greeting, hint: The large text on the home page. }
+      - { name: instagram, label: Instagram, required: false, hint: Your user name. Leave it empty to take the link off the site. }
+      - { name: github, label: GitHub, required: false, hint: Your user name. }
+      - { name: linkedin, label: LinkedIn, required: false, hint: 'Your user name, as in linkedin.com/in/name.' }
+      - { name: background, label: Background photo, widget: image, hint: 'Behind the home page of Modern, and About me in Windows Phone. Wide, at least 2000 pixels, and light in the upper half, where the text is.' }
+      - { name: backgroundPhone, label: Background photo for phones, widget: image, required: false, hint: 'The same, upright. Without it, phones show the middle of the wide one.' }
+      - { name: portrait, label: Photo of you, widget: image, required: false, hint: On the contact card in the iOS 6 theme. It is cut to a square. }
+      - { name: description, label: About the website, widget: text, hint: Google and other search engines may show this and the next two below the links to your pages. }
+      - { name: blogDescription, label: About the blog, widget: text }
+      - { name: aboutDescription, label: About the About me page, widget: text }

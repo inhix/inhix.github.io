@@ -4,6 +4,7 @@ import EntryList from '../components/EntryList.astro';
 import Panel from '../components/Panel.astro';
 import SocialIcon from '../components/SocialIcon.astro';
 import { bio, details, education, experience } from '../data/about';
+import { site } from '../data/site';
 import { social } from '../data/social';
 
 const sections = [
@@ -13,12 +14,12 @@ const sections = [
 ].filter(({ entries }) => entries.length > 0);
 ---
 
-<Base title="About me · Arsenii Tkachenko" description="About Arsenii Tkachenko: background, experience and contact details.">
+<Base title={`About me · ${site.name}`} description={site.aboutDescription}>
   <Panel title="About me" heading="h1" closeHref="/" class="cv">
     <!-- The top of a contact card, for the theme that makes this page one. -->
     <div class="contact" aria-hidden="true">
       <span class="contact__photo"></span>
-      <span class="contact__name">Arsenii Tkachenko</span>
+      <span class="contact__name">{site.name}</span>
     </div>
     <p>{bio}</p>
     {
@@ -30,13 +31,12 @@ const sections = [
       ))
     }
     <!-- For iOS 6, which lists them like its own settings, and Windows Phone. -->
-    <section class="profiles">
-      <h2>Socials</h2>
-      <dl>
-        {
-          social.map(({ id, label, href }) => {
-            const name = new URL(href).pathname.split('/').filter(Boolean).at(-1) ?? label;
-            return (
+    {social.length > 0 && (
+      <section class="profiles">
+        <h2>Socials</h2>
+        <dl>
+          {
+            social.map(({ id, label, href, name }) => (
               <div class={`social__link--${id}`}>
                 <dt>
                   <SocialIcon id={id} />
@@ -46,10 +46,10 @@ const sections = [
                   <a href={href} target="_blank" rel="me noopener" aria-label={`${label}: ${name}`}>{name}</a>
                 </dd>
               </div>
-            );
-          })
-        }
-      </dl>
-    </section>
+            ))
+          }
+        </dl>
+      </section>
+    )}
   </Panel>
 </Base>

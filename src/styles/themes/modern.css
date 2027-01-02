@@ -255,12 +255,12 @@
      * the trees.
      * The photo is light and hazy, so moving on to the white pages is easy on
      * the eyes. Keep that in mind when replacing it.
-     * Photo: Arsenii Tkachenko
+     * Base.astro sets it, and the one for phones, from the site's settings.
      */
     .home {
       --muted: #444;
       --fill: rgb(255 255 255 / 0.55);
-      --photo: url('../../assets/modern/welcome.webp');
+      --photo: var(--background-photo);
 
       /* Shows until the photo loads. */
       background: #f6f8f9;
@@ -567,7 +567,7 @@
     /* The same photo, framed upright */
     @media (max-width: 40rem) and (orientation: portrait) {
       .home {
-        --photo: url('../../assets/modern/welcome-phone.webp');
+        --photo: var(--background-photo-phone);
       }
     }
 

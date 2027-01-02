@@ -4,6 +4,7 @@
  * Some tiles are live and turn over to show what is new.
  */
 import { albums } from '../data/photos';
+import { site } from '../data/site';
 import { social } from '../data/social';
 import { getPosts } from '../lib/posts';
 import Photo from './Photo.astro';
@@ -27,7 +28,7 @@ const pages = [
 ---
 
 <div class="start" data-start>
-  <h1 class="visually-hidden">Arsenii Tkachenko</h1>
+  <h1 class="visually-hidden">{site.name}</h1>
   <section class="start__page start__tiles" aria-label="Start">
     <ul class="tiles">
       <li>
@@ -38,7 +39,7 @@ const pages = [
               <span class="tile__name">About me</span>
             </span>
             <span class="tile__face tile__face--back">
-              <span class="tile__text">Hi, I'm Arsenii.</span>
+              <span class="tile__text">{site.greeting}</span>
               <span class="tile__name">About me</span>
             </span>
           </span>

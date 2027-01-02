@@ -613,7 +613,7 @@
       border: 1px solid #8a919c;
       border-radius: 5px;
       background:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%23c3cad6'/%3E%3Cstop offset='1' stop-color='%238592a8'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23a)' d='M32 10c-8 0-12.500 5.500-12.500 13.500 0 6 2.500 11.500 6.500 14.500v4.500C21 45.500 8.500 48 6 58v6h52v-6c-2.500-10-15-12.500-20-15.500V38c4-3 6.500-8.500 6.500-14.500C44.500 15.500 40 10 32 10z'/%3E%3C/svg%3E") center / 100% 100% no-repeat,
+        var(--portrait, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%23c3cad6'/%3E%3Cstop offset='1' stop-color='%238592a8'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23a)' d='M32 10c-8 0-12.500 5.500-12.500 13.500 0 6 2.500 11.500 6.500 14.500v4.500C21 45.500 8.500 48 6 58v6h52v-6c-2.500-10-15-12.500-20-15.500V38c4-3 6.500-8.500 6.500-14.500C44.500 15.500 40 10 32 10z'/%3E%3C/svg%3E")) center / cover no-repeat,
         linear-gradient(#fff, #e9ecf1);
       box-shadow: 0 1px rgb(255 255 255 / 0.8);
     }

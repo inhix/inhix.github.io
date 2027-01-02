@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import BlogColumn from '../../components/BlogColumn.astro';
 import Comments from '../../components/Comments.astro';
 import Panel from '../../components/Panel.astro';
+import { site } from '../../data/site';
 import { formatDate, getPosts, isoDate } from '../../lib/posts';
 
 export async function getStaticPaths() {
@@ -16,7 +17,7 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<Base title={`${post.data.title} · Arsenii Tkachenko`} description={post.data.summary}>
+<Base title={`${post.data.title} · ${site.name}`} description={post.data.summary}>
   <Panel title={post.data.title} heading="h1" closeHref="/blog/" class="post">
     <div class="blog-main post__page">
       <a class="back-link" href="/blog/">All posts</a>

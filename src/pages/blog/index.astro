@@ -4,12 +4,13 @@ import BlogColumn from '../../components/BlogColumn.astro';
 import Panel from '../../components/Panel.astro';
 import PostList from '../../components/PostList.astro';
 import ViewSwitch from '../../components/ViewSwitch.astro';
+import { site } from '../../data/site';
 import { getCategories } from '../../lib/posts';
 
 const hasCategories = (await getCategories()).length > 0;
 ---
 
-<Base title="Blog · Arsenii Tkachenko" description="Posts by Arsenii Tkachenko.">
+<Base title={`Blog · ${site.name}`} description={site.blogDescription}>
   <Panel title="Blog" heading="h1" closeHref="/">
     <div class="blog-main">
       {hasCategories && <ViewSwitch />}

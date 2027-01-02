@@ -5,9 +5,10 @@ import AlbumGrid from '../../components/AlbumGrid.astro';
 import FolderToolbar from '../../components/FolderToolbar.astro';
 import ProjectSidebar from '../../components/ProjectSidebar.astro';
 import { photographyIntro } from '../../data/photos';
+import { site } from '../../data/site';
 ---
 
-<Base title="My Photography · Arsenii Tkachenko" description={photographyIntro || 'Photography by Arsenii Tkachenko.'}>
+<Base title={`My Photography · ${site.name}`} description={photographyIntro || `Photography by ${site.name}.`}>
   <Panel title="My Photography" heading="h1" closeHref="/" class="photos">
     <FolderToolbar slot="toolbar" />
     <ProjectSidebar />

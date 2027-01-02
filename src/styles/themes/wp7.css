@@ -558,8 +558,8 @@
     }
 
     .panel__bar::before {
-      content: 'Arsenii Tkachenko';
-      content: 'Arsenii Tkachenko' / '';
+      content: var(--site-name);
+      content: var(--site-name) / '';
     }
 
     :is(.post, .category) .panel__bar::before {
@@ -789,7 +789,7 @@
         aspect-ratio: 3 / 2;
         background:
           linear-gradient(rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.58)),
-          url('../../assets/modern/welcome.webp') center / cover;
+          var(--background-photo) center / cover;
       }
     }
 

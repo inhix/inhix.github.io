@@ -23,6 +23,7 @@ import PhoneKeys from '../components/PhoneKeys.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import ThemeSwitcher from '../components/ThemeSwitcher.astro';
 import WindowsPhoneButtons from '../components/WindowsPhoneButtons.astro';
+import { site, siteStyle } from '../data/site';
 import { wallpapers, wallpaperStorageKey } from '../data/wallpapers';
 import { buildTime } from '../build';
 import { defaultTheme, themes, themeStorageKey, unlockKey } from '../themes';
@@ -45,7 +46,7 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
 ---
 
 <!doctype html>
-<html lang="en" data-theme={defaultTheme}>
+<html lang="en" data-theme={defaultTheme} style={siteStyle}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -165,7 +166,7 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
     <div class="screen">
       <header class="site-header">
         <div class="site-header__inner">
-          <a class="brand" href="/">Arsenii Tkachenko</a>
+          <a class="brand" href="/">{site.name}</a>
           <nav class="site-nav" aria-label="Main">
             {links.map(({ href, label }) => (
               <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>
@@ -184,7 +185,7 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
     <PhoneKeys />
     <WindowsPhoneButtons />
     <footer class="site-footer">
-      <p>© {new Date().getFullYear()} Arsenii Tkachenko</p>
+      <p>© {new Date().getFullYear()} {site.name}</p>
       <SocialLinks />
     </footer>
     <script>
