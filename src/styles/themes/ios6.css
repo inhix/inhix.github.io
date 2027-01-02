@@ -2181,6 +2181,11 @@
         transition-duration: 0.04s;
       }
 
+      /* Only Windows Phone had one. */
+      .phone-button--camera {
+        display: none;
+      }
+
       .phone-button--up {
         top: calc(0.05 * var(--mm));
       }

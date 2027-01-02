@@ -1,7 +1,7 @@
 /*
  * Windows Phone 7: the lock screen, the volume bar and the buttons on the
  * phone's edge. Sizes are from a screenshot of a Lumia 800; --u is a pixel of
- * its screen. The picture is drawn after the one that the phone came with.
+ * its screen. The picture is one of those that came with Windows Phone 7.
  */
 @media screen {
   [data-theme='wp7'] {
@@ -59,7 +59,10 @@
       padding: 0 calc(22 * var(--u)) calc(106 * var(--u));
       border: 0;
       border-radius: 0;
-      background: url('../../assets/wp7/bokeh.webp') center / cover no-repeat #1d4f5a;
+      /* A little darker behind the time, which is white */
+      background:
+        linear-gradient(transparent 45%, rgb(0 0 0 / 0.3) 70%),
+        url('../../assets/wp7/leaf.webp') center / cover no-repeat #6f9410;
       color: #fff;
       cursor: default;
       font: 300 calc(71 * var(--u)) / calc(75 * var(--u)) var(--font);
@@ -255,6 +258,7 @@
       padding: calc(8 * var(--u)) var(--edge);
       background: var(--accent);
       color: #fff;
+      text-shadow: 0 0 3px rgb(0 0 0 / 0.35);
       font: 400 max(0.8125rem, calc(20 * var(--u))) / 1.25 var(--font);
       transform-origin: top;
       animation: wp7-toast 4.5s both;
@@ -270,7 +274,7 @@
     }
   }
 
-  /* Where the phone is drawn: volume in two halves and power, which go in when pressed */
+  /* Where the phone is drawn: volume in two halves, power and camera, which go in when pressed */
   @media (min-width: 48rem) and (min-height: 46rem) {
     [data-theme='wp7'] {
       .phone-button {
@@ -289,10 +293,11 @@
         inset: 0 auto 0 0;
         width: calc(5.5 * var(--u));
         box-sizing: border-box;
-        border: 1px solid #03506f;
+        border: 1px solid #4c5d10;
         border-left: 0;
-        border-radius: 0 calc(4 * var(--u)) calc(4 * var(--u)) 0;
-        background: linear-gradient(90deg, #cdd2d6, #eef1f3 40%, #8d9399);
+        border-radius: 0 calc(5 * var(--u)) calc(5 * var(--u)) 0;
+        /* Polished metal, which mirrors the green next to it */
+        background: linear-gradient(90deg, #55690f, #a9c441 25%, #f3f7df 55%, #7f8f4a 80%, #4a5426);
         transition: width 0.06s;
       }
 
@@ -332,6 +337,11 @@
       .phone-button--power {
         top: calc(470 * var(--u));
         height: calc(88 * var(--u));
+      }
+
+      .phone-button--camera {
+        top: calc(738 * var(--u));
+        height: calc(92 * var(--u));
       }
     }
   }

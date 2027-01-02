@@ -1,12 +1,14 @@
 ---
 /**
- * Two of the three buttons below the screen of a Windows Phone. Start, between
- * them, is the home button that iOS 6 has too. Search went to Bing, so it does
- * here: it looks through this website.
+ * The camera button on the edge of a Windows Phone, which opens the photos, and
+ * two of the three buttons below its screen. Start, between them, is the home
+ * button that iOS 6 has too. Search went to Bing, so it does here: it looks
+ * through this website.
  */
 const site = Astro.site?.host ?? 'inhix.github.io';
 ---
 
+<button class="phone-button phone-button--camera" type="button" aria-label="Camera button: open My Photography" data-camera-button></button>
 <button class="wp-buttons wp-buttons--back" type="button" aria-label="Back" data-phone-back></button>
 <a
   class="wp-buttons wp-buttons--search"

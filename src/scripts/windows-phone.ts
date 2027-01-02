@@ -2,6 +2,8 @@
  * How Windows Phone 7 moves: the Back button, screens that slide sideways
  * (Start, About me and the photos), the pivot of the blog, and tiles that tilt when pressed.
  */
+import { phoneButton } from './phone-buttons';
+
 const root = document.documentElement;
 const isOn = () => root.dataset.theme === 'wp7';
 const isHome = location.pathname === '/';
@@ -68,6 +70,13 @@ document.querySelector('[data-phone-back]')?.addEventListener('click', () => {
   const cameFromHere = navigation?.canGoBack ?? document.referrer.startsWith(location.origin);
   if (cameFromHere) history.back();
   else location.assign('/');
+});
+
+// Also from the lock screen, or with the screen off, as on the real phone
+phoneButton(document.querySelector<HTMLElement>('[data-camera-button]')!, {
+  press: () => {
+    if (location.pathname !== '/photography/' || 'locked' in root.dataset) location.assign('/photography/');
+  },
 });
 
 /** On Start, its button goes back to the tiles, and to the first of them. */

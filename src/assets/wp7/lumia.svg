@@ -1,33 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 592 1091">
-  <!-- Nokia Lumia 900, drawn for this site. One unit is a pixel of its screen: 480 by 800, at 53, 140. -->
+  <!-- Nokia Lumia 900, drawn for this site, in the green of a Nokia ad for the Lumia 800. The buttons on its side are in wp7-lock.css. One unit is a pixel of its screen: 480 by 800, at 53, 140. -->
   <defs>
     <linearGradient id="body" x2="0" y2="1">
-      <stop stop-color="#22b4e6"/>
-      <stop offset=".03" stop-color="#0aa0d8"/>
-      <stop offset=".95" stop-color="#0797ce"/>
-      <stop offset=".975" stop-color="#0a9dd5"/>
-      <stop offset="1" stop-color="#06719c"/>
+      <stop stop-color="#b9dd33"/>
+      <stop offset=".03" stop-color="#a3ca1c"/>
+      <stop offset=".95" stop-color="#98c014"/>
+      <stop offset=".975" stop-color="#a0c81a"/>
+      <stop offset="1" stop-color="#6c8a0c"/>
     </linearGradient>
     <linearGradient id="sides">
-      <stop stop-color="#013a54" stop-opacity=".6"/>
-      <stop offset=".009" stop-color="#013a54" stop-opacity=".12"/>
-      <stop offset=".017" stop-color="#9be6ff" stop-opacity=".5"/>
-      <stop offset=".028" stop-color="#9be6ff" stop-opacity="0"/>
-      <stop offset=".972" stop-color="#013a54" stop-opacity="0"/>
-      <stop offset=".985" stop-color="#9be6ff" stop-opacity=".25"/>
-      <stop offset=".992" stop-color="#013a54" stop-opacity=".2"/>
-      <stop offset="1" stop-color="#013a54" stop-opacity=".7"/>
+      <stop stop-color="#2f3c02" stop-opacity=".6"/>
+      <stop offset=".009" stop-color="#2f3c02" stop-opacity=".12"/>
+      <stop offset=".017" stop-color="#eaff9c" stop-opacity=".5"/>
+      <stop offset=".028" stop-color="#eaff9c" stop-opacity="0"/>
+      <stop offset=".972" stop-color="#2f3c02" stop-opacity="0"/>
+      <stop offset=".985" stop-color="#eaff9c" stop-opacity=".25"/>
+      <stop offset=".992" stop-color="#2f3c02" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#2f3c02" stop-opacity=".7"/>
     </linearGradient>
     <linearGradient id="glass" x2=".55" y2="1">
       <stop stop-color="#2b2d30"/>
       <stop offset=".22" stop-color="#1b1c1e"/>
       <stop offset=".222" stop-color="#151618"/>
       <stop offset="1" stop-color="#121315"/>
-    </linearGradient>
-    <linearGradient id="chrome">
-      <stop stop-color="#6f757b"/>
-      <stop offset=".6" stop-color="#eef1f3"/>
-      <stop offset="1" stop-color="#8d9399"/>
     </linearGradient>
     <radialGradient id="lens">
       <stop offset=".15" stop-color="#4d6584"/>
@@ -38,19 +33,14 @@
     </radialGradient>
   </defs>
 
-  <!-- Camera; volume and power are real buttons, see wp7-lock.css -->
-  <g fill="url(#chrome)" stroke="#03506f" stroke-width="1">
-    <rect x="576" y="738" width="14.500" height="92" rx="5"/>
-  </g>
-
   <!-- The body, in one piece -->
   <rect width="585" height="1091" rx="19" fill="url(#body)"/>
   <rect width="585" height="1091" rx="19" fill="url(#sides)"/>
-  <path d="M19 1.200h547" stroke="#a5e9ff" stroke-opacity=".7" stroke-width="1.600"/>
+  <path d="M19 1.200h547" stroke="#efffab" stroke-opacity=".7" stroke-width="1.600"/>
 
   <!-- The glass, set into it -->
-  <rect x="13.500" y="26.500" width="558" height="1023" rx="36" fill="#02222f"/>
-  <path d="M30 1046q8 4.500 20 4.500h485q12 0 20-4.500" fill="none" stroke="#8fe2ff" stroke-opacity=".6" stroke-width="1.500"/>
+  <rect x="13.500" y="26.500" width="558" height="1023" rx="36" fill="#1c2402"/>
+  <path d="M30 1046q8 4.500 20 4.500h485q12 0 20-4.500" fill="none" stroke="#e6ff90" stroke-opacity=".6" stroke-width="1.500"/>
   <rect x="15.500" y="28.500" width="554" height="1019" rx="34" fill="url(#glass)"/>
   <rect x="16.500" y="29.500" width="552" height="1017" rx="33" fill="none" stroke="#fff" stroke-opacity=".13"/>
 
