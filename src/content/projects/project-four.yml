@@ -1,0 +1,22 @@
+name: Project four
+order: 4
+description: 'Placeholder: one or two sentences about this project, such as where the photos were taken, when, and what drew you there.'
+photos:
+  - src: ../../assets/photos/fog.webp
+    title: Fog
+    description: 'Placeholder: what you can’t see in the picture.'
+  - src: ../../assets/photos/night.webp
+    title: Night
+    description: 'Placeholder: how long you waited for this one.'
+  - src: ../../assets/photos/dunes.webp
+    title: Dunes
+    description: 'Placeholder: the place, the month and the camera.'
+  - src: ../../assets/photos/morning.webp
+    title: Morning
+    description: 'Placeholder: where this was, and what the light was like.'
+  - src: ../../assets/photos/dusk.webp
+    title: Dusk
+    description: 'Placeholder: a sentence or two about this photo. Where you were standing, what you were waiting for, or why you kept this one.'
+  - src: ../../assets/photos/valley.webp
+    title: Valley
+    description: 'Placeholder: a short caption.'

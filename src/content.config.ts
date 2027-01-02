@@ -11,6 +11,8 @@ const blog = defineCollection({
     /** Shown under Featured next to the blog: the newest three. */
     featured: z.boolean().default(false),
     category: z.string().trim().min(1).optional(),
+    /** Kept off the site until it is ready. */
+    draft: z.boolean().default(false),
     /** A photo above the text. */
     cover: image().optional(),
     /** What the cover shows, for people who can't see it. */
@@ -18,4 +20,19 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+/** The photography projects. A file's name is the project's address. */
+const projects = defineCollection({
+  loader: glob({ pattern: '**/*.yml', base: './src/content/projects' }),
+  schema: ({ image }) => z.object({
+    name: z.string(),
+    description: z.string().optional(),
+    /** Lowest first. */
+    order: z.number().default(0),
+    /** The first photo is the cover. */
+    photos: z
+      .array(z.object({ src: image(), title: z.string().optional(), description: z.string().optional() }))
+      .default([]),
+  }),
+});
+
+export const collections = { blog, projects };

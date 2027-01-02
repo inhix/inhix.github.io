@@ -1,0 +1,24 @@
+---
+/**
+ * A photo. It is an SVG around an image, which crops itself to any frame, and
+ * whose viewBox tells the viewer the photo's own shape.
+ */
+import type { Picture } from '../data/photos';
+
+interface Props extends Picture {
+  /** Leave out when the photo is only decoration. */
+  label?: string;
+}
+
+const { thumbnail, full, width, height, label } = Astro.props;
+---
+
+<svg
+  viewBox={`0 0 ${width} ${height}`}
+  preserveAspectRatio="xMidYMid slice"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  <image href={thumbnail} data-full={full} width={width} height={height}></image>
+</svg>

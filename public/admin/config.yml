@@ -1,0 +1,95 @@
+# The admin page at /admin/. What it can edit, and where that is saved.
+# The fields match src/content.config.ts.
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5.30.0/schema/sveltia-cms.json
+backend:
+  name: github
+  repo: inhix/inhix.github.io
+  branch: main
+  auth_methods: [token]
+  commit_messages:
+    create: 'Add {{collection}} “{{slug}}”'
+    update: 'Update {{collection}} “{{slug}}”'
+    delete: 'Delete {{collection}} “{{slug}}”'
+    uploadMedia: 'Add “{{path}}”'
+    deleteMedia: 'Delete “{{path}}”'
+
+site_url: https://inhix.github.io
+# Required, but each collection below has its own.
+media_folder: /public/uploads
+public_folder: /uploads
+
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
+      # Converting a photo also removes what the camera stored in it, such as
+      # the place it was taken. The repository is public, so leave this on.
+      transformations:
+        raster_image: { format: webp, quality: 88, width: 2560, height: 2560 }
+
+output:
+  omit_empty_optional_fields: true
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  - name: blog
+    label: Blog posts
+    label_singular: post
+    icon: edit_note
+    folder: /src/content/blog
+    create: true
+    preview_path: blog/{{slug}}/
+    media_folder: /src/assets/blog
+    public_folder: ../../assets/blog
+    summary: '{{title}}'
+    sortable_fields: { fields: [date, title], default: { field: date, direction: descending } }
+    fields:
+      - { name: title, label: Title }
+      - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}' }
+      - { name: summary, label: Summary, hint: One or two sentences, shown in the list of posts. }
+      - { name: draft, label: Draft, widget: boolean, default: false, required: false, hint: Keeps the post off the site. Its text can still be found in the public repository. }
+      - { name: featured, label: Featured, widget: boolean, default: false, required: false, hint: The newest three are shown under Featured. }
+      - { name: category, label: Category, required: false, hint: 'Such as Notes, Travel, Photography or Code. A new name makes a new category.' }
+      - { name: cover, label: Photo above the text, widget: image, required: false }
+      - { name: coverAlt, label: What that photo shows, required: false, hint: For people who can’t see it. }
+      - { name: body, label: Text, widget: richtext }
+
+  - name: projects
+    label: Photo projects
+    label_singular: project
+    icon: photo_library
+    folder: /src/content/projects
+    extension: yml
+    format: yaml
+    create: true
+    reorder: true
+    slug: '{{name}}'
+    preview_path: photography/{{slug}}/
+    summary: '{{name}}'
+    thumbnail: photos.0.src
+    media_folder: /src/assets/photos
+    public_folder: ../../assets/photos
+    fields:
+      - { name: name, label: Name }
+      - { name: description, label: Description, widget: text, required: false }
+      - name: photos
+        label: Photos
+        widget: image
+        multiple: true
+        required: false
+        hint: Drop in as many as you like. The first one is the cover.
+        fields:
+          - src
+          - { name: title, label: Name }
+          - { name: description, label: Description }
+
+singletons:
+  - name: photography
+    label: Photography page
+    icon: photo_camera
+    file: /src/data/photography.json
+    fields:
+      - { name: intro, label: Text above the projects, widget: text, required: false }

@@ -1,87 +1,72 @@
-/** Drawn stand-ins, to be replaced by real photos. */
-export interface PlaceholderScene {
+import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import photography from './photography.json';
+
+/** What draws a photo. See Photo.astro. */
+export interface Picture {
+  /** Small, for the grids. */
+  thumbnail: string;
+  /** Large, for the viewer. */
+  full: string;
+  width: number;
+  height: number;
+}
+
+export interface Photo extends Picture {
   name: string;
-  /** Shown with the photo when it is opened. Leave out for none. */
+  /** Shown with the photo when it is opened. */
   description?: string;
-  sky: [string, string];
-  sun: [number, number];
-  far: string;
-  near: string;
 }
 
 /** One project: a folder on the photography page, with a page of its own. */
 export interface Album {
-  /** Used in the address: /photography/<id>/ */
+  /** Its file's name, used in the address: /photography/<id>/ */
   id: string;
   name: string;
-  /** Shown on the project's page. Leave out for none. */
   description?: string;
   /** The first photo is the cover. */
-  photos: PlaceholderScene[];
+  photos: Photo[];
 }
 
-/** Shown above the projects on the photography page. Leave empty for none. */
-export const photographyIntro =
-  'Placeholder: one or two sentences about your photography, such as what you like to shoot and what you carry with you.';
+/** Shown above the projects on the photography page. Empty for none. */
+export const photographyIntro = photography.intro ?? '';
 
-const scenes: PlaceholderScene[] = [
-  {
-    name: 'Morning',
-    description: 'Placeholder: where this was, and what the light was like.',
-    sky: ['#2f6fa8', '#f3d9b1'],
-    sun: [220, 62],
-    far: '#5b7f95',
-    near: '#2c4a52',
-  },
-  {
-    name: 'Dusk',
-    description: 'Placeholder: a sentence or two about this photo. Where you were standing, what you were waiting for, or why you kept this one.',
-    sky: ['#40325f', '#f08a5d'],
-    sun: [92, 84],
-    far: '#6d4563',
-    near: '#2b2138',
-  },
-  {
-    name: 'Valley',
-    description: 'Placeholder: a short caption.',
-    sky: ['#7fb7d6', '#e9f3f2'],
-    sun: [60, 46],
-    far: '#84a98c',
-    near: '#3f6b4f',
-  },
-  {
-    name: 'Fog',
-    description: 'Placeholder: what you can’t see in the picture.',
-    sky: ['#8d99a6', '#dfe3e6'],
-    sun: [170, 48],
-    far: '#a3adb6',
-    near: '#59646e',
-  },
-  {
-    name: 'Night',
-    description: 'Placeholder: how long you waited for this one.',
-    sky: ['#14213d', '#41608f'],
-    sun: [236, 42],
-    far: '#24365c',
-    near: '#0c1428',
-  },
-  {
-    name: 'Dunes',
-    description: 'Placeholder: the place, the month and the camera.',
-    sky: ['#e2a03f', '#fbe8b8'],
-    sun: [132, 54],
-    far: '#bd6b3c',
-    near: '#6e3423',
-  },
-];
+/** How large a photo gets, counting its longer side. */
+const sizes = { thumbnail: 720, full: 2000 };
 
-/** The same scenes in a different order, so each placeholder has its own cover. */
-const startingAt = (index: number) => [...scenes.slice(index), ...scenes.slice(0, index)];
+async function resized(src: ImageMetadata, longest: number) {
+  const scale = Math.min(1, longest / Math.max(src.width, src.height));
+  const { src: url } = await getImage({
+    src,
+    width: Math.round(src.width * scale),
+    height: Math.round(src.height * scale),
+    format: 'webp',
+    layout: 'none',
+  });
+  return url;
+}
 
-export const albums: Album[] = ['one', 'two', 'three', 'four', 'five', 'six'].map((number, index) => ({
-  id: `project-${number}`,
-  name: `Project ${number}`,
-  description:
-    'Placeholder: one or two sentences about this project, such as where the photos were taken, when, and what drew you there.',
-  photos: startingAt(index),
-}));
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name),
+);
+
+/** The projects from src/content/projects, without those that have no photos yet. */
+export const albums: Album[] = await Promise.all(
+  projects
+    .filter(({ data }) => data.photos.length > 0)
+    .map(async ({ id, data: { name, description, photos } }) => ({
+      id,
+      name,
+      description,
+      photos: await Promise.all(
+        photos.map(async ({ src, title, description }, index) => ({
+          name: title || `Photo ${index + 1}`,
+          description,
+          width: src.width,
+          height: src.height,
+          thumbnail: await resized(src, sizes.thumbnail),
+          full: await resized(src, sizes.full),
+        })),
+      ),
+    })),
+);

@@ -6,7 +6,7 @@
 import { albums } from '../data/photos';
 import { social } from '../data/social';
 import { getPosts } from '../lib/posts';
-import PlaceholderPhoto from './PlaceholderPhoto.astro';
+import Photo from './Photo.astro';
 import SocialIcon from './SocialIcon.astro';
 
 const posts = await getPosts();
@@ -63,7 +63,7 @@ const pages = [
         <a class="tile tile--photos" href="/photography/" aria-label="My Photography">
           <span class="tile__photos">
             {/* The first again at the end, so it starts over without a jump. */}
-            {[...covers, covers[0]].map((cover) => <PlaceholderPhoto {...cover} scope="tile" />)}
+            {[...covers, covers[0]].map((cover) => <Photo {...cover} />)}
           </span>
           <span class="tile__name">My Photography</span>
         </a>

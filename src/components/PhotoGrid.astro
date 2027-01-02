@@ -1,6 +1,6 @@
 ---
 import type { Album } from '../data/photos';
-import PlaceholderPhoto from './PlaceholderPhoto.astro';
+import Photo from './Photo.astro';
 
 interface Props {
   photos: Album['photos'];
@@ -11,11 +11,11 @@ const { photos } = Astro.props;
 
 <ul class="photo-grid">
   {
-    photos.map(({ name, description, ...scene }) => (
+    photos.map(({ name, description, ...picture }) => (
       <li>
         <figure>
           <button class="photo" type="button" data-photo={name} data-description={description}>
-            <PlaceholderPhoto {...scene} label={`Placeholder landscape: ${name}`} />
+            <Photo {...picture} label={name} />
           </button>
           <figcaption>{name}</figcaption>
         </figure>

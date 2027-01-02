@@ -22,6 +22,17 @@ if (viewer && photos.length) {
     return picture;
   }
 
+  /** Swaps a photo's small version for the large one, once that has arrived. */
+  function sharpen(picture: Element | null | undefined) {
+    const image = picture?.querySelector('image[data-full]');
+    if (!image) return;
+    const full = image.getAttribute('data-full')!;
+    image.removeAttribute('data-full');
+    const loader = new Image();
+    loader.src = full;
+    loader.decode().then(() => image.setAttribute('href', full), () => image.setAttribute('data-full', full));
+  }
+
   const gestures = photoGestures(stage, {
     step: (offset) => show(current + offset),
     scrolledTo: (index) => {
@@ -44,7 +55,9 @@ if (viewer && photos.length) {
     stage.querySelectorAll('.viewer__frame').forEach((frame, place) => {
       frame.toggleAttribute('data-current', place === index);
       frame.ariaHidden = String(place !== index);
+      if (Math.abs(place - index) <= 1) sharpen(frame);
     });
+    if (!stage.querySelector('.viewer__frame')) sharpen(stage);
   }
 
   function show(index: number) {
