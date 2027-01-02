@@ -14,6 +14,8 @@ import '../styles/themes/osx.css';
 import '../styles/themes/ios6.css';
 import '../styles/themes/wp7.css';
 import '../styles/themes/wp7-lock.css';
+import '../styles/themes/sense5.css';
+import '../styles/themes/sense5-lock.css';
 import '../styles/themes/nokia.css';
 import '../styles/themes/winamp.css';
 import '../styles/themes/web99.css';
@@ -76,7 +78,7 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
       // The browser's Back can bring up a page without loading it.
       addEventListener('pageshow', (event) => event.persisted && refreshOld());
     </script>
-    <!-- In the page, as Chrome can skip the transition when this is late. Only iOS 6 and Windows Phone animate it. -->
+    <!-- In the page, as Chrome can skip the transition when this is late. Only the phones animate it. -->
     <style is:inline>
       @view-transition {
         navigation: auto;
@@ -95,8 +97,9 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
 
       /*
        * iOS 6 zooms apps open from the home screen and back into it, and
-       * Windows Phone turns every page. Other themes, and steps inside an app
-       * of iOS 6, change pages without a transition.
+       * Windows Phone turns every page. HTC Sense grows a new page over the old
+       * one, and shrinks it away on the way back. Other themes, and steps inside
+       * an app of iOS 6, change pages without a transition.
        */
       const root = document.documentElement;
       const isHome = location.pathname === '/';
@@ -113,7 +116,7 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
       const isStart = isPicked || type === 'reload' || (type === 'navigate' && !from.startsWith(location.origin));
       const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
       // Opening the site unlocks the phone first; coming back from an app doesn't.
-      if (isHome && isStart && !isStill && ['ios6', 'wp7'].includes(root.dataset.theme)) root.dataset.locked = '';
+      if (isHome && isStart && !isStill && ['ios6', 'wp7', 'sense5'].includes(root.dataset.theme)) root.dataset.locked = '';
       else if (isHome && !isPicked && !fromHome && from.startsWith(location.origin)) root.dataset.returned = '';
       // The greeting comes as a notification, but not every time one comes back.
       if (!('returned' in root.dataset)) root.dataset.greeting = '';
@@ -124,7 +127,11 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
         const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (isIos && !isCalm && !isPicked && isHome !== fromHome) viewTransition.types?.add(isHome ? 'close-app' : 'open-app');
         else if (root.dataset.theme === 'wp7' && !isCalm) viewTransition.types?.add('turn-page');
-        else viewTransition.skipTransition();
+        else if (root.dataset.theme === 'sense5' && !isCalm && !isPicked) {
+          const { navigationType, entry, from: last } = globalThis.navigation?.activation ?? {};
+          const isBack = isHome || (navigationType === 'traverse' && entry.index < last?.index);
+          viewTransition.types?.add(isBack ? 'leave-page' : 'enter-page');
+        } else viewTransition.skipTransition();
       });
     </script>
     {
@@ -162,6 +169,7 @@ const wallpaperUrls = Object.fromEntries(wallpapers.map(({ id, image }) => [id, 
     <div class="status-bar" aria-hidden="true">
       <span class="status-bar__left">iOS 6</span>
       <span class="status-bar__right">100%</span>
+      <time class="status-bar__time" data-status-time></time>
     </div>
     <div class="screen">
       <header class="site-header">

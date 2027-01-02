@@ -151,10 +151,12 @@ button {
 
 /* Extras that a theme has to opt in to. */
 .status-bar,
+.status-bar__time,
 .analyser,
 .post__title,
 .lock,
 .lock__sheet,
+.lock__sense,
 .home-button,
 .phone-button,
 .screen-off,
@@ -166,6 +168,7 @@ button {
 .theme-app,
 .mail-app,
 .start,
+.sense,
 .wp-buttons,
 .wallpaper-app,
 .wallpapers,

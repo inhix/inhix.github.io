@@ -1,0 +1,63 @@
+---
+/**
+ * The clock of HTC Sense 5, on its home screen and its lock screen. Its digits
+ * are pictures from the phone, in two halves, and turn over like a flip clock.
+ * The phone had the weather next to it; here it only tells day from night.
+ * All of it is made of spans, as the lock screen has it inside a button.
+ */
+import { site } from '../data/site';
+---
+
+<span class="sense-clock" data-sense-clock>
+  <span class="sense-clock__time" role="img" aria-label="Clock">
+    {[0, 1, 2, 3].map((place) => (
+      <>
+        {place === 2 && <span class="sense-clock__colon" />}
+        <span class="sense-clock__digit"><i /><i /></span>
+      </>
+    ))}
+    <span class="sense-clock__half"></span>
+  </span>
+  <span class="sense-clock__sky"></span>
+  <span class="sense-clock__date"><span data-day></span><span>{site.name}</span></span>
+</span>
+
+<script is:inline>
+  // In the page, so the right time is there at first paint.
+  (() => {
+    const clock = document.currentScript.previousElementSibling;
+    const time = clock.querySelector('.sense-clock__time');
+    const digits = [...clock.querySelectorAll('.sense-clock__digit')];
+    const show = () => {
+      const now = new Date();
+      const hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const half = hours < 12 ? 'AM' : 'PM';
+      const text = String(hours % 12 || 12).padStart(2, '0') + minutes;
+      digits.forEach((digit, place) => {
+        const before = digit.style.getPropertyValue('--digit');
+        if (before === text[place]) return;
+        digit.style.setProperty('--digit', text[place]);
+        if (!before) return;
+        digit.style.setProperty('--before', before);
+        digit.removeAttribute('data-flips');
+        void digit.offsetWidth; // Starts the animation again.
+        digit.setAttribute('data-flips', '');
+      });
+      digits[0].hidden = text[0] === '0';
+      time.lastElementChild.textContent = half;
+      time.ariaLabel = `${Number(text.slice(0, 2))}:${minutes} ${half}`;
+      clock.toggleAttribute('data-night', hours < 6 || hours > 19);
+      const [weekday, date] = now.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).split(', ');
+      const [month, day] = date.split(' ');
+      const bold = document.createElement('b');
+      bold.textContent = day;
+      clock.querySelector('[data-day]').replaceChildren(`${weekday}, ${month} `, bold);
+      document.querySelector('[data-status-time]').textContent = `${Number(text.slice(0, 2))}:${minutes}`;
+    };
+    // The second half to turn is the last one.
+    for (const digit of digits) digit.lastElementChild.addEventListener('animationend', () => digit.removeAttribute('data-flips'));
+    setInterval(() => document.documentElement.dataset.theme === 'sense5' && show(), 1000);
+    show();
+  })();
+</script>

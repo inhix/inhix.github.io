@@ -20,6 +20,12 @@ The [Go fonts](https://go.dev/blog/go-fonts) by Bigelow & Holmes, who also drew
 Lucida Grande. Stands in for it where the device lacks it. Cut down to Latin
 letters, and without the slash in the zero. License: `LICENSE-go.txt`.
 
+# Roboto
+
+In `sense5`, the first version of [Roboto](https://fonts.google.com/specimen/Roboto)
+and Roboto Condensed by Google, from 2012, as the HTC One had them. Cut down to
+Latin letters. License: [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
 # Pixel fonts
 
 In `pixel`, each with its letters as dots in a text file. `build.py` turns those

@@ -1,10 +1,11 @@
 ---
 /**
- * The lock screens of iOS 6 and Windows Phone 7. When the theme starts it
+ * The lock screens of iOS 6, Windows Phone 7 and HTC Sense 5. When the theme starts it
  * unlocks by itself, and is only decoration. After the power button, it waits
- * for the slider, or in Windows Phone to be pushed up. Scripts show it by
+ * for the slider, or on the other two to be pushed up. Scripts show it by
  * setting data-locked on <html>.
  */
+import SenseClock from './SenseClock.astro';
 ---
 
 <div class="lock" aria-hidden="true">
@@ -23,6 +24,18 @@
     <span data-weekday>Thursday</span>
     <span data-date>October 21</span>
   </button>
+  <div class="lock__sense">
+    <SenseClock />
+    <span class="lock__arrows"></span>
+    <span class="lock__dock">
+      <span class="sense-icon" data-app="about"></span>
+      <span class="sense-icon" data-app="blog"></span>
+      <span class="lock__padlock"></span>
+      <span class="sense-icon" data-app="email"></span>
+      <span class="sense-icon" data-app="camera"></span>
+    </span>
+    <button class="lock__push" type="button" tabindex="-1" aria-label="Swipe up to unlock" data-sense-lock></button>
+  </div>
 </div>
 
 <script is:inline>

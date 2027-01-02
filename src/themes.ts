@@ -18,6 +18,7 @@ export const themeGroups = [
     themes: [
       { id: 'ios6', label: 'iOS 6' },
       { id: 'wp7', label: 'Windows Phone 7' },
+      { id: 'sense5', label: 'HTC Sense 5' },
       { id: 'nokia', label: 'Nokia 3310' },
     ],
   },

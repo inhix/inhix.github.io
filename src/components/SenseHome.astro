@@ -1,0 +1,117 @@
+---
+/**
+ * The home page of HTC Sense 5: BlinkFeed with the posts and the photo
+ * projects as its news, and the list of apps that the middle button opens.
+ */
+import { Image } from 'astro:assets';
+import { tagline } from '../data/about';
+import { albums } from '../data/photos';
+import { site } from '../data/site';
+import { contacts } from '../data/social';
+import { getPosts } from '../lib/posts';
+import Photo from './Photo.astro';
+import SenseClock from './SenseClock.astro';
+import SocialIcon from './SocialIcon.astro';
+
+const posts = (await getPosts())
+  .sort((a, b) => Number(b.data.featured) - Number(a.data.featured))
+  .map(({ id, data }) => ({ href: `/blog/${id}/`, title: data.title, app: 'blog', source: 'Blog', cover: data.cover, photo: undefined }));
+const projects = albums.map(({ id, name, photos: [{ thumbnail, full, width, height }] }) => ({
+  href: `/photography/${id}/`,
+  title: name,
+  app: 'photos',
+  source: 'My Photography',
+  cover: undefined,
+  photo: { thumbnail, full, width, height },
+}));
+const about = { href: '/about/', title: tagline, app: 'about', source: 'About me', cover: undefined, photo: undefined };
+
+/** Two posts for each project, and me early on, next to the first post */
+const news: (typeof posts[number] | typeof projects[number] | typeof about)[] = [];
+for (let place = 0; place < Math.max(posts.length / 2, projects.length); place += 1) {
+  news.push(...posts.slice(2 * place, 2 * place + 1), ...projects.slice(place, place + 1), ...posts.slice(2 * place + 1, 2 * place + 2));
+}
+news.splice(1, 0, about);
+
+/** Like BlinkFeed: a large and a narrow one side by side, then one across, and the other way round */
+const sizes = ['large', 'narrow', 'across', 'across', 'narrow', 'large'];
+const tiles = news.map((item, place) => ({
+  ...item,
+  // The last ones may not fill a row together.
+  size: place < news.length - (news.length % 3) ? sizes[place % sizes.length] : 'across',
+}));
+
+const apps = [
+  { app: 'about', label: 'About me', href: '/about/' },
+  { app: 'blog', label: 'Blog', href: '/blog/' },
+  { app: 'photos', label: 'My Photography', href: '/photography/' },
+  { app: 'themes', label: 'Themes' },
+  ...contacts.map(({ id, label, href }) => ({ app: id, label, href })),
+].sort((a, b) => a.label.localeCompare(b.label));
+const email = contacts.find(({ id }) => id === 'email');
+const isProfile = (app: string) => ['github', 'linkedin', 'instagram'].includes(app);
+---
+
+<div class="sense" data-sense>
+  <h1 class="visually-hidden">{site.name}</h1>
+  <div class="sense__screen" data-sense-screen>
+    <SenseClock />
+    <section class="blinkfeed" aria-label="BlinkFeed">
+      <ul class="blinkfeed__tiles">
+        {
+          tiles.map(({ href, title, app, source, size, cover, photo }) => (
+            <li data-size={size}>
+              <a class="feed-tile" href={href} data-app={app}>
+                {cover && <Image src={cover} alt="" width={720} />}
+                {photo && <Photo {...photo} />}
+                <span class="feed-tile__text">
+                  <span class="feed-tile__title">{title}</span>
+                  <span class="feed-tile__source">{source}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    <section class="sense-apps" aria-label="All apps">
+      <ul>
+        {
+          apps.map(({ app, label, href }) => (
+            <li>
+              {href ? (
+                <a href={href} data-app={app} {...(isProfile(app) && { target: '_blank', rel: 'me noopener' })}>
+                  <span class="sense-icon">{app === 'github' && <SocialIcon id="github" />}</span>
+                  {label}
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  data-app={app}
+                  data-theme-app
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-controls="theme-list"
+                >
+                  <span class="sense-icon" />
+                  {label}
+                </button>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+  <nav class="sense-dock" aria-label="Favorites">
+    <a class="sense-icon" href="/about/" data-app="about" aria-label="About me"></a>
+    <a class="sense-icon" href="/blog/" data-app="blog" aria-label="Blog"></a>
+    <button class="sense-dock__apps" type="button" aria-label="All apps" data-sense-apps></button>
+    {email && <a class="sense-icon" href={email.href} data-app="email" aria-label={email.label}></a>}
+    <a class="sense-icon" href="/photography/" data-app="camera" aria-label="My Photography"></a>
+  </nav>
+</div>
+
+<script>
+  import '../scripts/sense';
+</script>

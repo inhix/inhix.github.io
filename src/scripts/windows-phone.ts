@@ -1,11 +1,13 @@
 /**
- * How Windows Phone 7 moves: the Back button, screens that slide sideways
+ * How Windows Phone 7 moves: the Back button, which HTC Sense has too, screens that slide sideways
  * (Start, About me and the photos), the pivot of the blog, and tiles that tilt when pressed.
  */
 import { phoneButton } from './phone-buttons';
 
 const root = document.documentElement;
 const isOn = () => root.dataset.theme === 'wp7';
+/** The blog's two lists are side by side in HTC Sense too. */
+const hasPivot = () => isOn() || root.dataset.theme === 'sense5';
 const isHome = location.pathname === '/';
 
 /** The part that slides sideways, where the page has one */
@@ -64,8 +66,8 @@ function step(direction: -1 | 1) {
 }
 
 document.querySelector('[data-phone-back]')?.addEventListener('click', () => {
-  // Start is where Back ends.
-  if (isHome) return slideTo(0);
+  // Start is where Back ends. HTC Sense has its own home screen.
+  if (isHome) return isOn() ? slideTo(0) : undefined;
   const { navigation } = window as { navigation?: { canGoBack: boolean } };
   const cameFromHere = navigation?.canGoBack ?? document.referrer.startsWith(location.origin);
   if (cameFromHere) history.back();
@@ -108,7 +110,7 @@ if (arrow && strip) {
 }
 
 document.addEventListener('keydown', (event) => {
-  if (!isOn() || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (!(strip ? isOn() : hasPivot()) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
   if ((event.target as Element).closest('input, dialog, [role="listbox"]')) return;
   if (!strip && !pivot.length) return;
@@ -189,7 +191,7 @@ if (pivot.length) {
   let start: PointerEvent | undefined;
   const page = document.querySelector<HTMLElement>('.page')!;
   page.addEventListener('pointerdown', (event) => {
-    start = isOn() && event.pointerType === 'touch' ? event : undefined;
+    start = hasPivot() && event.pointerType === 'touch' ? event : undefined;
   });
   page.addEventListener('pointerup', (event) => {
     if (!start) return;

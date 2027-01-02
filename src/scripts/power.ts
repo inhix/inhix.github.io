@@ -1,8 +1,9 @@
 /**
- * The power button of the drawn iPhone and Windows Phone. It turns the screen
+ * The power button of the drawn iPhone, Windows Phone and HTC One. It turns the screen
  * off and locks the phone. It or the home button turns the screen on again, and
  * opening the lock brings back the page as it was: nothing is closed or loaded.
- * The iPhone has a slider for that; on Windows Phone the picture is pushed up.
+ * The iPhone has a slider for that; on Windows Phone the picture is pushed up, and
+ * in HTC Sense the clock.
  *
  * On <html>, data-asleep means the screen is off. data-locked is 'held' while
  * the slider waits and 'open' while the lock screen leaves.
@@ -24,9 +25,12 @@ const knob = find('.lock__knob');
 const sheet = find('.lock__sheet');
 const backButton = find('[data-phone-back]');
 const searchButton = find('.wp-buttons--search');
-const isWindowsPhone = () => root.dataset.theme === 'wp7';
+const senseLock = find('[data-sense-lock]');
+const isSense = () => root.dataset.theme === 'sense5';
+/** Whether it is opened by pushing it up */
+const isPushed = () => root.dataset.theme === 'wp7' || isSense();
 /** What opens the lock */
-const handle = () => (isWindowsPhone() ? sheet : knob);
+const handle = () => (isSense() ? senseLock : isPushed() ? sheet : knob);
 const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]');
 
 /** How long the screen takes to go dark, in ms; ios6.css has it too */
@@ -98,7 +102,7 @@ async function open() {
   if (!(await finishUnlock())) return; // The power button came in between.
   settle();
   lock.ariaHidden = 'true';
-  knob.tabIndex = sheet.tabIndex = -1;
+  knob.tabIndex = sheet.tabIndex = senseLock.tabIndex = -1;
   for (const part of covered) part.inert = false;
   covered = [];
   for (const { part, place } of moved) place.replaceWith(part);
@@ -162,7 +166,7 @@ knob.addEventListener('keydown', ({ key }) => {
   if (key === 'ArrowRight') slideOpen();
 });
 
-// The picture of Windows Phone: it follows the finger up, and falls back if let go too early.
+// What is pushed up: it follows the finger, and falls back if let go too early.
 
 const isCalm = matchMedia('(prefers-reduced-motion: reduce)');
 let falling: Animation | undefined;
@@ -175,12 +179,30 @@ function lift(distance: number) {
   falling?.cancel();
   lifted = distance;
   lock.style.setProperty('--lifted', `${-distance}px`);
+  // HTC Sense fades with it.
+  lock.style.setProperty('--push', String(distance / (lock.offsetHeight || 1)));
+}
+
+// Lets the clock of HTC Sense move by these, in browsers that know how.
+try {
+  CSS.registerProperty({ name: '--lifted', syntax: '<length>', inherits: true, initialValue: '0px' });
+  CSS.registerProperty({ name: '--push', syntax: '<number>', inherits: true, initialValue: '0' });
+} catch {
+  // It jumps back instead.
+}
+
+/** The clock of HTC Sense glides back. After a tap it goes up a little first. */
+function glide(from: number, isTap: boolean) {
+  const at = { '--lifted': `${-from}px`, '--push': String(from / lock.offsetHeight), easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' };
+  const down = { '--lifted': '0px', '--push': '0' };
+  falling = lock.animate(isTap ? [{ ...down, easing: at.easing }, { ...at, offset: 0.35 }, down] : [at, down], { duration: isTap ? 550 : 300 });
 }
 
 /** Drops from where it is, and bounces. */
 function fall(from: number, rise: Keyframe[] = []) {
   lift(0);
   if (isCalm.matches) return;
+  if (isSense()) return glide(from, rise.length > 0);
   const bounce = Math.min(from * 0.22, sheet.offsetHeight * 0.05);
   const up = 'cubic-bezier(0.2, 0.6, 0.5, 1)';
   const down = 'cubic-bezier(0.5, 0, 0.8, 0.4)';
@@ -199,44 +221,51 @@ function fall(from: number, rise: Keyframe[] = []) {
 }
 
 /** What a tap does: the picture hops, to show which way it opens. */
-const hop = () => fall(sheet.offsetHeight * 0.12, [{ translate: '0 0', easing: 'cubic-bezier(0.1, 0.7, 0.4, 1)', offset: 0 }]);
+const hop = () => {
+  lock.removeAttribute('data-hint');
+  void lock.offsetWidth; // Starts the arrows of HTC Sense again.
+  lock.setAttribute('data-hint', '');
+  fall(lock.offsetHeight * 0.12, [{ translate: '0 0', easing: 'cubic-bezier(0.1, 0.7, 0.4, 1)', offset: 0 }]);
+};
 
 const canPush = () => root.dataset.locked === 'held' && !('asleep' in root.dataset);
 
-sheet.addEventListener('pointerdown', (event) => {
-  if (!canPush() || event.button !== 0) return;
-  sheet.setPointerCapture(event.pointerId);
-  lift(0);
-  pushedAt = event.clientY;
-  last = { y: event.clientY, time: event.timeStamp, speed: 0 };
-});
-sheet.addEventListener('pointermove', (event) => {
-  if (pushedAt === undefined) return;
-  const time = event.timeStamp - last.time;
-  if (time > 0) last = { y: event.clientY, time: event.timeStamp, speed: (last.y - event.clientY) / time };
-  lift(Math.max(0, Math.min(pushedAt - event.clientY, sheet.offsetHeight)));
-});
-sheet.addEventListener('pointerup', (event) => {
-  if (pushedAt === undefined) return;
-  pushedAt = undefined;
-  const isFlick = last.speed > 0.4 && event.timeStamp - last.time < 80 && lifted > 20;
-  if (!canPush()) lift(0);
-  else if (isFlick || lifted > sheet.offsetHeight * 0.35) void open();
-  else if (lifted < 6) hop();
-  else fall(lifted);
-});
-sheet.addEventListener('pointercancel', () => {
-  if (pushedAt === undefined) return;
-  pushedAt = undefined;
-  fall(lifted);
-});
-// The same without pushing, for keyboards and screen readers
-sheet.addEventListener('click', ({ detail }) => {
-  if (detail === 0 && canPush()) void open();
-});
-sheet.addEventListener('keydown', ({ key }) => {
-  if (key === 'ArrowUp' && canPush()) void open();
-});
+for (const part of [sheet, senseLock]) {
+  part.addEventListener('pointerdown', (event) => {
+    if (!canPush() || event.button !== 0) return;
+    part.setPointerCapture(event.pointerId);
+    lift(0);
+    pushedAt = event.clientY;
+    last = { y: event.clientY, time: event.timeStamp, speed: 0 };
+  });
+  part.addEventListener('pointermove', (event) => {
+    if (pushedAt === undefined) return;
+    const time = event.timeStamp - last.time;
+    if (time > 0) last = { y: event.clientY, time: event.timeStamp, speed: (last.y - event.clientY) / time };
+    lift(Math.max(0, Math.min(pushedAt - event.clientY, part.offsetHeight)));
+  });
+  part.addEventListener('pointerup', (event) => {
+    if (pushedAt === undefined) return;
+    pushedAt = undefined;
+    const isFlick = last.speed > 0.4 && event.timeStamp - last.time < 80 && lifted > 20;
+    if (!canPush()) lift(0);
+    else if (isFlick || lifted > part.offsetHeight * 0.35) void open();
+    else if (lifted < 6) hop();
+    else fall(lifted);
+  });
+  part.addEventListener('pointercancel', () => {
+    if (pushedAt === undefined) return;
+    pushedAt = undefined;
+    fall(lifted);
+  });
+  // The same without pushing, for keyboards and screen readers
+  part.addEventListener('click', ({ detail }) => {
+    if (detail === 0 && canPush()) void open();
+  });
+  part.addEventListener('keydown', ({ key }) => {
+    if (key === 'ArrowUp' && canPush()) void open();
+  });
+}
 
 function showTime() {
   const now = new Date();
@@ -259,7 +288,7 @@ addEventListener(
       event.preventDefault();
       event.stopPropagation();
       if ('asleep' in root.dataset) wake(event.detail === 0);
-      else if (isWindowsPhone() && canPush()) hop();
+      else if (isPushed() && canPush()) hop();
     } else if (event.target === viewer) {
       event.stopPropagation(); // Would close the photo.
     }

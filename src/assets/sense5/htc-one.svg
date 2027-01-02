@@ -1,0 +1,43 @@
+<!-- The front of a silver HTC One from 2013, drawn from photos. One unit is a
+     360th of its screen's width. The screen sits at 29, 80 and is 360 by 640. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 418 846">
+  <defs>
+    <linearGradient id="rim" x2="1" y2="0">
+      <stop offset="0" stop-color="#8e9195"/><stop offset=".008" stop-color="#f3f4f5"/><stop offset=".02" stop-color="#a9acb0"/>
+      <stop offset=".98" stop-color="#a9acb0"/><stop offset=".992" stop-color="#f3f4f5"/><stop offset="1" stop-color="#85888c"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="1" y2=".25">
+      <stop offset="0" stop-color="#cfd1d4"/><stop offset=".3" stop-color="#e6e7e9"/><stop offset=".62" stop-color="#d5d7da"/><stop offset="1" stop-color="#bfc2c6"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/><stop offset=".04" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".965" stop-color="#5d6064" stop-opacity="0"/><stop offset="1" stop-color="#5d6064"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="1" y2="0">
+      <stop offset="0" stop-color="#2b2c2e"/><stop offset=".012" stop-color="#08090a"/><stop offset=".988" stop-color="#08090a"/><stop offset="1" stop-color="#2b2c2e"/>
+    </linearGradient>
+    <radialGradient id="lens">
+      <stop offset="0" stop-color="#37415a"/><stop offset=".3" stop-color="#0c0f17"/><stop offset=".55" stop-color="#1d222c"/><stop offset=".7" stop-color="#050506"/><stop offset="1" stop-color="#0d0d0e"/>
+    </radialGradient>
+    <pattern id="holes" width="3.45" height="3.45" patternUnits="userSpaceOnUse">
+      <circle cx="1.72" cy="1.72" r="1.02" fill="#2c2e31"/>
+    </pattern>
+    <clipPath id="body"><rect width="418" height="846" rx="36" ry="33"/></clipPath>
+  </defs>
+  <g clip-path="url(#body)">
+    <path fill="url(#rim)" d="M0 0h418v846H0z"/>
+    <path fill="url(#metal)" d="M3 60V36Q3 2.500 38 2.500h342q35 0 35 33.500v24zM3 785v25q0 33.500 35 33.500h342q35 0 35-33.500v-25z"/>
+    <path fill="url(#edge)" d="M0 0h418v61H0z"/>
+    <path fill="url(#edge)" d="M0 784h418v62H0z"/>
+    <path fill="url(#glass)" d="M3.500 60.500h411v724H3.500z"/>
+    <path fill="#55585c" d="M3.500 60h411v.8H3.500zM3.500 784.200h411v.8H3.500z"/>
+  </g>
+  <svg x="93" y="29.500" width="231.150" height="20.700"><path fill="url(#holes)" d="M0 0h231.150v20.700H0z"/></svg>
+  <svg x="93" y="805" width="231.150" height="20.700"><path fill="url(#holes)" d="M0 0h231.150v20.700H0z"/></svg>
+  <g fill="#101113"><circle cx="54" cy="40.500" r="4.800"/><circle cx="69" cy="40.500" r="4.800"/></g>
+  <circle cx="360" cy="39.500" r="14" fill="#8d9094"/>
+  <circle cx="360" cy="39.500" r="13" fill="url(#lens)"/>
+  <circle cx="357" cy="36" r="1.600" fill="#8fa3c8" opacity=".8"/>
+  <!-- The logo between the two keys -->
+  <path fill="#b9bcc0" transform="translate(181 724.500) scale(2.330)" d="M22 14.750h-2.800c-.7-.05-1.150-.5-1.200-1.150v-1.150c.05-.65.6-1.250 1.200-1.250H24V9.950h-4.850c-.65.05-1.250.25-1.700.7-.4.4-.65 1.100-.7 1.750 0 .35-.05.85 0 1.150.05.75.3 1.300.7 1.700.4.45 1.050.7 1.700.7H24V14.700c0 .05-1.300.05-2 .05M8.500 10v1.250h2.950v4.700h1.250v-4.700h2.950V10Zm-1.300 2.350c0-.65-.25-1.250-.7-1.700-.5-.5-1.200-.7-1.700-.7H2.350c-.55 0-.95.2-1.150.35V8H0v8h1.250v-3.600c.05-.65.55-1.150 1.150-1.200.5-.05 1.950-.05 2.400 0 .65.05 1.100.55 1.150 1.200V16H7.200z"/>
+</svg>

@@ -1,6 +1,7 @@
 /**
- * The volume buttons of the drawn iPhone and Windows Phone, the mute switch of
- * the one, and the button that stands for it in the volume bar of the other.
+ * The volume buttons of the drawn iPhone, Windows Phone and HTC One, the mute
+ * switch of the first, and the button that stands for it in the volume bar of the
+ * second.
  * They only change what the phone shows; a banner says so at the first press of
  * a visit.
  */
@@ -62,7 +63,7 @@ function showRinger() {
   hideTimer = window.setTimeout(() => {
     shown.setAttribute('data-leaving', '');
     hideTimer = window.setTimeout(() => (shown.hidden = true), 400);
-  }, isWindowsPhone() ? 2500 : 1000);
+  }, root.dataset.theme === 'ios6' ? 1000 : 2500);
 }
 
 function showNote() {

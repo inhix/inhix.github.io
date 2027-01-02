@@ -75,7 +75,7 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
 
   /** Loads the themes' fonts, or the page jumps when one arrives after a theme. */
   function loadFonts() {
-    for (const name of ['Inter Variable', 'Jersey 10', 'Silkscreen', 'Like Winamp 8', 'Like Winamp Title 8', 'Like Noteworthy', 'Like Geneva 9', 'Like Charcoal 12']) document.fonts.load(`1rem '${name}'`);
+    for (const name of ['Inter Variable', 'Jersey 10', 'Silkscreen', 'Like Winamp 8', 'Like Winamp Title 8', 'Like Noteworthy', 'Like Geneva 9', 'Like Charcoal 12', 'Sense Roboto', 'Sense Roboto Condensed']) document.fonts.load(`1rem '${name}'`);
     if (document.querySelector('.prose code')) {
       for (const name of ['Geist Mono', 'Like Menlo', 'Like Consolas', 'Like Fixedsys 15', 'Like Courier 13', 'Like Monaco 12']) document.fonts.load(`1rem '${name}'`);
     }
@@ -83,6 +83,7 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
     for (const name of ['Helvetica', 'Arial', 'Tahoma', 'Verdana', 'Times New Roman', 'Like MS Sans Serif', 'Like Tahoma 11', 'Like Verdana 16', 'Like Geneva 12', 'Like Trebuchet', 'Like Segoe', 'Like Lucida', 'Like Comic Sans']) {
       for (const weight of [400, 700]) document.fonts.load(`${weight} 1rem '${name}'`);
     }
+    document.fonts.load("700 1rem 'Sense Roboto Condensed'");
     for (const weight of [300, 600]) document.fonts.load(`${weight} 1rem 'Like Segoe'`);
   }
 
@@ -169,7 +170,7 @@ const defaultLabel = themes.find(({ id }) => id === defaultTheme)?.label;
     if (!list.hidden) zoom('close-app', () => close({ returnFocus: true }));
   });
 
-  // The Back button of Windows Phone closes the list before it leaves the page.
+  // The Back button of Windows Phone and HTC Sense closes the list before it leaves the page.
   const phoneBack = document.querySelector('[data-phone-back]');
   phoneBack?.addEventListener('mousedown', (event) => event.preventDefault());
   phoneBack?.addEventListener(

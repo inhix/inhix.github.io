@@ -1,0 +1,418 @@
+/*
+ * HTC Sense 5: the lock screen, the volume and the buttons on the phone's
+ * edges. The clock is pushed up to open the lock. It lands where BlinkFeed has
+ * its own, so it seems to be the same one.
+ */
+@media screen {
+  [data-theme='sense5'] {
+    /* On top of everything on the screen, but not on the keys below it */
+    .lock,
+    .screen-off,
+    .ringer-layer {
+      position: relative;
+      z-index: 20;
+      grid-area: 1 / 1 / 4 / -1;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    /* An open photo is above the page, so then they are in its dialog. */
+    .viewer > :is(.lock, .screen-off, .ringer-layer) {
+      position: fixed;
+      top: calc(var(--page-top) - var(--status));
+      left: var(--page-left);
+      /* The script rounds the width down. */
+      width: calc(var(--page-width) + 1px);
+      height: calc(var(--page-height) + var(--bar) + var(--status));
+    }
+
+    .viewer > .status-bar {
+      position: fixed;
+      top: calc(var(--page-top) - var(--status));
+      left: var(--page-left);
+      box-sizing: border-box;
+      width: var(--page-width);
+      height: var(--status);
+    }
+
+    /* It lies over the picture of the lock screen. */
+    &[data-locked] .status-bar {
+      z-index: 21;
+      background: none;
+    }
+
+    &[data-locked] .lock {
+      --unlock: 0.5s;
+      /* From its place there to its place on the home screen */
+      --way: calc(210 * var(--u) - 100cqh);
+      display: block;
+      overflow: hidden;
+      container-type: size;
+      pointer-events: none;
+    }
+
+    .lock__clock,
+    .lock__bar {
+      display: none;
+    }
+
+    .lock__sense {
+      position: absolute;
+      inset: 0;
+      display: block;
+    }
+
+    /* The picture that the HTC One came with */
+    .lock__sense::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('../../assets/sense5/wallpaper.webp') center / cover #1a0410;
+      opacity: calc(1 - var(--push, 0) * 1.1);
+      animation: sense5lock-fade 0.4s var(--unlock) ease-in-out both;
+    }
+
+    .lock__sense .sense-clock {
+      position: absolute;
+      inset: auto 0 calc(45 * var(--u));
+      translate: 0 var(--lifted, 0);
+      animation: sense5lock-rise 0.45s var(--unlock) cubic-bezier(0.3, 0, 0.1, 1) both;
+    }
+
+    /* Over an app there is no clock for it to become. */
+    body:not(.home) .lock__sense .sense-clock {
+      animation-name: sense5lock-away;
+    }
+
+    .lock__dock {
+      position: absolute;
+      inset: auto 0 0;
+      box-sizing: border-box;
+      background: linear-gradient(rgb(42 42 42 / 0.6), rgb(0 0 0 / 0.6));
+      border-top-color: rgb(255 255 255 / 0.12);
+      opacity: calc(1 - var(--push, 0) * 1.5);
+      animation: sense5lock-fade 0.4s var(--unlock) ease-in-out both;
+    }
+
+    .lock__padlock {
+      width: calc(48 * var(--u));
+      height: calc(48 * var(--u));
+      background: url('../../assets/sense5/padlock.webp') center / calc(38 * var(--u)) no-repeat;
+    }
+
+    /* Three arrows that light up one after the other, after a tap */
+    .lock__arrows {
+      --step: calc(13.333 * var(--u));
+      position: absolute;
+      bottom: calc(174 * var(--u));
+      left: calc(50% - var(--step) / 2);
+      width: var(--step);
+      height: calc(16.667 * var(--u));
+      background: url('../../assets/sense5/arrows.webp') 0 / calc(6 * var(--step)) 100% no-repeat;
+      opacity: 0;
+    }
+
+    .lock[data-hint] .lock__arrows {
+      animation: sense5-arrows 0.72s steps(6) 2;
+    }
+
+    .lock__push {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .lock__push:active {
+      cursor: grabbing;
+    }
+
+    .lock__push:focus-visible {
+      outline-offset: -6px;
+    }
+
+    &:is([data-locked='held'], [data-locked='open']) .lock {
+      --unlock: 0s;
+    }
+
+    &[data-locked='held'] {
+      .lock {
+        pointer-events: auto;
+      }
+
+      .lock__sense::before,
+      .lock__sense .sense-clock.sense-clock,
+      .lock__dock {
+        animation: none;
+      }
+    }
+
+    /* It already moves when it is let go. */
+    &[data-locked='open'] .lock :is(.sense-clock, .lock__dock),
+    &[data-locked='open'] .lock__sense::before {
+      animation-duration: 0.32s;
+      animation-timing-function: cubic-bezier(0.25, 0.4, 0.2, 1);
+    }
+
+    /* Its own clock waits for the one from the lock screen; the news come up. */
+    &[data-locked] .sense .sense-clock {
+      visibility: hidden;
+    }
+
+    &:is([data-locked=''], [data-locked='open']) .sense :is(.blinkfeed__tiles > li, .sense-apps) {
+      animation: sense5lock-arrive 0.4s calc(var(--unlock, 0s) + var(--wait, 0.05s)) cubic-bezier(0.1, 0.7, 0.2, 1) both;
+
+      &:nth-child(2) {
+        --wait: 0.1s;
+      }
+
+      &:nth-child(n + 3) {
+        --wait: 0.15s;
+      }
+    }
+
+    &[data-locked=''] .sense {
+      --unlock: 0.5s;
+    }
+
+    .screen-off {
+      z-index: 23;
+      display: block;
+      /* Has the lock screen's pictures too, unseen, so they are there when it comes up. */
+      background:
+        linear-gradient(#000, #000),
+        url('../../assets/sense5/wallpaper.webp') 0 0 / 1px no-repeat,
+        url('../../assets/sense5/digits.webp') 0 0 / 1px no-repeat;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s linear;
+    }
+
+    &[data-asleep] .screen-off {
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity 0.13s ease-in;
+    }
+
+    /* The volume: a dark box near the top, with a blue bar */
+    .ringer-layer {
+      z-index: 22;
+      display: block;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .ringer {
+      position: absolute;
+      inset: calc(44 * var(--u)) calc(16 * var(--u)) auto;
+      display: flex;
+      align-items: center;
+      gap: calc(14 * var(--u));
+      box-sizing: border-box;
+      height: calc(64 * var(--u));
+      padding-inline: calc(16 * var(--u)) calc(20 * var(--u));
+      border: 1px solid #3c3c3c;
+      border-radius: calc(2 * var(--u));
+      background: #1c1c1c;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+      animation: sense5-appear 0.15s;
+
+      &[hidden] {
+        display: none;
+      }
+
+      &[data-leaving] {
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+    }
+
+    .ringer__title,
+    .ringer__text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .ringer__bell {
+      flex: none;
+      width: calc(28 * var(--u));
+      height: calc(28 * var(--u));
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='%23fff'%3E%3Cpath d='M2 9.500h5.500L14 3.500v21l-6.500-6H2z'/%3E%3Cpath d='M17.500 9.500c2.500 2.600 2.500 6.400 0 9M20.800 6.300c4.400 4.500 4.400 10.900 0 15.400' fill='none' stroke='%23fff' stroke-width='2.400'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+
+    /* All the way down, it only vibrates. */
+    .ringer:not(:has(i[data-on])) .ringer__bell {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M9 4h10v20H9zm2 3v13h6V7z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.200' d='M5.500 8v12M1.500 10.500v7M22.500 8v12M26.500 10.500v7'/%3E%3C/svg%3E");
+    }
+
+    .ringer__bar {
+      flex: 1;
+      display: flex;
+      height: calc(5 * var(--u));
+      background: #4a4a4a;
+    }
+
+    .ringer__bar i {
+      flex: 1;
+    }
+
+    .ringer__bar i[data-on] {
+      background: var(--accent);
+    }
+
+    /* The note that it isn't real, as a message of the system */
+    .ringer-note {
+      position: absolute;
+      bottom: calc(76 * var(--u));
+      left: 50%;
+      box-sizing: border-box;
+      width: max-content;
+      max-width: calc(100% - 2 * var(--edge));
+      padding: calc(9 * var(--u)) calc(16 * var(--u));
+      border: 1px solid #3c3c3c;
+      background: rgb(20 20 20 / 0.95);
+      color: #fff;
+      font: 400 max(0.8125rem, calc(14 * var(--u))) / 1.35 var(--narrow);
+      text-align: center;
+      translate: -50% 0;
+      animation: sense5-note 4.5s both;
+
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    .ringer-note__title {
+      font-weight: 700;
+    }
+  }
+
+  /* Where the phone is drawn: power on its top edge, and one long volume button on the right */
+  @media
+    (min-width: 48rem) and (min-height: 43rem),
+    (min-width: 22.5rem) and (max-width: 47.99rem) and (min-height: 39rem) and (orientation: portrait) {
+    [data-theme='sense5'] {
+      .phone-button:not(.phone-button--mute, .phone-button--camera) {
+        position: absolute;
+        display: block;
+        padding: 0;
+        border: 0;
+        background: none;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+        touch-action: manipulation;
+      }
+
+      .phone-button::before {
+        content: '';
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: calc(3 * var(--u));
+        background: linear-gradient(90deg, #8b8e92, #eceded 45%, #85888c);
+        transition: width 0.06s, height 0.06s;
+      }
+
+      .phone-button:is([data-pressed], :active)::before {
+        width: var(--u);
+      }
+
+      /* Easier to hit than what sticks out */
+      .phone-button::after {
+        content: '';
+        position: absolute;
+        inset: 0 calc(-16 * var(--u));
+      }
+
+      :is(.phone-button--up, .phone-button--down) {
+        left: calc(418 * var(--u));
+        width: calc(4 * var(--u));
+        height: calc(58 * var(--u));
+      }
+
+      .phone-button--up {
+        top: calc(180 * var(--u));
+      }
+
+      .phone-button--up::before {
+        border-radius: 0 calc(2 * var(--u)) 0 0;
+      }
+
+      .phone-button--down {
+        top: calc(238 * var(--u));
+      }
+
+      .phone-button--down::before {
+        border-radius: 0 0 calc(2 * var(--u));
+      }
+
+      .phone-button--power {
+        top: calc(-3 * var(--u));
+        left: calc(58 * var(--u));
+        width: calc(62 * var(--u));
+        height: calc(3 * var(--u));
+      }
+
+      .phone-button.phone-button--power::before {
+        inset: auto 0 0;
+        width: auto;
+        height: calc(2.500 * var(--u));
+        border-radius: calc(2 * var(--u)) calc(2 * var(--u)) 0 0;
+        background: linear-gradient(#a3a6aa, #55585c);
+      }
+
+      .phone-button--power:is([data-pressed], :active)::before {
+        height: var(--u);
+      }
+
+      .phone-button--power::after {
+        inset: calc(-22 * var(--u)) calc(-8 * var(--u)) calc(-14 * var(--u));
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-theme='sense5'] :is(.lock__sense, .sense-clock, .lock__dock, .lock__arrows, .blinkfeed__tiles > li, .sense-apps, .ringer),
+    [data-theme='sense5'] .lock__sense::before {
+      animation: none !important;
+      transition: none;
+    }
+  }
+
+  @keyframes sense5lock-fade {
+    to { opacity: 0; }
+  }
+
+  @keyframes sense5lock-rise {
+    to { translate: 0 var(--way); }
+  }
+
+  @keyframes sense5lock-away {
+    to { translate: 0 var(--way); opacity: 0; }
+  }
+
+  @keyframes sense5lock-arrive {
+    from { transform: translateY(calc(60 * var(--u))); opacity: 0; }
+  }
+
+  @keyframes sense5-arrows {
+    from { opacity: 1; background-position-x: 0; }
+    to { opacity: 1; background-position-x: 120%; }
+  }
+
+  @keyframes sense5-note {
+    0%, 100% { opacity: 0; }
+    6%, 92% { opacity: 1; }
+  }
+}
