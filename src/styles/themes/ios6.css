@@ -341,6 +341,11 @@
       white-space: nowrap;
     }
 
+    /* The button back to the albums is wider than the others. */
+    .photos--album .panel__title {
+      max-width: calc(100% - 10.75rem);
+    }
+
     /* Long post titles are cut off in the bar, so the post has them too. */
     .post .panel__bar::before {
       content: attr(data-title);
@@ -1126,7 +1131,7 @@
     /* The back arrow, with the album's name */
     .viewer .panel__control {
       --back: url('../../assets/ios6/back-black.svg');
-      max-width: 7.5rem;
+      max-width: 6.25rem;
       margin: 7px 0 0 0.375rem;
       color: #fff;
       font: 700 0.8125rem/30px var(--font);
