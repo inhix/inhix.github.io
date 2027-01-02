@@ -85,6 +85,14 @@ const pages = [
           </li>
         ))
       }
+      {site.email && (
+        <li>
+          <a class="tile" href={`mailto:${site.email}`}>
+            <SocialIcon id="email" />
+            <span class="tile__name">Email me</span>
+          </a>
+        </li>
+      )}
     </ul>
   </section>
   <button class="start__arrow" type="button" aria-label="All apps" data-start-arrow></button>
@@ -110,6 +118,14 @@ const pages = [
           </li>
         ))
       }
+      {site.email && (
+        <li>
+          <a href={`mailto:${site.email}`}>
+            <SocialIcon id="email" />
+            Email me
+          </a>
+        </li>
+      )}
       <li>
         <button type="button" data-theme-app aria-haspopup="listbox" aria-expanded="false" aria-controls="theme-list">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d={icons.themes} /></svg>

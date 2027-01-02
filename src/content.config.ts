@@ -45,6 +45,8 @@ const site = defineCollection({
     instagram: z.string().optional(),
     github: z.string().optional(),
     linkedin: z.string().optional(),
+    /** For the Email me app of the phone themes, which is left out without one */
+    email: z.string().trim().optional(),
     /** Behind the home page of Modern, and About me in Windows Phone */
     background: image(),
     /** The same, upright */

@@ -1399,6 +1399,7 @@
 
     .intro .social__link,
     .wallpaper-app,
+    .mail-app,
     .theme-app {
       display: flex;
       flex-direction: column;
@@ -1409,11 +1410,13 @@
       background: none;
       color: #fff;
       font: 700 0.75rem/1.3 var(--font);
+      text-decoration: none;
       text-shadow: 0 1px 2px #000, 0 0 3px rgb(0 0 0 / 0.8);
     }
 
     .intro .social__link::before,
     .wallpaper-app::before,
+    .mail-app::before,
     .theme-app::before {
       content: '';
       width: 3.75rem;
@@ -1423,8 +1426,12 @@
       box-shadow: 0 2px 3px rgb(0 0 0 / 0.5);
     }
 
-    :is(.intro .social__link, .theme-app, .wallpaper-app):active::before {
+    :is(.intro .social__link, .mail-app, .theme-app, .wallpaper-app):active::before {
       filter: brightness(0.6);
+    }
+
+    .mail-app {
+      --app: url('../../assets/ios6/mail.png');
     }
 
     .theme-app {
@@ -1653,6 +1660,7 @@
        from below */
     &:is([data-returned], [data-locked]) .intro {
       .social__link,
+      .mail-app,
       .theme-app,
       .wallpaper-app,
       .actions {
@@ -1671,12 +1679,16 @@
         --from: 60% -140%;
       }
 
-      .theme-app {
+      .mail-app {
         --from: 150% -90%;
       }
 
-      .wallpaper-app {
+      .theme-app {
         --from: -150% 40%;
+      }
+
+      .wallpaper-app {
+        --from: -60% 90%;
       }
 
       .actions {
@@ -1691,7 +1703,7 @@
     &[data-locked] {
       --unlock: 0.55s;
 
-      .intro :is(.social__link, .theme-app, .wallpaper-app, .actions) {
+      .intro :is(.social__link, .mail-app, .theme-app, .wallpaper-app, .actions) {
         animation-delay: var(--unlock);
       }
 
@@ -1849,7 +1861,7 @@
       .lock__clock,
       .lock__bar,
       .status-bar::before,
-      .intro :is(.social__link, .theme-app, .wallpaper-app, .actions) {
+      .intro :is(.social__link, .mail-app, .theme-app, .wallpaper-app, .actions) {
         animation-play-state: paused !important;
       }
 
@@ -2409,7 +2421,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     [data-theme='ios6'] {
-      :is(.social__link, .theme-app, .wallpaper-app, .actions) {
+      :is(.social__link, .mail-app, .theme-app, .wallpaper-app, .actions) {
         animation: none !important;
       }
 

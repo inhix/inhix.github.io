@@ -149,6 +149,7 @@ singletons:
       - { name: github, label: GitHub, required: false, hint: Your user name. Leave it empty to take the link off the site. }
       - { name: linkedin, label: LinkedIn, required: false, hint: 'Your user name, as in linkedin.com/in/name.' }
       - { name: instagram, label: Instagram, required: false, hint: Your user name. }
+      - { name: email, label: Email address, required: false, pattern: ['^\S+@\S+\.\S+$', 'That doesn’t look like an email address.'], hint: 'Opened by “Email me” in the phone themes. Everyone can see it, also people who send spam. Leave it empty to take “Email me” off the site.' }
       - { name: background, label: Background photo, widget: image, hint: 'Behind the home page of Modern, and About me in Windows Phone. Wide, at least 2000 pixels, and light in the upper half, where the text is.' }
       - { name: backgroundPhone, label: Background photo for phones, widget: image, required: false, hint: 'The same, upright. Without it, phones show the middle of the wide one.' }
       - { name: portrait, label: Photo of you, widget: image, required: false, hint: On the contact card in the iOS 6 theme. It is cut to a square. }

@@ -522,7 +522,7 @@
     }
 
     .button:is(:hover, :focus-visible),
-    .page:not(:has([data-picked])) .intro:not(:has(.button:is(:hover, :focus-visible), .social__link:is(:hover, :focus-visible))) .actions .button:first-child,
+    .page:not(:has([data-picked])) .intro:not(:has(.button:is(:hover, :focus-visible), :is(.social__link, .mail-app):is(:hover, :focus-visible))) .actions .button:first-child,
     .post-list li:is(:hover, :focus-within),
     .page:not(:has([data-picked])) .post-list:not(:hover, :focus-within, :has([data-featured])) li:first-child,
     .page:not(:has([data-picked])) .post-list:not(:hover, :focus-within) li[data-featured]:not([data-featured] ~ li),
@@ -880,12 +880,19 @@
       margin: 0;
     }
 
-    .intro .social__link {
+    .mail-app {
+      display: flex;
+      align-items: center;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .intro :is(.social__link, .mail-app) {
       gap: 0.625rem;
       padding: 0.5rem;
     }
 
-    .intro .social__link:is(:hover, :focus-visible) {
+    .intro :is(.social__link, .mail-app):is(:hover, :focus-visible) {
       outline: 0;
       background: var(--ink);
       color: var(--lcd);
