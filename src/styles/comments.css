@@ -136,7 +136,7 @@ input.comments__field {
 }
 
 @media screen {
-  :is([data-theme='ios6'], [data-theme='nokia']) {
+  :is([data-theme='ios6'], [data-theme='wp7'], [data-theme='nokia']) {
     .comments__main {
       display: none;
     }
@@ -311,6 +311,17 @@ input.comments__field {
     padding-inline: 2rem 0.75rem;
     color: var(--pen);
     font: 1.125rem/24px var(--hand);
+  }
+
+  [data-theme='wp7'] .comments {
+    margin-top: 2.5rem;
+    color: var(--subtle);
+
+    .comments__title {
+      color: #fff;
+      font: 300 1.75rem/1.2 var(--font);
+      text-transform: lowercase;
+    }
   }
 
   [data-theme='nokia'] .comments {
